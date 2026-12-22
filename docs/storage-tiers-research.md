@@ -1,0 +1,171 @@
+# Storage tiers: research notes
+
+Notes behind the three storage tiers of this repository: PackedList (`projects/packedlist`), OrderedList (`projects/orderedlist`) and BlobStorage (`projects/blob`). They record what was measured, what was found while building, and the options that were weighed and not built.
+
+All measurements are on LocalNet (node 5.1.1, consensus v43). The `test/bench.localnet.test.ts` of each project repeats them.
+
+## The tiers
+
+| Tier | For | Overhead for each record | Limit of the format |
+|---|---|---|---|
+| Raw (one box, not built here) | one value of up to 32 KiB | one box | 32,768 bytes |
+| PackedList | fixed-size records, append-mostly | 7 to 224 microAlgo | none: box numbers end only with the 64 bytes of a box name |
+| OrderedList, 2-byte ids | variable-size records that shift and reorder | about 4 bytes: the id and the table entry (not measured) | 65,536 records: the ids |
+| OrderedList, 4-byte ids | the same | 6 to 7 bytes | about 1.3 million records: a move must fit in one group (extrapolated) |
+| BlobStorage | one byte string larger than a box | 0.05% to 0.8% | none: a 64-bit length |
+
+For comparison, Superbox 2.x holds 2,032 data boxes: 4.0 MiB in boxes of 2,048 bytes, and 63.5 MiB in boxes of 32,768 bytes that `sbGetData` cannot read on chain. Every call loads the metadata as one value of at most 4,096 bytes, and the metadata has 2 bytes for each data box that the list ever had. This limit is read from the code of Superbox; no list was filled to it.
+
+## Measured costs
+
+### PackedList beside Superbox 2.x
+
+Opcodes of one call on lists of 8-byte records in data boxes of 64 bytes, 8 records to a box, where the last box has room for one more. Superbox 2.x is deployed from the ARC-56 file that `projects/superbox` has committed, unchanged.
+
+| Data boxes | | Append one record | Read the first record | Read the last record | Delete the last record |
+|---|---|---|---|---|---|
+| 1 | Superbox 2.x | 307 | 184 | 184 | 226 |
+| 1 | PackedList | 339 | 140 | 140 | 240 |
+| 10 | Superbox 2.x | 307 | 184 | 427 | 469 |
+| 10 | PackedList | 339 | 140 | 140 | 240 |
+| 100 | Superbox 2.x | 325 | 184 | 2,875 | 2,917 |
+| 100 | PackedList | 358 | 140 | 159 | 240 |
+
+- Superbox 2.x walks the lengths of the data boxes before the record: 27 opcodes for each. It buys no opcode budget, so the last record of a list of more than 20 data boxes needs other app calls in its group.
+- In PackedList the only thing that a higher index costs is a digit more in the number of the data box.
+- A PackedList append costs about 30 opcodes more than a Superbox append. Its contract reads the header to size the opcode budget; the Superbox contract buys none.
+
+### PackedList compaction
+
+Opcodes of one `compact` call that fills holes in the first data box, on lists of 16-byte records in data boxes of 2,048 bytes:
+
+| Data boxes | 1 hole | 10 holes | 100 holes |
+|---|---|---|---|
+| 1 | 812 | 6,716 | 31,961 |
+| 10 | 812 | 6,716 | 65,753 |
+| 100 | 831 | 6,906 | 67,653 |
+
+The cost follows the number of holes: about 670 opcodes for each, in 3 to 4 boxes, whatever the size of the list. The list of one data box has 128 records, so 100 holes in it are 28 moves and a trim.
+
+### Deposit for each record
+
+Deposit of a list at rest, in microAlgo for each record, on lists of 10,000 records. PackedList has data boxes of 2,048 bytes; OrderedList has 4-byte ids.
+
+| Record size | The record alone | PackedList | OrderedList |
+|---|---|---|---|
+| 2 bytes | 800 | 807 | 3,256 |
+| 16 bytes | 6,400 | 6,454 | 8,949 |
+| 64 bytes | 25,600 | 25,824 | 28,481 |
+
+OrderedList pays for an id in the order index and a table entry in the slot box. For 2-byte records that is four times the record; from 64 bytes up it is about a tenth.
+
+### OrderedList
+
+The tables of calls are in the README of `projects/orderedlist`. In short, with 4-byte ids:
+
+- A read by id costs 190 to 230 opcodes in a list of any length, in 2 boxes.
+- An append or an insert of one record costs about 1,000 opcodes in 3 boxes. A move costs 900 to 1,300 and touches no slot box.
+- A remove or a resize shifts the end offsets of the later records of one slot box, 32 at a time: 2.4 opcodes for each slot. A slot box of 2-byte records holds 383 slots, and a remove in the measured lists of them cost up to 2,434 opcodes.
+- A call by position walks the page directory at 27 opcodes for each page; a move walks it twice.
+
+### BlobStorage
+
+An upload of 1 MiB in 66 calls of 16,000 bytes:
+
+| | Chunks of 2,048 bytes | Chunks of 32,768 bytes |
+|---|---|---|
+| Boxes | 512 | 32 |
+| Transactions in a call | 2 | 5 |
+| Fees of the upload | 0.356 Algo | 0.422 Algo |
+| Deposit beyond the bytes | 3.49 Algo | 0.20 Algo |
+| Read of 1,000 bytes across a boundary | 3 box references, 1 transaction | 33 box references, 5 transactions |
+
+Large chunks save deposit and cost references: box I/O is paid for by the size of the boxes that a group touches.
+
+## What the build found
+
+Facts that were not in the plan, or that the plan had wrong. They are seen on LocalNet unless the item says otherwise.
+
+- **Family box access is needed to read, not only to write.** With the flag of the owner off, `app_box_len` from the janitor fails with "family app N may not read box of M". From an app of another creator it fails with "foreign app N may not read box of M", whatever the flag.
+- **A return value is a log, and the logs of a call hold 1,024 bytes.** A contract method returns at most 1,018 bytes. So `get` of the test contracts cannot return a long record, `insert` of OrderedList returns at most 254 ids of 4 bytes, and `compact` of PackedList at most 63 moves. The library functions have no such limit.
+- **An ABI argument is at most 4,094 bytes of data**, because it carries two length bytes and an argument is at most 4,096 bytes. A call may carry 16,384 bytes of arguments in all by the consensus parameters; the largest call here carries 16,018.
+- **`ensureBudget` buys only what a call lacks.** A method that works in small steps and tops up before each pays for what it uses and for one step of the worst case. A method that asks once for the worst case of the whole call pays for all of it. The test contracts take `remove`, `drop`, `insert` into deleted slots, `trim` and `compact` in steps for this reason.
+- **Looking for a box that is not there takes a box reference.** This is a rule of the AVM and is not tested here on its own. `drop` of OrderedList and `trim_slots` count a missing slot box as one of the boxes of the call because of it.
+- **The composer of `@algosdk/transaction-composer` allows for 100 top-ups** when it works out the fee of a group. A call that buys more pays a set fee.
+- **A simulation reports the box references that a call needs**, with the extra ones for boxes over 2,048 bytes. The benchmarks read them from there.
+
+## The deposit of a deleted slot in PackedList
+
+A bitmap box is as long as the highest deleted slot of its range needs, so one deleted slot high in a range of 16,384 slots holds the deposit of the zero bytes before its bit:
+
+| First deleted slot of a range | Bitmap box | Deposit (microAlgo) |
+|---|---|---|
+| slot 50 | 7 bytes | 11,300 |
+| slot 500 | 63 bytes | 33,700 |
+| slot 5,000 | 626 bytes | 258,900 |
+| slot 16,383 | 2,048 bytes | 827,700 |
+
+For a list of 2-byte records, one hole at slot 5,000 holds 324 times the deposit of the record that was there. The deposit comes back when the hole is reused, trimmed or compacted, and more holes below it cost nothing more. The plan allowed for "at most one 2,048-byte bitmap box per 16,384 slots"; the figures show how soon a sparse list gets there.
+
+Two layouts would make it smaller. Neither is built:
+
+- **A start offset in the bitmap box.** The box would hold a 2-byte index of its first byte and then the bytes from the first set bit to the last. One hole would cost about 9,700 microAlgo wherever it is. A delete below the first set bit grows the box at the front with `box_splice`, and a reuse of the first one trims it there.
+- **Smaller ranges.** With 1,024 slots to a bitmap box, the largest is 128 bytes and one hole costs at most 59,700 microAlgo. A list with holes everywhere pays 15% more, for 16 times the boxes.
+
+Both keep the properties that matter: no bitmap box in a list without deleted slots, and data boxes of pure records.
+
+## Options that were not built
+
+### A fixed-size slot layout for OrderedList
+
+OrderedList has one slot layout, for records of any size. A second one for fixed-size records would replace the 2-byte table entry with one occupancy bit for each slot.
+
+- It would save 750 microAlgo for each record: 31% of the storage of 2-byte records, 9% for 16-byte records and under 3% from 64 bytes up.
+- Its delete would clear one bit and move no bytes, where the variable layout shifts up to 383 offsets. The freed bytes would hold deposit until they are reused.
+- It was left out because PackedList covers small fixed-size records, with delete and reuse, and a second layout doubles what there is to test and to read.
+- It would be worth adding for lists of records under 16 bytes that need on-chain order and stable ids, where the measured overhead of 2,456 microAlgo for each record is several times the record.
+
+### PackedList
+
+- **An order key in front of each record.** It restores order off chain and costs as much as the index of OrderedList: a 4-byte key makes a 2-byte record 6 bytes. The index is left to the caller, so the library reads no record.
+- **Shifting the later records down to close a gap.** It keeps order and rewrites every data box after the gap, so its cost grows with the list. Filling the gap from the end costs about 670 opcodes whatever the list holds.
+- **A flag byte in each record, or a bitmap at the front of each data box.** Both cost bytes on every record for ever, and data boxes stop being pure records that another contract can decode.
+- **Lengths of the data boxes spread over several metadata boxes.** This also lifts the limit of 2,032 boxes and keeps the order-preserving delete of Superbox. A lookup still walks the lengths at 27 opcodes for each box, and every call names one more box. Dense data boxes need no lengths.
+- **Lengths of the data boxes in one raw metadata box.** It could list 16,368 boxes, but walking them would take 442,000 opcodes, and a group has 190,400.
+
+### Order keys
+
+Each record would carry a fractional order key. A move rewrites one key, and concurrent edits merge without conflict.
+
+- It was not chosen because a contract could not read the record at a position without a sort.
+- The door stays open: slots and stable ids do not depend on how order is stored, so a layer of order keys could replace the order index or sit beside it.
+
+### Variable-size layouts that were rejected
+
+- **A forwarding stub.** A record that outgrows its slot box moves, and its old slot keeps a pointer. The second box is then named by data inside the first, so a client cannot name it without a read.
+- **A pointer to a heap.** A fixed slot points into a heap of bytes. Every read needs the pointer, every resize leaves dead bytes, and the heap needs a compactor that rewrites pointers.
+- **The spill box that was built** is named after the id of its record: `q_<name>.spill[<id>]`. No pointer is stored, a client names it from the id, and a slot box never holds dead bytes because a resize splices them out.
+
+## Larger ordered lists
+
+The page directory of an OrderedList is the one piece of metadata in the three tiers that sits in a single box, and a call by position walks it.
+
+- **Measured:** 27 opcodes for each page on the way to a position; 54 for a move, which walks twice.
+- **One group:** 190,400 opcodes. Extrapolated from the list of 261 pages, a move stops fitting at 3,488 pages and the other calls by position at about 6,900. With 4-byte ids and pages filled to 75% that is 1.3 million records for a move. No list of that size was built.
+- **The header box:** 4 bytes for each page. It passes one box reference at about 500 pages (192,000 records), and reaches the largest box at about 8,180 pages, which no call by position can walk.
+- **The size that the layout is meant for** is 500 pages. A call by position then costs about 14,500 opcodes, 0.021 Algo, and a move twice that.
+
+Spreading the directory over directory boxes, with the number of records of each in the header, would make a walk two short ones: over the directory boxes, then inside one. A list of 3,488 pages in directory boxes of 64 pages would walk about 120 entries in place of 3,488. The price is one more box reference in every call by position, on small lists too, so it pays off only for lists well past 500 pages. Calls by id are not affected either way.
+
+## Adoption in StoreKit
+
+None of this is done; it is what `storekit-reloaded` would change.
+
+- `Crate` would import the three packages in place of its vendored copy of Superbox, and gain list methods over `ordered-list` and blob methods over `blob`. The budgets of the test contracts here are a starting point.
+- `Crate` would pass the bare path, because each library puts its own prefix in front, and `vendor-superbox.mjs` would go.
+- `list_set` would call `set` and `list_drop` would call `drop` of `packed-list`. `list_delete` would call `remove`, which flags the slot in place of moving the later records down, and the term for each data box in `budgetFor` would go.
+- For packed lists, `planList` would keep the index of the array inside each record and sort on read. An insert would reuse a deleted slot or append, and a reorder would rewrite index fields.
+- For ordered lists, `planList` and `diffRecords` in `packages/objects/src/packed.ts` would emit insert, remove and move runs in place of one `list_set` for each shifted record, and would name the touched boxes with `touched`.
+- `classifyBoxName` would know the prefixes `q_` and `b_`, and the segment `.free[m]` of `p_`.
+- A Superbox 2.x list that never had a delete should have data boxes with the content that PackedList expects, so only its names and its metadata would differ. This is read from the code and not tested. A list that had deletes is appended again.
+- Two stale items found there, unrelated to this work: the comment on `LIST_BOX_SIZE` in `crate.algo.ts` says that two references cover a box of 2,048 bytes (one does since consensus v41), and `MAX_ABI_SIZE = 2048n` in `packages/objects/src/constants.ts` is older than the argument limit of v42.
