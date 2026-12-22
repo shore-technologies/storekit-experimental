@@ -10,8 +10,8 @@ All measurements are on LocalNet (node 5.1.1, consensus v43). The `test/bench.lo
 |---|---|---|---|
 | Raw (one box, not built here) | one value of up to 32 KiB | one box | 32,768 bytes |
 | PackedList | fixed-size records, append-mostly | 7 to 224 microAlgo | none: box numbers end only with the 64 bytes of a box name |
-| OrderedList, 2-byte ids | variable-size records that shift and reorder | about 4 bytes: the id and the table entry (not measured) | 65,536 records: the ids |
-| OrderedList, 4-byte ids | the same | 6 to 7 bytes | about 1.3 million records: a move must fit in one group (extrapolated) |
+| OrderedList, fixed slots | fixed-size records that shift or reorder | one bitmap bit plus the id; measured below | 65,536 records with 2-byte ids; otherwise the shared directory limit |
+| OrderedList, variable slots | variable-size records that shift, reorder or resize | 2-byte table entry plus the id | 65,536 records with 2-byte ids; otherwise the shared directory limit |
 | BlobStorage | one byte string larger than a box | 0.05% to 0.8% | none: a 64-bit length |
 
 For comparison, Superbox 2.x holds 2,032 data boxes: 4.0 MiB in boxes of 2,048 bytes, and 63.5 MiB in boxes of 32,768 bytes that `sbGetData` cannot read on chain. Every call loads the metadata as one value of at most 4,096 bytes, and the metadata has 2 bytes for each data box that the list ever had. This limit is read from the code of Superbox; no list was filled to it.
@@ -49,24 +49,22 @@ The cost follows the number of holes: about 670 opcodes for each, in 3 to 4 boxe
 
 ### Deposit for each record
 
-Deposit of a list at rest, in microAlgo for each record, on lists of 10,000 records. PackedList has data boxes of 2,048 bytes; OrderedList has 4-byte ids.
+Deposit in microAlgo for each record in lists of 10,000 records. PackedList uses 2,048-byte data boxes.
 
-| Record size | The record alone | PackedList | OrderedList |
-|---|---|---|---|
-| 2 bytes | 800 | 807 | 3,256 |
-| 16 bytes | 6,400 | 6,454 | 8,949 |
-| 64 bytes | 25,600 | 25,824 | 28,481 |
+| Record size | PackedList | Fixed, 2-byte ids | Fixed, 4-byte ids | Variable, 2-byte ids | Variable, 4-byte ids |
+|---|---:|---:|---:|---:|---:|
+| 8 bytes | 3,227 | 4,103 | 4,917 | 4,881 | 5,695 |
+| 16 bytes | 6,454 | 7,338 | 8,153 | 8,134 | 8,949 |
+| 32 bytes | 12,910 | 13,816 | 14,630 | 14,645 | 15,459 |
+| 64 bytes | 25,824 | 26,775 | 27,590 | 27,667 | 28,481 |
 
-OrderedList pays for an id in the order index and a table entry in the slot box. For 2-byte records that is four times the record; from 64 bytes up it is about a tenth.
+Fixed slots save about 780 to 890 microAlgo per record against variable slots. PackedList remains cheaper because it stores neither a stable id nor an order index.
 
 ### OrderedList
 
-The tables of calls are in the README of `projects/orderedlist`. In short, with 4-byte ids:
+At 16 bytes with 4-byte ids, a read by id costs 267 opcodes with fixed slots and 294 with variable slots. A one-record append costs 977 and 1,013 opcodes respectively; a 100-record middle insert costs 2,697 fixed and 16,422 variable. Removing 100 records costs 17,721 fixed and 11,761 variable, since the fixed mode clears each live bit. Both layouts share the same order index and position-read costs.
 
-- A read by id costs 190 to 230 opcodes in a list of any length, in 2 boxes.
-- An append or an insert of one record costs about 1,000 opcodes in 3 boxes. A move costs 900 to 1,300 and touches no slot box.
-- A remove or a resize shifts the end offsets of the later records of one slot box, 32 at a time: 2.4 opcodes for each slot. A slot box of 2-byte records holds 383 slots, and a remove in the measured lists of them cost up to 2,434 opcodes.
-- A call by position walks the page directory at 27 opcodes for each page; a move walks it twice.
+Loading 10,000 16-byte records costs 140,062 opcodes for fixed slots with 2-byte ids, 167,312 with 4-byte ids, and about 1.55 million for variable slots. The committed benchmarks in `projects/orderedlist` and `projects/packedlist` measure the four record sizes and both id widths.
 
 ### BlobStorage
 
@@ -114,16 +112,24 @@ Two layouts would make it smaller. Neither is built:
 
 Both keep the properties that matter: no bitmap box in a list without deleted slots, and data boxes of pure records.
 
-## Options that were not built
+## Built choice and options not built
 
-### A fixed-size slot layout for OrderedList
+### Fixed-size slots as built
 
-OrderedList has one slot layout, for records of any size. A second one for fixed-size records would replace the 2-byte table entry with one occupancy bit for each slot.
+`ordered-list/fixed` is a second entry point with the same order index and stable ids as the variable layout. A slot box starts with one occupancy bit per slot and then raw records of the create-time record size (1–2,047 bytes). It has no length table or spill boxes; `set` cannot change the length.
 
-- It would save 750 microAlgo for each record: 31% of the storage of 2-byte records, 9% for 16-byte records and under 3% from 64 bytes up.
-- Its delete would clear one bit and move no bytes, where the variable layout shifts up to 383 offsets. The freed bytes would hold deposit until they are reused.
-- It was left out because PackedList covers small fixed-size records, with delete and reuse, and a second layout doubles what there is to test and to read.
-- It would be worth adding for lists of records under 16 bytes that need on-chain order and stable ids, where the measured overhead of 2,456 microAlgo for each record is several times the record.
+- The benchmark measures 780–890 microAlgo less per record than variable slots, and substantially fewer load opcodes for fixed records.
+- A 2-byte id costs about 800 microAlgo per record; a 4-byte id costs about 1,600. PackedList still has the lowest deposit when the caller does not need OrderedList's order index and stable ids.
+- Removing one record clears a bit and moves no bytes. Removing 100 records is currently more expensive than the variable layout because each bit is cleared in bounded batches.
+- `freeIds(state, n)` reports reusable ids to pass in `reuse`. A deleted slot below a live slot keeps its bytes until reused; slots at the end of a box are released during remove.
+- `trim_slots` and `compact_order` work on both layouts. `unspill` rejects fixed-size lists.
+
+### Fixed-size slot variants not built
+
+- **A runtime mode in one library.** A host would link both slot stores and every call would branch on the header; the separate entry point keeps each linked host smaller.
+- **A free list threaded through free slots.** It would remove the need for the client to name reusable ids but adds a second structure that must agree with the occupancy bitmap.
+- **Compacting interior holes.** Moving a record would change its stable id, contrary to the OrderedList contract; PackedList has opt-in compaction when indexes may change.
+- **A separate `r_` prefix.** The layout byte in `q_<name>.meta` already distinguishes it, and readers need that header for the record size.
 
 ### PackedList
 

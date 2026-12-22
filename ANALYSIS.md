@@ -11,13 +11,14 @@ This file collects the findings of the work in this repository in one place. The
 - Order has to be stored somewhere. An index of ids, or a key in each record, costs 4 to 7 bytes for a record either way. A layout with no overhead for a record cannot also keep an order that is cheap to change.
 - The limits of Superbox 2.x all come from one choice: a delete that keeps order. It leaves data boxes of different lengths, so the metadata holds a length for each box and every lookup walks them.
 - Dropping that choice gives PackedList: no size ceiling and a lookup that costs the same anywhere.
-- Paying for the index gives OrderedList: an insert or a move edits a few ids and leaves the records where they are, for about 1,000 opcodes in a list of 10,000 records.
+- Paying for the index gives OrderedList: an insert or a move edits ids and leaves the records where they are. Fixed slots keep that order index but skip the per-record length table.
 
 | Data | Tier | Project |
 |---|---|---|
 | One value of up to 32 KiB | one box (ARC-87 store, not built here) | none |
 | Fixed-size records, mostly appended | PackedList | [`projects/packedlist`](projects/packedlist) |
-| Records that shift, reorder or change size | OrderedList | [`projects/orderedlist`](projects/orderedlist) |
+| Fixed-size records that shift or reorder | OrderedList, fixed slots | [`projects/orderedlist`](projects/orderedlist) |
+| Variable-size records that shift, reorder or resize | OrderedList, variable slots | [`projects/orderedlist`](projects/orderedlist) |
 | One byte string larger than a box | BlobStorage | [`projects/blob`](projects/blob) |
 
 All measurements are on LocalNet (node 5.1.1, consensus v43), through the test contract of each project. `test/bench.localnet.test.ts` in each project repeats them.
@@ -50,23 +51,26 @@ PackedList is the Superbox layout with dense data boxes, a fixed header and dele
 
 ## Findings: OrderedList
 
-OrderedList keeps records in slot boxes under an id that does not change, and the order in pages of ids.
+OrderedList stores stable ids in slots and keeps order in a separate paged index. The variable and fixed slot stores share the index, `move`, and janitor.
 
-- **A read by id costs 190 to 230 opcodes in a list of any length**, in 2 boxes.
-- **An append or an insert of one record costs about 1,000 opcodes in 3 boxes.** A move costs 900 to 1,300 and writes no slot box. In StoreKit today an insert at index `i` is one `list_set` call for every record after `i`.
-- **The index costs 2,456 to 2,881 microAlgo for a record** with 4-byte ids. For a 2-byte record that is three times the record; from 64 bytes up it is about a tenth.
+- **Reads by id cost 267 opcodes in the fixed layout and 294 in the variable layout** for 16-byte records with 4-byte ids, in two boxes. These costs do not grow with list length.
+- **A one-record append costs 977 fixed and 1,013 variable opcodes.** A 100-record middle insert costs 2,697 fixed against 16,422 variable, because the fixed layout does not parse a length per record.
+- **Run deletion has a different tradeoff.** At 16 bytes, removing one record costs 1,571 fixed and 1,617 variable; removing 100 costs 17,721 fixed and 11,761 variable, because fixed mode clears each occupancy bit in bounded batches.
+- **A 100-record move writes no slot box** and costs about 1,360 opcodes in either layout in this comparison.
+- **Fixed slots save about 780 to 890 microAlgo per record against variable slots.** A 2-byte id costs about 800 microAlgo per record, and a 4-byte id about 1,600.
 
-    | Record size | The record alone | PackedList | OrderedList |
-    |---|---|---|---|
-    | 2 bytes | 800 | 807 | 3,256 |
-    | 16 bytes | 6,400 | 6,454 | 8,949 |
-    | 64 bytes | 25,600 | 25,824 | 28,481 |
+Deposit in microAlgo per record for 10,000 records:
 
-- **A call by position walks the page directory at 27 opcodes for a page.** A move walks it twice.
-- **The layout is meant for lists of up to 500 pages**, which is 192,000 records with 4-byte ids. A call by position then costs about 14,500 opcodes (0.021 Algo).
-- **A client can name the boxes of a call by id from the id alone.** A record that outgrows its slot box goes to `q_<name>.spill[<id>]`, so no pointer has to be read first. The tests send each call with only the boxes that the client predicted.
-- **A slot box holds no dead bytes.** A resize or a remove splices the bytes out and shifts the later offsets, 32 at a time.
-- **The janitor works from a separate app** in steps, and every step leaves a valid list. It can do nothing while the family box access of the host is off.
+| Record size | PackedList | Fixed, 2-byte ids | Fixed, 4-byte ids | Variable, 2-byte ids | Variable, 4-byte ids |
+|---|---:|---:|---:|---:|---:|
+| 8 bytes | 3,227 | 4,103 | 4,917 | 4,881 | 5,695 |
+| 16 bytes | 6,454 | 7,338 | 8,153 | 8,134 | 8,949 |
+| 32 bytes | 12,910 | 13,816 | 14,630 | 14,645 | 15,459 |
+| 64 bytes | 25,824 | 26,775 | 27,590 | 27,667 | 28,481 |
+
+- **A client can name fixed-slot boxes by id alone.** Variable-size records that outgrow their box use the predictable `q_<name>.spill[<id>]`; clients do not read a pointer first.
+- **Variable slot boxes hold no dead bytes.** Resize and remove splice bytes out and update following offsets. Fixed slots keep the bytes of a free slot below the highest live slot until reuse.
+- **The janitor works from a separate app** in steps and handles the order index and both slot layouts. `unspill` is only for variable-size lists.
 
 ## Findings: BlobStorage
 
@@ -99,11 +103,11 @@ Seen on LocalNet while building, unless the item says otherwise.
 Ordered by how much they matter.
 
 1. **A sparse delete in PackedList holds a large deposit.** A bitmap box is as long as its highest deleted slot needs, so one hole at slot 5,000 of a range holds 258,900 microAlgo, and one at slot 16,383 holds 827,700. For 2-byte records that is 324 times the record. The deposit comes back when the hole is reused, trimmed or compacted. Two smaller layouts are described in the research notes; neither is built.
-2. **A remove or a resize in OrderedList costs more for small records.** A slot box of 2-byte records holds 383 slots, and a remove in it cost up to 2,434 opcodes, against about 1,200 to 1,600 for 16-byte records.
+2. **A 100-record fixed-layout remove is not cheaper.** It costs about 16,000 to 18,600 opcodes in these measurements because each bit is cleared; the variable layout was about 11,500 to 12,100. One-record removes are close, and fixed slots save work on insert, read and set.
 3. **Calls by position grow with the list.** Past 500 pages the header box needs a second box reference, and a move stops fitting in one group at about 3,488 pages. Spreading the directory over boxes would lift this and is not built.
 4. **A client cannot name the boxes of a call by position ahead of the call.** It keeps the order pages that it has read, or simulates the call.
 5. **`compact_order` leaves a page that holds more than 75% as it is.**
-6. **A removed record of OrderedList keeps its 2-byte table entry** until the slots after it in the box are free too.
+6. **A removed variable-size record keeps its 2-byte table entry** until the slots after it in the box are free too. Fixed-size slots have no table entry but retain the bytes of interior holes.
 7. **Family box access is all or nothing.** While it is on, every app of the same creator can read and write every box of the host. The janitor group switches it on and off around its calls.
 8. **PackedList does not read lists that Superbox 2.x wrote**, and `compact` changes indexes, so a caller that stored an index must apply the returned moves.
 
@@ -116,7 +120,8 @@ Ordered by how much they matter.
 | The bitmap deposit at slot 16,383 | computed from the box size and its name |
 | Superbox 2.x ceiling of 2,032 data boxes | read from its code; no list was filled to it |
 | OrderedList at 500 pages, and the 3,488 pages that fit a group | extrapolated from a measured list of 100,000 records in 261 pages |
-| Overhead of OrderedList with 2-byte ids (about 4 bytes) | from the layout; not measured |
+| OrderedList deposit and operation tables, including the fixed/variable comparison | measured on LocalNet; repeated by committed benchmarks |
+| `OrderedList` / `FixedOrderedList` / janitor bytecode sizes | compiled by LocalNet algod: 7,049 / 5,900 / 2,091 bytes |
 | A Superbox 2.x list without deletes has the data boxes that PackedList expects | read from the code; not tested |
 | A lookup of a missing box takes a box reference | a rule of the AVM; not tested here on its own |
 | ShoreNet consensus version, and AVM 13 on FNet | not checked |
@@ -129,7 +134,6 @@ Ordered by how much they matter.
 | Shifting later records down to close a gap | rewrites every data box after the gap, so the cost grows with the list |
 | A flag byte in each record, or a bitmap in each data box | bytes on every record for ever, and data boxes stop being pure records |
 | Per-box lengths spread over several metadata boxes | a lookup still walks them at 27 opcodes for a box |
-| A fixed-size slot layout for OrderedList | saves 750 microAlgo for a record; PackedList already covers small fixed-size records |
 | Order keys in place of the order index | a contract could not read the record at a position without a sort |
 | A forwarding stub for a record that outgrows its box | the second box is named by data in the first, so a client must read before it can name it |
 | A pointer into a heap | every read needs the pointer, every resize leaves dead bytes, and the heap needs a compactor |

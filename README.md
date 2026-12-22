@@ -5,7 +5,7 @@ Four libraries that store data in the boxes of an Algorand app. Each is a projec
 | Project | Package | Use it for | Box names |
 |---|---|---|---|
 | [`projects/packedlist`](projects/packedlist) | `packed-list` | fixed-size records, append-mostly, with no per-record overhead; a read costs the same anywhere in the list | `p_<name>.meta`, `p_<name>[n]`, `p_<name>.free[m]` |
-| [`projects/orderedlist`](projects/orderedlist) | `ordered-list` | variable-size records that are inserted, moved, resized and removed, each with an id that does not change | `q_<name>.meta`, `q_<name>.order[n]`, `q_<name>.slots[n]`, `q_<name>.spill[id]` |
+| [`projects/orderedlist`](projects/orderedlist) | `ordered-list` | fixed- or variable-size records that are inserted, moved and removed, with stable ids and on-chain position reads | `q_<name>.meta`, `q_<name>.order[n]`, `q_<name>.slots[n]`; variable lists may also use `.spill[id]` |
 | [`projects/blob`](projects/blob) | `blob` | one byte string larger than a box | `b_<name>.meta`, `b_<name>[n]` |
 | [`projects/superbox`](projects/superbox) | `@d13co/superbox` | Superbox 2.x, the list library that the others grew out of | `name_m`, `name_<n>` |
 
@@ -13,10 +13,11 @@ Four libraries that store data in the boxes of an Algorand app. Each is a projec
 
 - **A single value of up to 32 KiB** needs none of them: it is one box.
 - **Many records of one size that are mostly appended:** PackedList. A record costs its own bytes and nothing more, and a delete flags the slot until the caller reuses or compacts it.
-- **Records that shift and reorder, or change size:** OrderedList. An insert, a move or a remove edits a small index of ids and leaves the records where they are, for 6 to 7 bytes of deposit on top of each record.
+- **Fixed-size records that shift or reorder:** OrderedList's `ordered-list/fixed` entry point. It stores a bitmap and raw records, with no length table or spill boxes.
+- **Variable-size records that shift, reorder or resize:** OrderedList's default entry point. It uses slotted pages and predictable spill boxes so ids stay stable when records grow.
 - **One value larger than a box:** BlobStorage.
 
-PackedList is the layout of Superbox reworked: no size ceiling, a lookup by arithmetic, and deletes that move no record. It does not read lists that Superbox wrote. Superbox 2.x itself is unchanged and is documented in [its README](projects/superbox/README.md).
+PackedList is the layout of Superbox reworked: no size ceiling, a lookup by arithmetic, and deletes that move no record. It does not read lists that Superbox wrote. Superbox 2.x itself is unchanged and is documented in [its README](projects/superbox/README.md). OrderedList's fixed and variable slot layouts share the same order index and janitor; the benchmark in its project compares both with PackedList.
 
 ## Shape of a project
 
