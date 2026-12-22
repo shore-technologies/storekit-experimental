@@ -28,7 +28,12 @@ const TIMEOUT = { timeout: 3_600_000 };
 const encoder = new TextEncoder();
 
 /** A list of `count` records of `size` bytes on a new app. */
-async function build(count: number, size: number, boxSize: number) {
+async function build(
+  count: number,
+  size: number,
+  boxSize: number,
+  measureLoad = false,
+) {
   const name = "bench";
   const localnet = createLocalnet();
   const { algod } = localnet;
@@ -58,23 +63,26 @@ async function build(count: number, size: number, boxSize: number) {
   // and the header are the 8 box references of one transaction.
   const full = Math.floor(boxSize / size) * size;
   const run = Math.max(1, Math.floor(Math.min(4000, 7 * full) / size));
+  const load: Cost = { opcodes: 0, boxes: 0, references: 0, txns: 0, fee: 0 };
   for (let at = 0; at < count; at += run) {
     const n = Math.min(run, count - at);
-    await send(
-      client.params.append({
-        args: {
-          name,
-          data: concat(
-            Array.from({ length: n }, (_, i) =>
-              new Uint8Array(size).fill((at + i) & 0xff),
-            ),
-          ),
-        },
-        sender,
-      }),
+    const data = concat(
+      Array.from({ length: n }, (_, i) =>
+        new Uint8Array(size).fill((at + i) & 0xff),
+      ),
     );
+    const params = client.params.append({ args: { name, data }, sender });
+    if (measureLoad) {
+      const cost = await measure(algod, params);
+      load.opcodes += cost.opcodes;
+      load.boxes += cost.boxes;
+      load.references += cost.references;
+      load.txns += cost.txns;
+      load.fee += cost.fee;
+    }
+    await send(params);
   }
-  return { name, algod, client, appId, sender, minBalance, header, send };
+  return { name, algod, client, appId, sender, minBalance, header, send, load };
 }
 
 /** The ARC-56 file of Superbox 2.x, as `projects/superbox` has committed it. */
@@ -258,6 +266,94 @@ describe("the cost of PackedList", () => {
         };
       }
       console.table(summary);
+    },
+  );
+
+  test.each([8, 16, 32, 64])(
+    "measures the three-tier record set: 10,000 records of %i bytes",
+    TIMEOUT,
+    async (size) => {
+      const count = 10_000;
+      const {
+        name,
+        algod,
+        client,
+        appId,
+        sender,
+        minBalance,
+        header,
+        send,
+        load,
+      } = await build(count, size, 2048, true);
+      const filled = await minBalance();
+      const state = (await readList(algod, appId, name))!;
+      const mid = Math.floor(count / 2);
+      const record = new Uint8Array(size).fill(9);
+      const at = (index: number) => ({
+        args: { name, index: BigInt(index) },
+        sender,
+      });
+      const rows: Record<string, Cost & { deposit: number }> = {};
+      const run = async (operation: string, params: MethodParams<unknown>) => {
+        const before = await minBalance();
+        const cost = await measure(algod, params);
+        await send(params);
+        rows[operation] = {
+          ...cost,
+          deposit: (await minBalance()) - before,
+        };
+      };
+
+      await run(
+        "append one",
+        client.params.append({ args: { name, data: record }, sender }),
+      );
+      for (const [label, index] of [
+        ["read first", 0],
+        ["read middle", mid],
+        ["read last", count - 1],
+      ] as const) {
+        rows[label] = {
+          ...(await measure(algod, client.params.get(at(index)))),
+          deposit: 0,
+        };
+      }
+      await run(
+        "overwrite",
+        client.params.set({
+          args: { name, index: BigInt(mid), value: record },
+          sender,
+        }),
+      );
+      await run("remove", client.params.remove(at(mid)));
+      await run(
+        "reuse",
+        client.params.insert({
+          args: { name, slots: encodeSlots([mid]), data: record },
+          sender,
+        }),
+      );
+      const hole = mid + 1;
+      await send(client.params.remove(at(hole)));
+      await run(
+        "compact",
+        client.params.compact({
+          args: { name, slots: encodeSlots([hole]) },
+          sender,
+        }),
+      );
+
+      console.log(`\nPackedList, 10,000 records of ${size} bytes`);
+      console.table({
+        load: {
+          ...load,
+          "deposit per record": Math.round((filled - header) / count),
+          "data boxes": state.dataBoxes.length,
+        },
+      });
+      console.table(rows);
+      expect(state.header.high).toBe(count);
+      expect(state.header.valueSize).toBe(size);
     },
   );
 

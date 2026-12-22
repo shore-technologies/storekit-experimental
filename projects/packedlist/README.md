@@ -206,6 +206,19 @@ Deposit of a list at rest, for each record:
 
 The overhead is the share of the record in the 2,500 microAlgo and the name of its data box.
 
+### Comparison with OrderedList
+
+The committed benchmark also loads the same 10,000 records into both OrderedList slot layouts. PackedList keeps the lowest deposit when callers do not need stable ids or an on-chain order index:
+
+| Record size | PackedList | OrderedList fixed, 2-byte ids | OrderedList fixed, 4-byte ids | OrderedList variable, 2-byte ids | OrderedList variable, 4-byte ids |
+| ----------- | ---------: | ----------------------------: | ----------------------------: | -------------------------------: | -------------------------------: |
+| 8 bytes     |      3,227 |                         4,103 |                         4,917 |                            4,881 |                            5,695 |
+| 16 bytes    |      6,454 |                         7,338 |                         8,153 |                            8,134 |                            8,949 |
+| 32 bytes    |     12,910 |                        13,816 |                        14,630 |                           14,645 |                           15,459 |
+| 64 bytes    |     25,824 |                        26,775 |                        27,590 |                           27,667 |                           28,481 |
+
+All values are microAlgo per record. OrderedList pays for its ids and the order index; fixed slots remove the per-record length table but do not replace PackedList for append-mostly data.
+
 ### The deposit of a deleted slot
 
 A deleted slot holds the deposit of its record, and its flag holds the deposit of a bitmap box that is as long as the highest deleted slot of its range needs:
