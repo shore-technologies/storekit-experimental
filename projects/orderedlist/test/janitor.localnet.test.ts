@@ -6,7 +6,7 @@
 import { TransactionComposer } from "@algosdk/transaction-composer";
 import { describe, expect, test } from "vitest";
 import { OrderedListJanitorClient } from "../clients/janitor/index.js";
-import { openList } from "./harness.js";
+import { openFixedList, openList } from "./harness.js";
 
 const TIMEOUT = { timeout: 600_000 };
 const encoder = new TextEncoder();
@@ -379,6 +379,77 @@ describe("OrderedListJanitor on LocalNet", () => {
           sender,
         }),
       ).rejects.toThrow("may not read box");
+    },
+  );
+
+  test(
+    "compact_order and trim_slots maintain fixed-size slots; unspill is refused",
+    TIMEOUT,
+    async () => {
+      const list = await openFixedList("fixed", {
+        record_size: 8n,
+        id_width: 4n,
+      });
+      const { algod, client, creator, appId, insert, remove, check } = list;
+      const { appClient: janitor } = await OrderedListJanitorClient.create.bare(
+        {
+          algod,
+          sender: creator,
+          note: encoder.encode(`fixed-janitor:${Date.now()}:${Math.random()}`),
+        },
+      );
+      await client.call.set_family_access({
+        args: { on: true },
+        sender: creator,
+      });
+
+      let count = 0;
+      for (const n of [200, 200, 200]) {
+        await insert(count, batch(count, n, 8));
+        count += n;
+      }
+      await remove(50, 100);
+      let state = await check();
+      expect(state.header.layout).toBe(2);
+      expect(state.header.pageCount).toBe(2);
+
+      let from = 0n;
+      for (let step = 0; step < 4; step++) {
+        const { returnValue } = await janitor.call.compact_order({
+          args: {
+            app: appId,
+            name: "fixed",
+            from_page: from,
+            max_pages: 1n,
+          },
+          sender: creator,
+        });
+        state = await check();
+        if (returnValue === 0n) break;
+        from = returnValue;
+      }
+      expect(state.order).toHaveLength(500);
+
+      await remove(state.order.length - 100, 100);
+      state = await check();
+      const slotHigh = state.header.slotHigh;
+      const { returnValue: trimmed } = await janitor.call.trim_slots({
+        args: { app: appId, name: "fixed", max_boxes: 4n },
+        sender: creator,
+      });
+      expect(trimmed).toBe(BigInt(slotHigh));
+      expect((await check()).header.slotHigh).toBe(slotHigh);
+      await expect(
+        janitor.call.unspill({
+          args: { app: appId, name: "fixed", id: 0n },
+          sender: creator,
+        }),
+      ).rejects.toThrow("ERR:LAYOUT");
+
+      await client.call.set_family_access({
+        args: { on: false },
+        sender: creator,
+      });
     },
   );
 });

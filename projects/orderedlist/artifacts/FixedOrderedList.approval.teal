@@ -1,0 +1,5795 @@
+#pragma version 13
+#pragma typetrack false
+#pragma autosalt false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 0 1 8 2 400 2048 65536
+    bytecblock 0x "]" "q_" 0x151f7c75 ".meta" ".slots[" ".order[" 0x8040201008040201 0x068101
+    // src/fixed-ordered-list.algo.ts:33
+    // export class FixedOrderedList extends Contract {
+    txn NumAppArgs
+    bz main___algots__.defaultCreate@22
+    txn OnCompletion
+    !
+    assert
+    txn ApplicationID
+    assert
+    pushbytess 0xc1531492 0x6cfb6325 0x5d201556 0x1984a74b 0x222b70aa 0x683550e1 0x6fcd272c 0x83beacdf 0x22467f0a 0x7d92c7e2 0x7b01a0af 0x43e6d329 0x48e6810a 0x8565fb9f 0xe83a87ab // method "create(string,uint64,uint64,string)void", method "insert(string,uint64,byte[],byte[])byte[]", method "get(string,uint64)byte[]", method "remove(string,uint64,uint64)uint64", method "remove_id(string,uint64,uint64)uint64", method "move(string,uint64,uint64,uint64)void", method "set(string,uint64,byte[])void", method "first_free(string,uint64)uint64", method "drop(string,uint64)uint64", method "id_at(string,uint64)uint64", method "get_at(string,uint64)byte[]", method "count(string)uint64", method "exists(string)bool", method "set_family_access(bool)void", method "noop()void"
+    txna ApplicationArgs 0
+    match create insert src/fixed-ordered-list.algo.ts::FixedOrderedList.get[routing] remove removeId move set firstFree drop src/fixed-ordered-list.algo.ts::FixedOrderedList.idAt[routing] getAt count exists setFamilyAccess main_noop_route@18
+    err
+
+main_noop_route@18:
+    // src/fixed-ordered-list.algo.ts:170
+    // @abimethod()
+    intc_1 // 1
+    return
+
+main___algots__.defaultCreate@22:
+    // src/fixed-ordered-list.algo.ts:33
+    // export class FixedOrderedList extends Contract {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// _puya_lib.util.ensure_budget(required_budget: uint64, fee_source: uint64) -> void:
+ensure_budget:
+    proto 2 0
+    frame_dig -2
+    pushint 10
+    +
+
+ensure_budget_while_top@1:
+    dup
+    global OpcodeBudget
+    >
+    bz ensure_budget_after_while@6
+    itxn_begin
+    pushint 6 // appl
+    itxn_field TypeEnum
+    pushint 5 // DeleteApplication
+    itxn_field OnCompletion
+    bytec 8 // 0x068101
+    itxn_field ApprovalProgram
+    bytec 8 // 0x068101
+    itxn_field ClearStateProgram
+    frame_dig -1
+    switch ensure_budget_switch_case_0@3 ensure_budget_switch_case_1@4
+
+ensure_budget_switch_case_next@5:
+    itxn_submit
+    b ensure_budget_while_top@1
+
+ensure_budget_switch_case_1@4:
+    global MinTxnFee
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_switch_case_0@3:
+    intc_0 // 0
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_after_while@6:
+    retsub
+
+
+// src/order.algo.ts::decimal(value: uint64) -> bytes:
+decimal:
+    // src/order.algo.ts:64
+    // function decimal(value: uint64): bytes {
+    proto 1 1
+    // src/order.algo.ts:65
+    // const digit = op.extract(Bytes("0123456789"), value % 10, 1);
+    frame_dig -1
+    pushint 10
+    %
+    pushbytes "0123456789"
+    swap
+    intc_1 // 1
+    extract3
+    // src/order.algo.ts:66
+    // if (value < 10) return digit;
+    frame_dig -1
+    pushint 10
+    <
+    bz decimal_after_if_else@2
+    retsub
+
+decimal_after_if_else@2:
+    // src/order.algo.ts:67
+    // return decimal(value / 10).concat(digit);
+    frame_dig -1
+    pushint 10
+    /
+    callsub decimal
+    swap
+    concat
+    retsub
+
+
+// src/order.algo.ts::readHeader(app: uint64, name: bytes) -> bytes:
+readHeader:
+    // src/order.algo.ts:173
+    // export function readHeader(app: uint64, name: string): Header {
+    proto 2 1
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -1
+    concat
+    bytec 4 // ".meta"
+    concat
+    // src/order.algo.ts:175
+    // const [metaLength, found] = op.AppBox.length(app, meta);
+    frame_dig -2
+    dig 1
+    app_box_len
+    swap
+    cover 2
+    // src/order.algo.ts:176
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/order.algo.ts:177
+    // const fixed = op.AppBox.extract(app, meta, 0, HEADER_SIZE);
+    frame_dig -2
+    swap
+    intc_0 // 0
+    pushint 24
+    app_box_extract
+    dup
+    // src/order.algo.ts:178
+    // const layout: uint64 = op.getByte(fixed, 0);
+    intc_0 // 0
+    getbyte
+    dup
+    // src/order.algo.ts:179
+    // assert(layout === VARIABLE_LAYOUT || layout === FIXED_LAYOUT, "ERR:NEXIST");
+    intc_1 // 1
+    ==
+    bnz readHeader_bool_true@2
+    dup
+    intc_3 // 2
+    ==
+    bz readHeader_bool_false@3
+
+readHeader_bool_true@2:
+    intc_1 // 1
+
+readHeader_bool_merge@4:
+    // src/order.algo.ts:179
+    // assert(layout === VARIABLE_LAYOUT || layout === FIXED_LAYOUT, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/order.algo.ts:180
+    // const slotFill: uint64 = op.extractUint16(fixed, 4);
+    swap
+    dup
+    pushint 4
+    extract_uint16
+    // src/order.algo.ts:183
+    // idWidth: op.getByte(fixed, 1),
+    dig 1
+    intc_1 // 1
+    getbyte
+    // src/order.algo.ts:184
+    // slotsPerBox: op.extractUint16(fixed, 2),
+    dig 2
+    intc_3 // 2
+    extract_uint16
+    // src/order.algo.ts:187
+    // pageCap: op.extractUint16(fixed, 6),
+    dig 3
+    pushint 6
+    extract_uint16
+    // src/order.algo.ts:188
+    // pageFill: op.extractUint16(fixed, 8),
+    dig 4
+    intc_2 // 8
+    extract_uint16
+    // src/order.algo.ts:189
+    // count: op.extractUint32(fixed, 10),
+    dig 5
+    pushint 10
+    extract_uint32
+    // src/order.algo.ts:190
+    // slotHigh: op.extractUint32(fixed, 14),
+    dig 6
+    pushint 14
+    extract_uint32
+    // src/order.algo.ts:191
+    // nextPageId: op.extractUint16(fixed, 18),
+    dig 7
+    pushint 18
+    extract_uint16
+    // src/order.algo.ts:192
+    // pageCount: op.extractUint16(fixed, 20),
+    dig 8
+    pushint 20
+    extract_uint16
+    // src/order.algo.ts:193
+    // dirOffset: op.extractUint16(fixed, 22),
+    uncover 9
+    pushint 22
+    extract_uint16
+    // src/order.algo.ts:181-195
+    // return {
+    //   layout,
+    //   idWidth: op.getByte(fixed, 1),
+    //   slotsPerBox: op.extractUint16(fixed, 2),
+    //   slotFill,
+    //   recordSize: slotFill,
+    //   pageCap: op.extractUint16(fixed, 6),
+    //   pageFill: op.extractUint16(fixed, 8),
+    //   count: op.extractUint32(fixed, 10),
+    //   slotHigh: op.extractUint32(fixed, 14),
+    //   nextPageId: op.extractUint16(fixed, 18),
+    //   pageCount: op.extractUint16(fixed, 20),
+    //   dirOffset: op.extractUint16(fixed, 22),
+    //   metaLength,
+    // };
+    uncover 10
+    itob
+    uncover 9
+    itob
+    concat
+    uncover 8
+    itob
+    concat
+    uncover 8
+    itob
+    swap
+    dig 1
+    concat
+    swap
+    concat
+    uncover 7
+    itob
+    concat
+    uncover 6
+    itob
+    concat
+    uncover 5
+    itob
+    concat
+    uncover 4
+    itob
+    concat
+    uncover 3
+    itob
+    concat
+    uncover 2
+    itob
+    concat
+    swap
+    itob
+    concat
+    swap
+    itob
+    concat
+    retsub
+
+readHeader_bool_false@3:
+    intc_0 // 0
+    b readHeader_bool_merge@4
+
+
+// src/order.algo.ts::writeCounters(app: uint64, meta: bytes, live: uint64, slotHigh: uint64, nextPageId: uint64, pageCount: uint64) -> void:
+writeCounters:
+    // src/order.algo.ts:203-210
+    // function writeCounters(
+    //   app: uint64,
+    //   meta: bytes,
+    //   live: uint64,
+    //   slotHigh: uint64,
+    //   nextPageId: uint64,
+    //   pageCount: uint64,
+    // ): void {
+    proto 6 0
+    // src/order.algo.ts:79
+    // return op.extract(op.itob(value), 4, 4);
+    frame_dig -4
+    itob
+    extract 4 4
+    frame_dig -3
+    itob
+    extract 4 4
+    // src/order.algo.ts:215-216
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig -2
+    itob
+    extract 6 2
+    // src/order.algo.ts:215-217
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    //   .concat(u16(nextPageId))
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig -1
+    itob
+    extract 6 2
+    // src/order.algo.ts:215-218
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    //   .concat(u16(nextPageId))
+    //   .concat(u16(pageCount)),
+    concat
+    // src/order.algo.ts:211-219
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   OFF_COUNT,
+    //   u32(live)
+    //     .concat(u32(slotHigh))
+    //     .concat(u16(nextPageId))
+    //     .concat(u16(pageCount)),
+    // );
+    frame_dig -6
+    frame_dig -5
+    // src/order.algo.ts:214
+    // OFF_COUNT,
+    pushint 10
+    // src/order.algo.ts:211-219
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   OFF_COUNT,
+    //   u32(live)
+    //     .concat(u32(slotHigh))
+    //     .concat(u16(nextPageId))
+    //     .concat(u16(pageCount)),
+    // );
+    uncover 3
+    app_box_replace
+    retsub
+
+
+// src/order.algo.ts::locate(app: uint64, meta: bytes, h: bytes, pos: uint64) -> bytes, bytes:
+locate:
+    // src/order.algo.ts:226-231
+    // function locate(
+    //   app: uint64,
+    //   meta: bytes,
+    //   h: Header,
+    //   pos: uint64,
+    // ): [uint64, uint64] {
+    proto 4 2
+    intc_0 // 0
+    bytec_0 // ""
+    // src/order.algo.ts:233
+    // let page: uint64 = 0;
+    intc_0 // 0
+    // src/order.algo.ts:234
+    // let at: uint64 = h.dirOffset;
+    frame_dig -2
+    pushint 88
+    extract_uint64
+    frame_dig -1
+    swap
+
+locate_while_top@1:
+    // src/order.algo.ts:235
+    // while (at < h.metaLength) {
+    frame_dig -2
+    pushint 96
+    extract_uint64
+    dig 1
+    dup
+    cover 2
+    dig 1
+    <
+    // src/order.algo.ts:235-248
+    // while (at < h.metaLength) {
+    //   let length: uint64 = h.metaLength - at;
+    //   if (length > CHUNK) length = CHUNK;
+    //   const entries = op.AppBox.extract(app, meta, at, length);
+    //   let i: uint64 = 0;
+    //   while (i < length) {
+    //     const ids: uint64 = op.extractUint16(entries, i + 2);
+    //     if (rest < ids) return [page, rest];
+    //     rest -= ids;
+    //     page += 1;
+    //     i += 4;
+    //   }
+    //   at += length;
+    // }
+    assert // ERR:ORDER
+    // src/order.algo.ts:236
+    // let length: uint64 = h.metaLength - at;
+    swap
+    -
+    dup
+    frame_bury 1
+    // src/order.algo.ts:237
+    // if (length > CHUNK) length = CHUNK;
+    pushint 4096
+    >
+    bz locate_after_if_else@4
+    pushint 4096
+    frame_bury 1
+
+locate_after_if_else@4:
+    // src/order.algo.ts:238
+    // const entries = op.AppBox.extract(app, meta, at, length);
+    frame_dig -4
+    frame_dig -3
+    dig 2
+    frame_dig 1
+    app_box_extract
+    frame_bury 0
+    // src/order.algo.ts:239
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+locate_while_top@5:
+    // src/order.algo.ts:240
+    // while (i < length) {
+    dig 1
+    frame_dig 1
+    <
+    // src/order.algo.ts:240-246
+    // while (i < length) {
+    //   const ids: uint64 = op.extractUint16(entries, i + 2);
+    //   if (rest < ids) return [page, rest];
+    //   rest -= ids;
+    //   page += 1;
+    //   i += 4;
+    // }
+    bz locate_after_while@9
+    // src/order.algo.ts:241
+    // const ids: uint64 = op.extractUint16(entries, i + 2);
+    dig 1
+    intc_3 // 2
+    +
+    frame_dig 0
+    swap
+    extract_uint16
+    dup
+    // src/order.algo.ts:242
+    // if (rest < ids) return [page, rest];
+    dig 4
+    >
+    bz locate_after_if_else@8
+    popn 3
+    swap
+    itob
+    swap
+    itob
+    concat
+    frame_dig -2
+    uncover 3
+    uncover 3
+    retsub
+
+locate_after_if_else@8:
+    // src/order.algo.ts:243
+    // rest -= ids;
+    uncover 3
+    swap
+    -
+    cover 2
+    // src/order.algo.ts:244
+    // page += 1;
+    uncover 3
+    intc_1 // 1
+    +
+    cover 3
+    // src/order.algo.ts:245
+    // i += 4;
+    swap
+    pushint 4
+    +
+    swap
+    b locate_while_top@5
+
+locate_after_while@9:
+    bury 1
+    // src/order.algo.ts:247
+    // at += length;
+    frame_dig 1
+    +
+    b locate_while_top@1
+
+
+// src/order.algo.ts::orderInsert(app: uint64, name: bytes, h: bytes, pos: uint64, ids: bytes, slotHigh: uint64) -> bytes:
+orderInsert:
+    // src/order.algo.ts:324-331
+    // export function orderInsert(
+    //   app: uint64,
+    //   name: string,
+    //   h: Header,
+    //   pos: uint64,
+    //   ids: bytes,
+    //   slotHigh: uint64,
+    // ): void {
+    proto 6 1
+    intc_0 // 0
+    dupn 2
+    bytec_0 // ""
+    dupn 4
+    // src/order.algo.ts:332
+    // assert(ids.length <= BOX_SIZE, "ERR:RUNLEN");
+    frame_dig -2
+    len
+    dup
+    intc 5 // 2048
+    <=
+    assert // ERR:RUNLEN
+    // src/order.algo.ts:333
+    // if (pos === h.count) {
+    frame_dig -4
+    pushint 56
+    extract_uint64
+    dup
+    cover 2
+    frame_dig -3
+    ==
+    bz orderInsert_after_if_else@4
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -5
+    concat
+    dup
+    cover 3
+    bytec 4 // ".meta"
+    concat
+    cover 3
+    // src/order.algo.ts:264
+    // const fill: uint64 = h.pageFill * h.idWidth;
+    frame_dig -4
+    pushint 48
+    extract_uint64
+    frame_dig -4
+    intc_2 // 8
+    extract_uint64
+    dup
+    cover 5
+    *
+    cover 2
+    // src/order.algo.ts:265
+    // let at: uint64 = 0;
+    intc_0 // 0
+    frame_bury 3
+    // src/order.algo.ts:266
+    // let metaLength = h.metaLength;
+    frame_dig -4
+    pushint 96
+    extract_uint64
+    cover 3
+    // src/order.algo.ts:267
+    // let nextPageId = h.nextPageId;
+    frame_dig -4
+    pushint 72
+    extract_uint64
+    cover 2
+    // src/order.algo.ts:268
+    // let pageCount = h.pageCount;
+    frame_dig -4
+    pushint 80
+    extract_uint64
+    dup
+    cover 6
+    // src/order.algo.ts:270
+    // if (pageCount > 0 && ids.length > 0) {
+    bz orderInsert_while_top@27
+    dup
+    bz orderInsert_while_top@27
+    // src/order.algo.ts:271
+    // const entry = op.AppBox.extract(app, meta, metaLength - 4, 4);
+    dig 4
+    pushint 4
+    -
+    frame_dig -6
+    dig 10
+    uncover 2
+    pushint 4
+    app_box_extract
+    dup
+    frame_bury 1
+    // src/order.algo.ts:272
+    // const used: uint64 = op.extractUint16(entry, 2) * h.idWidth;
+    intc_3 // 2
+    extract_uint16
+    dig 8
+    *
+    dup
+    frame_bury 7
+    // src/order.algo.ts:273
+    // if (used < fill) {
+    dig 4
+    <
+    bz orderInsert_while_top@27
+    // src/order.algo.ts:274
+    // at = fill - used;
+    dig 3
+    frame_dig 7
+    -
+    dup
+    frame_bury 3
+    // src/order.algo.ts:275
+    // if (at > ids.length) at = ids.length;
+    dig 1
+    >
+    bz orderInsert_after_if_else@24
+    dup
+    frame_bury 3
+
+orderInsert_after_if_else@24:
+    // src/order.algo.ts:276
+    // const page = orderName(name, op.extractUint16(entry, 0));
+    frame_dig 1
+    intc_0 // 0
+    extract_uint16
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 7
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:277
+    // op.AppBox.resize(app, page, used + at);
+    frame_dig 7
+    dup
+    cover 2
+    frame_dig 3
+    dup
+    cover 3
+    +
+    frame_dig -6
+    dig 2
+    dig 2
+    app_box_resize
+    // src/order.algo.ts:278
+    // op.AppBox.replace(app, page, used, op.substring(ids, 0, at));
+    frame_dig -2
+    intc_0 // 0
+    uncover 4
+    substring3
+    frame_dig -6
+    uncover 3
+    uncover 4
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:282
+    // metaLength - 2,
+    dig 5
+    intc_3 // 2
+    -
+    // src/order.algo.ts:283
+    // u16((used + at) / h.idWidth),
+    swap
+    dig 9
+    /
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/order.algo.ts:279-284
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   metaLength - 2,
+    //   u16((used + at) / h.idWidth),
+    // );
+    frame_dig -6
+    dig 11
+    uncover 3
+    uncover 3
+    app_box_replace
+
+orderInsert_while_top@27:
+    // src/order.algo.ts:287
+    // while (at < ids.length) {
+    frame_dig 3
+    dig 1
+    <
+    // src/order.algo.ts:287-307
+    // while (at < ids.length) {
+    //   let take: uint64 = ids.length - at;
+    //   if (take > fill) take = fill;
+    //   assert(nextPageId < 65536, "ERR:PAGEID");
+    //   op.AppBox.put(
+    //     app,
+    //     orderName(name, nextPageId),
+    //     op.substring(ids, at, at + take),
+    //   );
+    //   op.AppBox.resize(app, meta, metaLength + 4);
+    //   op.AppBox.replace(
+    //     app,
+    //     meta,
+    //     metaLength,
+    //     u16(nextPageId).concat(u16(take / h.idWidth)),
+    //   );
+    //   metaLength += 4;
+    //   nextPageId += 1;
+    //   pageCount += 1;
+    //   at += take;
+    // }
+    bz orderInsert_after_while@31
+    // src/order.algo.ts:288
+    // let take: uint64 = ids.length - at;
+    dup
+    frame_dig 3
+    -
+    dup
+    frame_bury 6
+    // src/order.algo.ts:289
+    // if (take > fill) take = fill;
+    dig 4
+    >
+    bz orderInsert_after_if_else@30
+    dig 3
+    frame_bury 6
+
+orderInsert_after_if_else@30:
+    // src/order.algo.ts:290
+    // assert(nextPageId < 65536, "ERR:PAGEID");
+    uncover 2
+    dup
+    intc 6 // 65536
+    <
+    assert // ERR:PAGEID
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 6
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    dig 1
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:294
+    // op.substring(ids, at, at + take),
+    frame_dig 3
+    dup
+    frame_dig 6
+    dup
+    cover 4
+    +
+    frame_dig -2
+    uncover 2
+    dig 2
+    substring3
+    // src/order.algo.ts:291-295
+    // op.AppBox.put(
+    //   app,
+    //   orderName(name, nextPageId),
+    //   op.substring(ids, at, at + take),
+    // );
+    frame_dig -6
+    uncover 3
+    uncover 2
+    app_box_put
+    // src/order.algo.ts:296
+    // op.AppBox.resize(app, meta, metaLength + 4);
+    uncover 6
+    dup
+    cover 2
+    pushint 4
+    +
+    frame_dig -6
+    dig 12
+    dup
+    cover 3
+    dig 2
+    app_box_resize
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    dig 5
+    itob
+    extract 6 2
+    // src/order.algo.ts:301
+    // u16(nextPageId).concat(u16(take / h.idWidth)),
+    uncover 5
+    dig 12
+    /
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/order.algo.ts:301
+    // u16(nextPageId).concat(u16(take / h.idWidth)),
+    concat
+    // src/order.algo.ts:297-302
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   metaLength,
+    //   u16(nextPageId).concat(u16(take / h.idWidth)),
+    // );
+    frame_dig -6
+    uncover 3
+    uncover 5
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:304
+    // nextPageId += 1;
+    uncover 2
+    intc_1 // 1
+    +
+    cover 4
+    // src/order.algo.ts:305
+    // pageCount += 1;
+    uncover 6
+    intc_1 // 1
+    +
+    cover 6
+    cover 5
+    frame_bury 3
+    b orderInsert_while_top@27
+
+orderInsert_after_while@31:
+    uncover 3
+    pop
+    uncover 3
+    pop
+    uncover 4
+    pop
+    // src/order.algo.ts:311
+    // h.count + ids.length / h.idWidth,
+    uncover 4
+    /
+    +
+    // src/order.algo.ts:308-315
+    // writeCounters(
+    //   app,
+    //   meta,
+    //   h.count + ids.length / h.idWidth,
+    //   slotHigh,
+    //   nextPageId,
+    //   pageCount,
+    // );
+    frame_dig -6
+    uncover 4
+    uncover 2
+    frame_dig -1
+    uncover 4
+    uncover 5
+    callsub writeCounters
+    // src/order.algo.ts:335
+    // return;
+    frame_dig -4
+    frame_bury 0
+    retsub
+
+orderInsert_after_if_else@4:
+    bury 1
+    // src/order.algo.ts:337
+    // const w: uint64 = h.idWidth;
+    frame_dig -4
+    intc_2 // 8
+    extract_uint64
+    dup
+    // src/order.algo.ts:338
+    // const n: uint64 = ids.length / w;
+    uncover 2
+    swap
+    /
+    dup
+    frame_bury 4
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -5
+    concat
+    dup
+    bytec 4 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/order.algo.ts:340
+    // const [index, rest] = locate(app, meta, h, pos);
+    frame_dig -6
+    dig 1
+    frame_dig -4
+    frame_dig -3
+    callsub locate
+    frame_bury -4
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_2 // 8
+    extract_uint64
+    cover 6
+    // src/order.algo.ts:341
+    // const entryAt: uint64 = h.dirOffset + 4 * index;
+    frame_dig -4
+    pushint 88
+    extract_uint64
+    pushint 4
+    uncover 2
+    *
+    +
+    dup
+    cover 6
+    // src/order.algo.ts:342
+    // const entry = op.AppBox.extract(app, meta, entryAt, 4);
+    frame_dig -6
+    cover 2
+    pushint 4
+    app_box_extract
+    // src/order.algo.ts:343
+    // const pageId: uint64 = op.extractUint16(entry, 0);
+    dup
+    intc_0 // 0
+    extract_uint16
+    dup
+    cover 2
+    frame_bury 5
+    // src/order.algo.ts:344
+    // const c: uint64 = op.extractUint16(entry, 2);
+    intc_3 // 2
+    extract_uint16
+    dup
+    cover 2
+    cover 4
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    uncover 2
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    dup
+    frame_bury 2
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    cover 2
+    // src/order.algo.ts:346
+    // let nextPageId = h.nextPageId;
+    frame_dig -4
+    pushint 72
+    extract_uint64
+    cover 2
+    // src/order.algo.ts:347
+    // let pageCount = h.pageCount;
+    frame_dig -4
+    pushint 80
+    extract_uint64
+    cover 5
+    // src/order.algo.ts:349
+    // if (c + n <= h.pageCap) {
+    +
+    dup
+    frame_dig -4
+    pushint 40
+    extract_uint64
+    <=
+    bz orderInsert_else_body@8
+    uncover 3
+    pop
+    // src/order.algo.ts:350
+    // op.AppBox.resize(app, page, (c + n) * w);
+    dup
+    uncover 5
+    dup
+    cover 2
+    *
+    frame_dig -6
+    uncover 5
+    dup
+    cover 4
+    uncover 2
+    app_box_resize
+    // src/order.algo.ts:351
+    // op.AppBox.splice(app, page, rest * w, 0, ids);
+    uncover 7
+    *
+    frame_dig -6
+    cover 2
+    intc_0 // 0
+    frame_dig -2
+    app_box_splice
+    // src/order.algo.ts:352
+    // op.AppBox.replace(app, meta, entryAt + 2, u16(c + n));
+    uncover 4
+    intc_3 // 2
+    +
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/order.algo.ts:352
+    // op.AppBox.replace(app, meta, entryAt + 2, u16(c + n));
+    frame_dig -6
+    dig 5
+    uncover 3
+    uncover 3
+    app_box_replace
+
+orderInsert_after_if_else@18:
+    // src/order.algo.ts:387
+    // writeCounters(app, meta, h.count + n, slotHigh, nextPageId, pageCount);
+    frame_dig -4
+    pushint 56
+    extract_uint64
+    frame_dig 4
+    +
+    frame_dig -6
+    uncover 4
+    uncover 2
+    frame_dig -1
+    uncover 4
+    uncover 5
+    callsub writeCounters
+    frame_dig -4
+    frame_bury 0
+    retsub
+
+orderInsert_else_body@8:
+    // src/order.algo.ts:354
+    // const old = op.AppBox.extract(app, page, 0, c * w);
+    uncover 3
+    dig 5
+    dup
+    cover 2
+    *
+    frame_dig -6
+    dig 5
+    intc_0 // 0
+    uncover 3
+    app_box_extract
+    // src/order.algo.ts:356
+    // .substring(old, 0, rest * w)
+    uncover 9
+    uncover 2
+    *
+    // src/order.algo.ts:355-356
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    dig 1
+    // src/order.algo.ts:356
+    // .substring(old, 0, rest * w)
+    intc_0 // 0
+    // src/order.algo.ts:355-356
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    dig 2
+    substring3
+    // src/order.algo.ts:355-357
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    //   .concat(ids)
+    frame_dig -2
+    concat
+    // src/order.algo.ts:358
+    // .concat(op.substring(old, rest * w, old.length));
+    dig 2
+    len
+    uncover 3
+    uncover 3
+    uncover 2
+    substring3
+    // src/order.algo.ts:355-358
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    //   .concat(ids)
+    //   .concat(op.substring(old, rest * w, old.length));
+    concat
+    cover 7
+    // src/order.algo.ts:360
+    // const pages: uint64 = (total + h.pageFill - 1) / h.pageFill;
+    frame_dig -4
+    pushint 48
+    extract_uint64
+    dup2
+    +
+    intc_1 // 1
+    -
+    swap
+    /
+    dup
+    cover 4
+    // src/order.algo.ts:361
+    // const each: uint64 = total / pages;
+    dup2
+    /
+    cover 2
+    // src/order.algo.ts:362
+    // const longer: uint64 = total % pages;
+    %
+    cover 3
+    // src/order.algo.ts:363
+    // let entries = Bytes();
+    bytec_0 // 0x
+    frame_bury 0
+    // src/order.algo.ts:365
+    // let i: uint64 = 0;
+    intc_0 // 0
+    // src/order.algo.ts:364
+    // let at: uint64 = 0;
+    dup
+
+orderInsert_while_top@9:
+    // src/order.algo.ts:366
+    // while (i < pages) {
+    dig 1
+    dig 7
+    <
+    // src/order.algo.ts:366-382
+    // while (i < pages) {
+    //   const idsOfPage: uint64 = i < longer ? each + 1 : each;
+    //   const take: uint64 = idsOfPage * w;
+    //   const part = op.substring(all, at, at + take);
+    //   if (i === 0) {
+    //     op.AppBox.resize(app, page, take);
+    //     op.AppBox.replace(app, page, 0, part);
+    //     entries = u16(pageId).concat(u16(take / w));
+    //   } else {
+    //     assert(nextPageId < 65536, "ERR:PAGEID");
+    //     op.AppBox.put(app, orderName(name, nextPageId), part);
+    //     entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    //     nextPageId += 1;
+    //   }
+    //   at += take;
+    //   i += 1;
+    // }
+    bz orderInsert_after_while@17
+    // src/order.algo.ts:367
+    // const idsOfPage: uint64 = i < longer ? each + 1 : each;
+    dig 1
+    dig 6
+    <
+    bz orderInsert_ternary_false@12
+    dig 2
+    intc_1 // 1
+    +
+
+orderInsert_ternary_merge@13:
+    // src/order.algo.ts:368
+    // const take: uint64 = idsOfPage * w;
+    dig 9
+    *
+    dup
+    frame_bury 6
+    // src/order.algo.ts:369
+    // const part = op.substring(all, at, at + take);
+    dig 1
+    +
+    dup
+    frame_bury 3
+    dig 12
+    cover 2
+    substring3
+    // src/order.algo.ts:370
+    // if (i === 0) {
+    dig 1
+    bnz orderInsert_else_body@15
+    // src/order.algo.ts:371
+    // op.AppBox.resize(app, page, take);
+    frame_dig -6
+    dig 5
+    dup
+    cover 2
+    frame_dig 6
+    dup
+    cover 4
+    app_box_resize
+    // src/order.algo.ts:372
+    // op.AppBox.replace(app, page, 0, part);
+    frame_dig -6
+    swap
+    intc_0 // 0
+    uncover 4
+    app_box_replace
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig 5
+    itob
+    extract 6 2
+    // src/order.algo.ts:373
+    // entries = u16(pageId).concat(u16(take / w));
+    swap
+    dig 9
+    /
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/order.algo.ts:373
+    // entries = u16(pageId).concat(u16(take / w));
+    concat
+    frame_bury 0
+
+orderInsert_after_if_else@16:
+    // src/order.algo.ts:381
+    // i += 1;
+    intc_1 // 1
+    +
+    frame_dig 3
+    b orderInsert_while_top@9
+
+orderInsert_else_body@15:
+    // src/order.algo.ts:375
+    // assert(nextPageId < 65536, "ERR:PAGEID");
+    uncover 3
+    dup
+    intc 6 // 65536
+    <
+    assert // ERR:PAGEID
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    dup
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    frame_dig 2
+    swap
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:376
+    // op.AppBox.put(app, orderName(name, nextPageId), part);
+    frame_dig -6
+    swap
+    uncover 3
+    app_box_put
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    dup
+    itob
+    extract 6 2
+    // src/order.algo.ts:377
+    // entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    frame_dig 0
+    swap
+    concat
+    frame_dig 6
+    dig 9
+    /
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/order.algo.ts:377
+    // entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    concat
+    frame_bury 0
+    // src/order.algo.ts:378
+    // nextPageId += 1;
+    intc_1 // 1
+    +
+    cover 2
+    b orderInsert_after_if_else@16
+
+orderInsert_ternary_false@12:
+    dig 2
+    b orderInsert_ternary_merge@13
+
+orderInsert_after_while@17:
+    popn 3
+    bury 1
+    bury 1
+    uncover 3
+    pop
+    uncover 5
+    pop
+    // src/order.algo.ts:383
+    // op.AppBox.resize(app, meta, h.metaLength + 4 * (pages - 1));
+    frame_dig -4
+    pushint 96
+    extract_uint64
+    uncover 2
+    intc_1 // 1
+    -
+    pushint 4
+    dig 1
+    *
+    uncover 2
+    +
+    frame_dig -6
+    dig 5
+    dup
+    cover 3
+    uncover 2
+    app_box_resize
+    // src/order.algo.ts:384
+    // op.AppBox.splice(app, meta, entryAt, 4, entries);
+    frame_dig -6
+    swap
+    uncover 6
+    pushint 4
+    frame_dig 0
+    app_box_splice
+    // src/order.algo.ts:385
+    // pageCount += pages - 1;
+    uncover 2
+    +
+    swap
+    b orderInsert_after_if_else@18
+
+
+// src/order.algo.ts::orderRemove(app: uint64, name: bytes, h: bytes, pos: uint64, n: uint64) -> bytes, bytes:
+orderRemove:
+    // src/order.algo.ts:399-405
+    // export function orderRemove(
+    //   app: uint64,
+    //   name: string,
+    //   h: Header,
+    //   pos: uint64,
+    //   n: uint64,
+    // ): bytes {
+    proto 5 2
+    intc_0 // 0
+    dup
+    bytec_0 // ""
+    dupn 5
+    // src/order.algo.ts:406
+    // const w: uint64 = h.idWidth;
+    frame_dig -3
+    intc_2 // 8
+    extract_uint64
+    dup
+    // src/order.algo.ts:407
+    // assert(n * w <= BOX_SIZE, "ERR:RUNLEN");
+    frame_dig -1
+    *
+    intc 5 // 2048
+    <=
+    assert // ERR:RUNLEN
+    // src/order.algo.ts:408
+    // assert(pos + n <= h.count, "ERR:OOB");
+    frame_dig -2
+    frame_dig -1
+    +
+    frame_dig -3
+    pushint 56
+    extract_uint64
+    <=
+    assert // ERR:OOB
+    // src/order.algo.ts:409
+    // if (n === 0) return Bytes();
+    frame_dig -1
+    bnz orderRemove_after_if_else@2
+    bytec_0 // 0x
+    frame_dig -3
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+orderRemove_after_if_else@2:
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -4
+    concat
+    dup
+    frame_bury 1
+    bytec 4 // ".meta"
+    concat
+    dup
+    // src/order.algo.ts:411
+    // const [index, first] = locate(app, meta, h, pos);
+    frame_dig -5
+    swap
+    frame_dig -3
+    frame_dig -2
+    callsub locate
+    frame_bury -3
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_2 // 8
+    extract_uint64
+    // src/order.algo.ts:412
+    // const entryAt: uint64 = h.dirOffset + 4 * index;
+    frame_dig -3
+    pushint 88
+    extract_uint64
+    dup
+    cover 4
+    pushint 4
+    uncover 3
+    *
+    +
+    dup
+    cover 2
+    // src/order.algo.ts:413
+    // let metaLength = h.metaLength;
+    frame_dig -3
+    pushint 96
+    extract_uint64
+    frame_bury 4
+    // src/order.algo.ts:414
+    // let pageCount = h.pageCount;
+    frame_dig -3
+    pushint 80
+    extract_uint64
+    cover 3
+    // src/order.algo.ts:415
+    // let ids = Bytes();
+    bytec_0 // 0x
+    cover 3
+    swap
+    uncover 2
+    frame_dig -1
+
+orderRemove_while_top@5:
+    // src/order.algo.ts:419-440
+    // while (left > 0) {
+    //   const entry = op.AppBox.extract(app, meta, at, 4);
+    //   const page = orderName(name, op.extractUint16(entry, 0));
+    //   const c: uint64 = op.extractUint16(entry, 2);
+    //   let take: uint64 = c - rest;
+    //   if (take > left) take = left;
+    //   ids = ids.concat(op.AppBox.extract(app, page, rest * w, take * w));
+    //   if (take === c) {
+    //     op.AppBox.delete(app, page);
+    //     op.AppBox.splice(app, meta, at, 4, Bytes());
+    //     metaLength -= 4;
+    //     op.AppBox.resize(app, meta, metaLength);
+    //     pageCount -= 1;
+    //   } else {
+    //     op.AppBox.splice(app, page, rest * w, take * w, Bytes());
+    //     op.AppBox.resize(app, page, (c - take) * w);
+    //     op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    //     at += 4;
+    //   }
+    //   rest = 0;
+    //   left -= take;
+    // }
+    dup
+    bz orderRemove_after_while@12
+    // src/order.algo.ts:420
+    // const entry = op.AppBox.extract(app, meta, at, 4);
+    frame_dig -5
+    dig 7
+    dig 5
+    pushint 4
+    app_box_extract
+    // src/order.algo.ts:421
+    // const page = orderName(name, op.extractUint16(entry, 0));
+    dup
+    intc_0 // 0
+    extract_uint16
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    frame_dig 1
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    cover 3
+    // src/order.algo.ts:422
+    // const c: uint64 = op.extractUint16(entry, 2);
+    intc_3 // 2
+    extract_uint16
+    dup
+    cover 8
+    // src/order.algo.ts:423
+    // let take: uint64 = c - rest;
+    dig 4
+    -
+    dup
+    frame_bury 6
+    // src/order.algo.ts:424
+    // if (take > left) take = left;
+    dig 1
+    >
+    bz orderRemove_after_if_else@8
+    dup
+    frame_bury 6
+
+orderRemove_after_if_else@8:
+    // src/order.algo.ts:425
+    // ids = ids.concat(op.AppBox.extract(app, page, rest * w, take * w));
+    uncover 3
+    frame_dig 8
+    dup
+    cover 2
+    *
+    dup
+    cover 2
+    cover 5
+    frame_dig 6
+    dup
+    cover 3
+    *
+    dup
+    cover 6
+    frame_dig -5
+    dig 6
+    uncover 3
+    uncover 3
+    app_box_extract
+    uncover 8
+    swap
+    concat
+    cover 7
+    // src/order.algo.ts:426
+    // if (take === c) {
+    dig 9
+    ==
+    bz orderRemove_else_body@10
+    uncover 3
+    pop
+    uncover 3
+    pop
+    uncover 6
+    pop
+    // src/order.algo.ts:427
+    // op.AppBox.delete(app, page);
+    frame_dig -5
+    uncover 3
+    app_box_del
+    pop
+    // src/order.algo.ts:428
+    // op.AppBox.splice(app, meta, at, 4, Bytes());
+    frame_dig -5
+    dig 6
+    dup
+    cover 2
+    dig 5
+    pushint 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/order.algo.ts:429
+    // metaLength -= 4;
+    frame_dig 4
+    pushint 4
+    -
+    dup
+    frame_bury 4
+    // src/order.algo.ts:430
+    // op.AppBox.resize(app, meta, metaLength);
+    frame_dig -5
+    cover 2
+    app_box_resize
+    // src/order.algo.ts:431
+    // pageCount -= 1;
+    uncover 4
+    intc_1 // 1
+    -
+    cover 4
+
+orderRemove_after_if_else@11:
+    // src/order.algo.ts:438
+    // rest = 0;
+    intc_0 // 0
+    cover 2
+    // src/order.algo.ts:439
+    // left -= take;
+    frame_dig 6
+    -
+    b orderRemove_while_top@5
+
+orderRemove_else_body@10:
+    // src/order.algo.ts:433
+    // op.AppBox.splice(app, page, rest * w, take * w, Bytes());
+    frame_dig -5
+    uncover 3
+    dup
+    cover 2
+    uncover 6
+    uncover 6
+    bytec_0 // 0x
+    app_box_splice
+    // src/order.algo.ts:434
+    // op.AppBox.resize(app, page, (c - take) * w);
+    uncover 6
+    frame_dig 6
+    -
+    dup
+    frame_dig 8
+    *
+    frame_dig -5
+    uncover 3
+    uncover 2
+    app_box_resize
+    // src/order.algo.ts:435
+    // op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    uncover 3
+    dup
+    cover 2
+    intc_3 // 2
+    +
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/order.algo.ts:435
+    // op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    frame_dig -5
+    dig 8
+    uncover 3
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:436
+    // at += 4;
+    pushint 4
+    +
+    cover 2
+    b orderRemove_after_if_else@11
+
+orderRemove_after_while@12:
+    pop
+    bury 1
+    bury 1
+    // src/order.algo.ts:443
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    intc_2 // 8
+    +
+    frame_dig 4
+    >
+    bnz orderRemove_and_contd@13
+    uncover 4
+    pop
+    dup
+    frame_bury 5
+
+orderRemove_after_if_else@15:
+    // src/order.algo.ts:444
+    // if (entryAt < metaLength && pairAt + 8 <= metaLength) {
+    frame_dig 4
+    <
+    bz orderRemove_after_if_else@20
+    frame_dig 5
+    intc_2 // 8
+    +
+    frame_dig 4
+    <=
+    bz orderRemove_after_if_else@20
+    // src/order.algo.ts:445
+    // const pair = op.AppBox.extract(app, meta, pairAt, 8);
+    frame_dig -5
+    dig 3
+    frame_dig 5
+    intc_2 // 8
+    app_box_extract
+    dup
+    frame_bury 0
+    // src/order.algo.ts:446
+    // const a: uint64 = op.extractUint16(pair, 2);
+    dup
+    intc_3 // 2
+    extract_uint16
+    dup
+    cover 2
+    frame_bury 2
+    // src/order.algo.ts:447
+    // const b: uint64 = op.extractUint16(pair, 6);
+    pushint 6
+    extract_uint16
+    dup
+    frame_bury 3
+    // src/order.algo.ts:448
+    // if (a + b <= h.pageFill) {
+    +
+    dup
+    frame_bury 7
+    frame_dig -3
+    pushint 48
+    extract_uint64
+    <=
+    bz orderRemove_after_if_else@20
+    // src/order.algo.ts:449
+    // const into = orderName(name, op.extractUint16(pair, 0));
+    frame_dig 0
+    dup
+    intc_0 // 0
+    extract_uint16
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    frame_dig 1
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    dig 1
+    swap
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:450
+    // const from = orderName(name, op.extractUint16(pair, 4));
+    uncover 2
+    pushint 4
+    extract_uint16
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    uncover 2
+    swap
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:451
+    // const moved = op.AppBox.extract(app, from, 0, b * w);
+    frame_dig 3
+    frame_dig 8
+    dup
+    cover 3
+    *
+    frame_dig -5
+    dig 2
+    intc_0 // 0
+    uncover 3
+    app_box_extract
+    // src/order.algo.ts:452
+    // op.AppBox.resize(app, into, (a + b) * w);
+    frame_dig 7
+    dup
+    cover 4
+    dig 3
+    *
+    frame_dig -5
+    dig 6
+    uncover 2
+    app_box_resize
+    // src/order.algo.ts:453
+    // op.AppBox.replace(app, into, a * w, moved);
+    frame_dig 2
+    uncover 3
+    *
+    frame_dig -5
+    uncover 5
+    uncover 2
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:454
+    // op.AppBox.delete(app, from);
+    frame_dig -5
+    swap
+    app_box_del
+    pop
+    // src/order.algo.ts:455
+    // op.AppBox.replace(app, meta, pairAt + 2, u16(a + b));
+    frame_dig 5
+    dup
+    intc_3 // 2
+    +
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/order.algo.ts:455
+    // op.AppBox.replace(app, meta, pairAt + 2, u16(a + b));
+    frame_dig -5
+    dig 6
+    dup
+    cover 4
+    uncover 3
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:456
+    // op.AppBox.splice(app, meta, pairAt + 4, 4, Bytes());
+    swap
+    pushint 4
+    +
+    frame_dig -5
+    dig 2
+    uncover 2
+    pushint 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/order.algo.ts:457
+    // metaLength -= 4;
+    frame_dig 4
+    pushint 4
+    -
+    // src/order.algo.ts:458
+    // op.AppBox.resize(app, meta, metaLength);
+    frame_dig -5
+    cover 2
+    app_box_resize
+    // src/order.algo.ts:459
+    // pageCount -= 1;
+    swap
+    intc_1 // 1
+    -
+    swap
+
+orderRemove_after_if_else@20:
+    // src/order.algo.ts:462
+    // op.AppBox.replace(app, meta, OFF_COUNT, u32(h.count - n));
+    frame_dig -3
+    pushint 56
+    extract_uint64
+    frame_dig -1
+    -
+    // src/order.algo.ts:79
+    // return op.extract(op.itob(value), 4, 4);
+    itob
+    extract 4 4
+    // src/order.algo.ts:462
+    // op.AppBox.replace(app, meta, OFF_COUNT, u32(h.count - n));
+    frame_dig -5
+    uncover 4
+    dup
+    cover 3
+    pushint 10
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/order.algo.ts:463
+    // op.AppBox.replace(app, meta, OFF_PAGE_COUNT, u16(pageCount));
+    frame_dig -5
+    uncover 2
+    pushint 20
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:464
+    // return ids;
+    frame_dig -3
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+orderRemove_and_contd@13:
+    // src/order.algo.ts:443
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    uncover 5
+    >
+    bnz orderRemove_if_body@14
+    dup
+    frame_bury 5
+    b orderRemove_after_if_else@15
+
+orderRemove_if_body@14:
+    // src/order.algo.ts:443
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    pushint 4
+    -
+    frame_bury 5
+    b orderRemove_after_if_else@15
+
+
+// src/order.algo.ts::idAt(app: uint64, name: bytes, pos: uint64) -> uint64:
+idAt:
+    // src/order.algo.ts:468
+    // export function idAt(app: uint64, name: string, pos: uint64): uint64 {
+    proto 3 1
+    // src/order.algo.ts:469
+    // const h = readHeader(app, name);
+    frame_dig -3
+    frame_dig -2
+    callsub readHeader
+    // src/order.algo.ts:470
+    // assert(pos < h.count, "ERR:OOB");
+    dup
+    pushint 56
+    extract_uint64
+    frame_dig -1
+    >
+    assert // ERR:OOB
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -2
+    concat
+    dup
+    bytec 4 // ".meta"
+    concat
+    // src/order.algo.ts:472
+    // const [index, rest] = locate(app, meta, h, pos);
+    frame_dig -3
+    dig 1
+    uncover 4
+    frame_dig -1
+    callsub locate
+    dig 1
+    intc_0 // 0
+    extract_uint64
+    uncover 2
+    intc_2 // 8
+    extract_uint64
+    // src/order.algo.ts:474
+    // op.AppBox.extract(app, meta, h.dirOffset + 4 * index, 2),
+    dig 2
+    pushint 88
+    extract_uint64
+    pushint 4
+    uncover 3
+    *
+    +
+    frame_dig -3
+    uncover 4
+    uncover 2
+    intc_3 // 2
+    app_box_extract
+    // src/order.algo.ts:473-475
+    // const pageId: uint64 = op.btoi(
+    //   op.AppBox.extract(app, meta, h.dirOffset + 4 * index, 2),
+    // );
+    btoi
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    uncover 3
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/order.algo.ts:480
+    // rest * h.idWidth,
+    uncover 2
+    intc_2 // 8
+    extract_uint64
+    uncover 2
+    dig 1
+    *
+    // src/order.algo.ts:477-482
+    // op.AppBox.extract(
+    //   app,
+    //   orderName(name, pageId),
+    //   rest * h.idWidth,
+    //   h.idWidth,
+    // ),
+    frame_dig -3
+    uncover 3
+    uncover 2
+    uncover 3
+    app_box_extract
+    // src/order.algo.ts:476-483
+    // return op.btoi(
+    //   op.AppBox.extract(
+    //     app,
+    //     orderName(name, pageId),
+    //     rest * h.idWidth,
+    //     h.idWidth,
+    //   ),
+    // );
+    btoi
+    retsub
+
+
+// src/fixed-core.algo.ts::hasBit(app: uint64, box: bytes, index: uint64) -> uint64:
+hasBit:
+    // src/fixed-core.algo.ts:74
+    // function hasBit(app: uint64, box: bytes, index: uint64): boolean {
+    proto 3 1
+    // src/fixed-core.algo.ts:76
+    // op.AppBox.extract(app, box, index / 8, 1),
+    frame_dig -1
+    intc_2 // 8
+    /
+    frame_dig -3
+    frame_dig -2
+    uncover 2
+    intc_1 // 1
+    app_box_extract
+    // src/fixed-core.algo.ts:77
+    // 0,
+    intc_0 // 0
+    // src/fixed-core.algo.ts:75-78
+    // const value: uint64 = op.getByte(
+    //   op.AppBox.extract(app, box, index / 8, 1),
+    //   0,
+    // );
+    getbyte
+    // src/fixed-core.algo.ts:79
+    // return (value & op.getByte(BIT_MASKS, index % 8)) !== 0;
+    frame_dig -1
+    intc_2 // 8
+    %
+    bytec 7 // 0x8040201008040201
+    swap
+    getbyte
+    &
+    intc_0 // 0
+    !=
+    retsub
+
+
+// src/fixed-core.algo.ts::setBit(app: uint64, box: bytes, index: uint64, live: uint64) -> void:
+setBit:
+    // src/fixed-core.algo.ts:82
+    // function setBit(app: uint64, box: bytes, index: uint64, live: boolean): void {
+    proto 4 0
+    // src/fixed-core.algo.ts:83
+    // const at: uint64 = index / 8;
+    frame_dig -2
+    intc_2 // 8
+    /
+    dup
+    // src/fixed-core.algo.ts:84
+    // const value: uint64 = op.getByte(op.AppBox.extract(app, box, at, 1), 0);
+    frame_dig -4
+    frame_dig -3
+    uncover 2
+    intc_1 // 1
+    app_box_extract
+    intc_0 // 0
+    getbyte
+    // src/fixed-core.algo.ts:85
+    // const mask: uint64 = op.getByte(BIT_MASKS, index % 8);
+    frame_dig -2
+    intc_2 // 8
+    %
+    bytec 7 // 0x8040201008040201
+    swap
+    getbyte
+    // src/fixed-core.algo.ts:90
+    // byte(live ? value | mask : value & (255 - mask)),
+    frame_dig -1
+    bz setBit_ternary_false@2
+    |
+
+setBit_ternary_merge@3:
+    // src/fixed-core.algo.ts:48
+    // return op.extract(op.itob(value), 7, 1);
+    itob
+    extract 7 1
+    // src/fixed-core.algo.ts:86-91
+    // op.AppBox.replace(
+    //   app,
+    //   box,
+    //   at,
+    //   byte(live ? value | mask : value & (255 - mask)),
+    // );
+    frame_dig -4
+    frame_dig -3
+    frame_dig 0
+    uncover 3
+    app_box_replace
+    retsub
+
+setBit_ternary_false@2:
+    // src/fixed-core.algo.ts:90
+    // byte(live ? value | mask : value & (255 - mask)),
+    pushint 255
+    swap
+    -
+    &
+    b setBit_ternary_merge@3
+
+
+// src/fixed-core.algo.ts::get(app: uint64, name: bytes, id: uint64) -> bytes:
+get:
+    // src/fixed-core.algo.ts:330
+    // export function get(app: uint64, name: string, id: uint64): bytes {
+    proto 3 1
+    // src/fixed-core.algo.ts:331
+    // const h: Header = readHeader(app, name);
+    frame_dig -3
+    frame_dig -2
+    callsub readHeader
+    // src/fixed-core.algo.ts:332
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:333
+    // assert(id < h.slotHigh, "ERR:DEAD");
+    dup
+    pushint 64
+    extract_uint64
+    frame_dig -1
+    >
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:334
+    // const slot: uint64 = id % h.slotsPerBox;
+    dup
+    pushint 16
+    extract_uint64
+    frame_dig -1
+    dig 1
+    %
+    // src/fixed-core.algo.ts:335
+    // const box = slotsName(name, id / h.slotsPerBox);
+    frame_dig -1
+    dig 2
+    /
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/fixed-core.algo.ts:336
+    // const [, found] = op.AppBox.length(app, box);
+    frame_dig -3
+    dig 1
+    app_box_len
+    bury 1
+    // src/fixed-core.algo.ts:337
+    // assert(found, "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:338
+    // const bit: uint64 = op.getByte(op.AppBox.extract(app, box, slot / 8, 1), 0);
+    dig 1
+    intc_2 // 8
+    /
+    frame_dig -3
+    dig 2
+    uncover 2
+    intc_1 // 1
+    app_box_extract
+    intc_0 // 0
+    getbyte
+    // src/fixed-core.algo.ts:339
+    // assert((bit & op.getByte(BIT_MASKS, slot % 8)) !== 0, "ERR:DEAD");
+    dig 2
+    intc_2 // 8
+    %
+    bytec 7 // 0x8040201008040201
+    swap
+    getbyte
+    &
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:340
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    uncover 2
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    // src/fixed-core.algo.ts:344
+    // bitmapSize + slot * h.recordSize,
+    uncover 3
+    pushint 32
+    extract_uint64
+    uncover 3
+    dig 1
+    *
+    uncover 2
+    +
+    // src/fixed-core.algo.ts:341-346
+    // return op.AppBox.extract(
+    //   app,
+    //   box,
+    //   bitmapSize + slot * h.recordSize,
+    //   h.recordSize,
+    // );
+    frame_dig -3
+    uncover 3
+    uncover 2
+    uncover 3
+    app_box_extract
+    retsub
+
+
+// src/fixed-core.algo.ts::release(app: uint64, name: bytes, ids: bytes) -> void:
+release:
+    // src/fixed-core.algo.ts:403
+    // export function release(app: uint64, name: string, ids: bytes): void {
+    proto 3 0
+    intc_0 // 0
+    dup
+    bytec_0 // ""
+    dupn 9
+    // src/fixed-core.algo.ts:404
+    // const h: Header = readHeader(app, name);
+    frame_dig -3
+    frame_dig -2
+    callsub readHeader
+    dupn 2
+    // src/fixed-core.algo.ts:405
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:179
+    // assert(ids.length % h.idWidth === 0, "ERR:DATALEN");
+    frame_dig -1
+    len
+    dup
+    cover 3
+    dig 1
+    intc_2 // 8
+    extract_uint64
+    %
+    !
+    assert // ERR:DATALEN
+    // src/fixed-core.algo.ts:180
+    // let slotHigh: uint64 = h.slotHigh;
+    pushint 64
+    extract_uint64
+    swap
+    // src/fixed-core.algo.ts:181
+    // let at: uint64 = 0;
+    intc_0 // 0
+    swap
+
+release_while_top@2:
+    // src/fixed-core.algo.ts:182
+    // while (at < ids.length) {
+    frame_dig 14
+    frame_dig 12
+    <
+    // src/fixed-core.algo.ts:182-196
+    // while (at < ids.length) {
+    //   const first: uint64 = op.btoi(op.extract(ids, at, h.idWidth));
+    //   const box: uint64 = first / h.slotsPerBox;
+    //   let n: uint64 = 1;
+    //   at += h.idWidth;
+    //   while (
+    //     at < ids.length &&
+    //     (first + n) / h.slotsPerBox === box &&
+    //     op.btoi(op.extract(ids, at, h.idWidth)) === first + n
+    //   ) {
+    //     n += 1;
+    //     at += h.idWidth;
+    //   }
+    //   freeRun(app, name, h, first, n);
+    // }
+    bz release_while_top@21
+    // src/fixed-core.algo.ts:183
+    // const first: uint64 = op.btoi(op.extract(ids, at, h.idWidth));
+    dupn 2
+    intc_2 // 8
+    extract_uint64
+    dup
+    cover 3
+    frame_dig -1
+    frame_dig 14
+    dup
+    cover 4
+    dig 2
+    extract3
+    btoi
+    dup
+    cover 4
+    // src/fixed-core.algo.ts:184
+    // const box: uint64 = first / h.slotsPerBox;
+    uncover 2
+    pushint 16
+    extract_uint64
+    dup
+    frame_bury 9
+    /
+    cover 4
+    // src/fixed-core.algo.ts:185
+    // let n: uint64 = 1;
+    intc_1 // 1
+    cover 2
+    // src/fixed-core.algo.ts:186
+    // at += h.idWidth;
+    +
+    frame_bury 14
+
+release_while_top@4:
+    // src/fixed-core.algo.ts:188
+    // at < ids.length &&
+    frame_dig 14
+    frame_dig 12
+    <
+    // src/fixed-core.algo.ts:188-189
+    // at < ids.length &&
+    // (first + n) / h.slotsPerBox === box &&
+    bz release_after_while@8
+    // src/fixed-core.algo.ts:189
+    // (first + n) / h.slotsPerBox === box &&
+    dup2
+    +
+    dup
+    frame_bury 10
+    frame_dig 9
+    /
+    dig 4
+    ==
+    // src/fixed-core.algo.ts:188-189
+    // at < ids.length &&
+    // (first + n) / h.slotsPerBox === box &&
+    bz release_after_while@8
+    // src/fixed-core.algo.ts:190
+    // op.btoi(op.extract(ids, at, h.idWidth)) === first + n
+    frame_dig -1
+    frame_dig 14
+    dig 6
+    extract3
+    btoi
+    frame_dig 10
+    ==
+    // src/fixed-core.algo.ts:188-190
+    // at < ids.length &&
+    // (first + n) / h.slotsPerBox === box &&
+    // op.btoi(op.extract(ids, at, h.idWidth)) === first + n
+    bz release_after_while@8
+    // src/fixed-core.algo.ts:192
+    // n += 1;
+    intc_1 // 1
+    +
+    // src/fixed-core.algo.ts:193
+    // at += h.idWidth;
+    frame_dig 14
+    dig 5
+    +
+    frame_bury 14
+    b release_while_top@4
+
+release_after_while@8:
+    uncover 4
+    pop
+    // src/fixed-core.algo.ts:152
+    // const index: uint64 = first % h.slotsPerBox;
+    swap
+    frame_dig 9
+    dup
+    cover 2
+    %
+    dup
+    cover 2
+    cover 4
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    uncover 6
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    frame_bury 0
+    // src/fixed-core.algo.ts:154
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    swap
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    dup
+    frame_bury 2
+    // src/fixed-core.algo.ts:155
+    // const [size, found] = op.AppBox.length(app, box);
+    frame_dig -3
+    uncover 2
+    app_box_len
+    // src/fixed-core.algo.ts:156
+    // assert(found, "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:157
+    // assert(size >= bitmapSize, "ERR:SLOTS");
+    dup
+    dig 2
+    >=
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:158
+    // assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+    swap
+    -
+    dig 3
+    pushint 32
+    extract_uint64
+    dup
+    frame_bury 9
+    dup2
+    %
+    !
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:159
+    // const slots: uint64 = (size - bitmapSize) / h.recordSize;
+    /
+    dup
+    frame_bury 8
+    // src/fixed-core.algo.ts:160
+    // assert(index + n <= slots, "ERR:DEAD");
+    swap
+    dig 2
+    +
+    >=
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:162
+    // let i: uint64 = 0;
+    intc_0 // 0
+    frame_bury 5
+
+release_while_top@9:
+    // src/fixed-core.algo.ts:163
+    // while (i < n) {
+    frame_dig 5
+    dig 1
+    <
+    // src/fixed-core.algo.ts:163-167
+    // while (i < n) {
+    //   assert(hasBit(app, box, index + i), "ERR:DEAD");
+    //   setBit(app, box, index + i, false);
+    //   i += 1;
+    // }
+    bz release_after_while@11
+    // src/fixed-core.algo.ts:164
+    // assert(hasBit(app, box, index + i), "ERR:DEAD");
+    dig 2
+    frame_dig 5
+    dup
+    cover 2
+    +
+    frame_dig -3
+    frame_dig 0
+    dup
+    cover 3
+    dig 2
+    callsub hasBit
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:165
+    // setBit(app, box, index + i, false);
+    frame_dig -3
+    cover 2
+    intc_0 // 0
+    callsub setBit
+    // src/fixed-core.algo.ts:166
+    // i += 1;
+    intc_1 // 1
+    +
+    frame_bury 5
+    b release_while_top@9
+
+release_after_while@11:
+    pop
+    bury 1
+    frame_dig 8
+    frame_bury 3
+
+release_while_top@12:
+    // src/fixed-core.algo.ts:170
+    // while (high > 0 && !hasBit(app, box, high - 1)) high -= 1;
+    frame_dig 3
+    bz release_after_while@15
+    frame_dig 3
+    intc_1 // 1
+    -
+    dup
+    frame_bury 4
+    frame_dig -3
+    frame_dig 0
+    uncover 2
+    callsub hasBit
+    bnz release_after_while@15
+    frame_dig 4
+    frame_bury 3
+    b release_while_top@12
+
+release_after_while@15:
+    // src/fixed-core.algo.ts:171
+    // if (high === 0) {
+    frame_dig 3
+    bnz release_else_body@17
+    // src/fixed-core.algo.ts:172
+    // op.AppBox.delete(app, box);
+    frame_dig -3
+    frame_dig 0
+    app_box_del
+    pop
+    b release_while_top@2
+
+release_else_body@17:
+    // src/fixed-core.algo.ts:173
+    // } else if (high < slots) {
+    frame_dig 3
+    frame_dig 8
+    <
+    bz release_while_top@2
+    // src/fixed-core.algo.ts:174
+    // op.AppBox.resize(app, box, bitmapSize + high * h.recordSize);
+    frame_dig 3
+    frame_dig 9
+    *
+    frame_dig 2
+    +
+    frame_dig -3
+    frame_dig 0
+    uncover 2
+    app_box_resize
+    b release_while_top@2
+
+release_while_top@21:
+    // src/fixed-core.algo.ts:198-218
+    // while (slotHigh > 0) {
+    //   const slotBox: uint64 = (slotHigh - 1) / h.slotsPerBox;
+    //   const base: uint64 = slotBox * h.slotsPerBox;
+    //   const box = slotsName(name, slotBox);
+    //   const [size, found] = op.AppBox.length(app, box);
+    //   if (!found) {
+    //     slotHigh = base;
+    //     continue;
+    //   }
+    //   const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    //   assert(size >= bitmapSize, "ERR:SLOTS");
+    //   const slots: uint64 = (size - bitmapSize) / h.recordSize;
+    //   let i: uint64 = slotHigh - base;
+    //   if (i > slots) i = slots;
+    //   while (i > 0 && !hasBit(app, box, i - 1)) i -= 1;
+    //   if (i > 0) {
+    //     slotHigh = base + i;
+    //     break;
+    //   }
+    //   slotHigh = base;
+    // }
+    frame_dig 13
+    bz release_block@33
+    // src/fixed-core.algo.ts:199
+    // const slotBox: uint64 = (slotHigh - 1) / h.slotsPerBox;
+    frame_dig 13
+    intc_1 // 1
+    -
+    dig 1
+    pushint 16
+    extract_uint64
+    dup
+    frame_bury 11
+    swap
+    dig 1
+    /
+    // src/fixed-core.algo.ts:200
+    // const base: uint64 = slotBox * h.slotsPerBox;
+    dup
+    uncover 2
+    *
+    swap
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    frame_bury 1
+    // src/fixed-core.algo.ts:202
+    // const [size, found] = op.AppBox.length(app, box);
+    frame_dig -3
+    swap
+    app_box_len
+    swap
+    frame_bury 7
+    // src/fixed-core.algo.ts:203
+    // if (!found) {
+    bz release_block@31
+    // src/fixed-core.algo.ts:207
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    frame_dig 11
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    // src/fixed-core.algo.ts:208
+    // assert(size >= bitmapSize, "ERR:SLOTS");
+    frame_dig 7
+    dup
+    cover 2
+    dig 1
+    >=
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:209
+    // const slots: uint64 = (size - bitmapSize) / h.recordSize;
+    -
+    dig 2
+    pushint 32
+    extract_uint64
+    /
+    dup
+    frame_bury 8
+    // src/fixed-core.algo.ts:210
+    // let i: uint64 = slotHigh - base;
+    frame_dig 13
+    dig 2
+    -
+    dup
+    frame_bury 5
+    // src/fixed-core.algo.ts:211
+    // if (i > slots) i = slots;
+    <
+    bz release_while_top@26
+    frame_dig 8
+    frame_bury 5
+
+release_while_top@26:
+    // src/fixed-core.algo.ts:212
+    // while (i > 0 && !hasBit(app, box, i - 1)) i -= 1;
+    frame_dig 5
+    bz release_after_while@29
+    frame_dig 5
+    intc_1 // 1
+    -
+    dup
+    frame_bury 6
+    frame_dig -3
+    frame_dig 1
+    uncover 2
+    callsub hasBit
+    bnz release_after_while@29
+    frame_dig 6
+    frame_bury 5
+    b release_while_top@26
+
+release_after_while@29:
+    // src/fixed-core.algo.ts:213
+    // if (i > 0) {
+    frame_dig 5
+    bz release_block@31
+    // src/fixed-core.algo.ts:214
+    // slotHigh = base + i;
+    frame_dig 5
+    +
+    frame_bury 13
+
+release_block@33:
+    // src/fixed-core.algo.ts:219
+    // if (slotHigh !== h.slotHigh) {
+    pushint 64
+    extract_uint64
+    frame_dig 13
+    !=
+    bz release_after_if_else@35
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -2
+    concat
+    bytec 4 // ".meta"
+    concat
+    // src/order.algo.ts:79
+    // return op.extract(op.itob(value), 4, 4);
+    frame_dig 13
+    itob
+    extract 4 4
+    // src/fixed-core.algo.ts:220
+    // op.AppBox.replace(app, metaName(name), OFF_SLOT_HIGH, u32(slotHigh));
+    frame_dig -3
+    uncover 2
+    pushint 14
+    uncover 3
+    app_box_replace
+
+release_after_if_else@35:
+    retsub
+
+release_block@31:
+    frame_bury 13
+    b release_while_top@21
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.create[routing]() -> void:
+create:
+    // src/fixed-ordered-list.algo.ts:39
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    swap
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    cover 3
+    // src/fixed.algo.ts:26
+    // Global.currentApplicationId.id,
+    global CurrentApplicationID
+    cover 4
+    // src/fixed-core.algo.ts:233
+    // assert(recordSize > 0 && recordSize <= MAX_RECORD, "ERR:SIZE");
+    bz create_bool_false@4
+    dig 1
+    pushint 2047
+    <=
+    bz create_bool_false@4
+    intc_1 // 1
+
+create_bool_merge@5:
+    // src/fixed-core.algo.ts:233
+    // assert(recordSize > 0 && recordSize <= MAX_RECORD, "ERR:SIZE");
+    assert // ERR:SIZE
+    // src/fixed-core.algo.ts:234
+    // const slotsPerBox: uint64 = 16384 / (8 * recordSize + 1);
+    intc_2 // 8
+    dig 2
+    *
+    intc_1 // 1
+    +
+    pushint 16384
+    swap
+    /
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    uncover 6
+    concat
+    bytec 4 // ".meta"
+    concat
+    dup
+    cover 6
+    // src/order.algo.ts:128
+    // const [, found] = op.AppBox.length(app, meta);
+    dig 5
+    swap
+    app_box_len
+    bury 1
+    // src/order.algo.ts:129
+    // assert(!found, "ERR:EXISTS");
+    !
+    assert // ERR:EXISTS
+    // src/order.algo.ts:130
+    // assert(idWidth === 2 || idWidth === 4, "ERR:IDWIDTH");
+    dig 1
+    intc_3 // 2
+    ==
+    bnz create_bool_true@7
+    dig 1
+    pushint 4
+    ==
+    bz create_bool_false@8
+
+create_bool_true@7:
+    intc_1 // 1
+
+create_bool_merge@9:
+    // src/order.algo.ts:130
+    // assert(idWidth === 2 || idWidth === 4, "ERR:IDWIDTH");
+    assert // ERR:IDWIDTH
+    // src/order.algo.ts:133
+    // const pageCap: uint64 = BOX_SIZE / idWidth;
+    intc 5 // 2048
+    uncover 2
+    dup
+    cover 2
+    /
+    // src/order.algo.ts:134
+    // const pageFill: uint64 = (pageCap * 3) / 4;
+    dup
+    pushint 3
+    *
+    pushint 4
+    /
+    // src/order.algo.ts:71
+    // return op.extract(op.itob(value), 8 - width, width);
+    uncover 2
+    itob
+    extract 7 1
+    pushbytes 0x02
+    // src/order.algo.ts:139-140
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    swap
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 3
+    itob
+    extract 6 2
+    // src/order.algo.ts:139-141
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 3
+    itob
+    extract 6 2
+    // src/order.algo.ts:139-142
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/order.algo.ts:139-143
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    //   .concat(u16(pageCap))
+    concat
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/order.algo.ts:139-144
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    concat
+    // src/order.algo.ts:145
+    // .concat(op.bzero(12))
+    pushint 12
+    bzero
+    // src/order.algo.ts:139-145
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    concat
+    // src/order.algo.ts:146
+    // .concat(u16(HEADER_SIZE + type.length))
+    dig 1
+    len
+    pushint 24
+    +
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/order.algo.ts:139-146
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    //   .concat(u16(HEADER_SIZE + type.length))
+    concat
+    // src/order.algo.ts:139-147
+    // uint(layout, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(slotFill))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    //   .concat(u16(HEADER_SIZE + type.length))
+    //   .concat(type),
+    swap
+    concat
+    // src/order.algo.ts:136-148
+    // op.AppBox.put(
+    //   app,
+    //   meta,
+    //   uint(layout, 1)
+    //     .concat(uint(idWidth, 1))
+    //     .concat(u16(slotsPerBox))
+    //     .concat(u16(slotFill))
+    //     .concat(u16(pageCap))
+    //     .concat(u16(pageFill))
+    //     .concat(op.bzero(12))
+    //     .concat(u16(HEADER_SIZE + type.length))
+    //     .concat(type),
+    // );
+    swap
+    cover 2
+    app_box_put
+    // src/fixed-ordered-list.algo.ts:39
+    // @abimethod()
+    intc_1 // 1
+    return
+
+create_bool_false@8:
+    intc_0 // 0
+    b create_bool_merge@9
+
+create_bool_false@4:
+    intc_0 // 0
+    b create_bool_merge@5
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.insert[routing]() -> void:
+insert:
+    bytec_0 // ""
+    dupn 6
+    // src/fixed-ordered-list.algo.ts:49
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 3
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 5
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 3
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:52
+    // const n: uint64 = records.length / h.recordSize;
+    uncover 2
+    len
+    dig 1
+    pushint 32
+    extract_uint64
+    dig 1
+    swap
+    /
+    // src/fixed-ordered-list.algo.ts:53
+    // const reused: uint64 = reuse.length / h.idWidth;
+    uncover 3
+    len
+    dup
+    cover 7
+    dig 3
+    intc_2 // 8
+    extract_uint64
+    dig 1
+    swap
+    /
+    // src/fixed-ordered-list.algo.ts:56
+    // PER_PAGE * h.pageCount +
+    uncover 4
+    pushint 80
+    extract_uint64
+    pushint 28
+    *
+    // src/fixed-ordered-list.algo.ts:55
+    // INSERT_BASE +
+    pushint 1000
+    // src/fixed-ordered-list.algo.ts:55-56
+    // INSERT_BASE +
+    //   PER_PAGE * h.pageCount +
+    +
+    // src/fixed-ordered-list.algo.ts:57
+    // INSERT_OPS * n +
+    pushint 20
+    uncover 4
+    *
+    // src/fixed-ordered-list.algo.ts:55-57
+    // INSERT_BASE +
+    //   PER_PAGE * h.pageCount +
+    //   INSERT_OPS * n +
+    +
+    // src/fixed-ordered-list.algo.ts:58
+    // REUSE_OPS * reused,
+    pushint 300
+    uncover 2
+    *
+    // src/fixed-ordered-list.algo.ts:55-58
+    // INSERT_BASE +
+    //   PER_PAGE * h.pageCount +
+    //   INSERT_OPS * n +
+    //   REUSE_OPS * reused,
+    +
+    // src/fixed-ordered-list.algo.ts:59
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/fixed-ordered-list.algo.ts:54-60
+    // ensureBudget(
+    //   INSERT_BASE +
+    //     PER_PAGE * h.pageCount +
+    //     INSERT_OPS * n +
+    //     REUSE_OPS * reused,
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/fixed.algo.ts:51
+    // Global.currentApplicationId.id,
+    global CurrentApplicationID
+    dup
+    cover 6
+    // src/fixed-core.algo.ts:254
+    // const h: Header = readHeader(app, name);
+    uncover 3
+    callsub readHeader
+    dup
+    cover 5
+    // src/fixed-core.algo.ts:255
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:256
+    // assert(pos <= h.count, "ERR:OOB");
+    dup
+    pushint 56
+    extract_uint64
+    uncover 4
+    >=
+    assert // ERR:OOB
+    // src/fixed-core.algo.ts:257
+    // assert(records.length % h.recordSize === 0, "ERR:DATALEN");
+    dup
+    pushint 32
+    extract_uint64
+    dig 3
+    dig 1
+    %
+    !
+    assert // ERR:DATALEN
+    // src/fixed-core.algo.ts:258
+    // const count: uint64 = records.length / h.recordSize;
+    uncover 3
+    swap
+    /
+    dup
+    cover 2
+    cover 4
+    // src/fixed-core.algo.ts:259
+    // assert(reuse.length % h.idWidth === 0, "ERR:DATALEN");
+    intc_2 // 8
+    extract_uint64
+    dup
+    cover 3
+    dig 2
+    dig 1
+    %
+    !
+    assert // ERR:DATALEN
+    // src/fixed-core.algo.ts:260
+    // const reused: uint64 = reuse.length / h.idWidth;
+    uncover 2
+    dig 1
+    /
+    dup
+    cover 5
+    // src/fixed-core.algo.ts:261
+    // assert(reused <= count, "ERR:DATALEN");
+    dig 2
+    <=
+    assert // ERR:DATALEN
+    // src/fixed-core.algo.ts:262
+    // assert(count * h.idWidth <= MAX_RUN, "ERR:RUNLEN");
+    dig 1
+    *
+    intc 5 // 2048
+    <=
+    assert // ERR:RUNLEN
+    // src/fixed-core.algo.ts:263
+    // if (count === 0) return Bytes();
+    bnz insert_after_if_else@3
+    popn 2
+    bytec_0 // 0x
+
+insert_after_inlined_src/fixed-core.algo.ts::insert@34:
+    // src/fixed-ordered-list.algo.ts:49
+    // @abimethod()
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+insert_after_if_else@3:
+    // src/fixed-core.algo.ts:265
+    // const maxId: uint64 = h.idWidth === 2 ? 65536 : 4294967296;
+    intc_3 // 2
+    ==
+    pushint 4294967296
+    intc 6 // 65536
+    uncover 2
+    select
+    // src/fixed-core.algo.ts:266
+    // let high: uint64 = h.slotHigh;
+    dig 4
+    pushint 64
+    extract_uint64
+    bury 17
+    // src/fixed-core.algo.ts:269
+    // let dataAt: uint64 = 0;
+    intc_0 // 0
+    // src/fixed-core.algo.ts:267
+    // let ids = Bytes();
+    bytec_0 // 0x
+    // src/fixed-core.algo.ts:268
+    // let reuseAt: uint64 = 0;
+    intc_0 // 0
+
+insert_while_top@4:
+    // src/fixed-core.algo.ts:270
+    // while (reuseAt < reuse.length) {
+    dup
+    dig 10
+    <
+    // src/fixed-core.algo.ts:270-284
+    // while (reuseAt < reuse.length) {
+    //   const id: uint64 = op.btoi(op.extract(reuse, reuseAt, h.idWidth));
+    //   assert(id < maxId, "ERR:IDFULL");
+    //   putRecord(
+    //     app,
+    //     name,
+    //     h,
+    //     id,
+    //     op.substring(records, dataAt, dataAt + h.recordSize),
+    //   );
+    //   ids = ids.concat(uint(id, h.idWidth));
+    //   if (id >= high) high = id + 1;
+    //   reuseAt += h.idWidth;
+    //   dataAt += h.recordSize;
+    // }
+    bz insert_after_while@13
+    // src/fixed-core.algo.ts:271
+    // const id: uint64 = op.btoi(op.extract(reuse, reuseAt, h.idWidth));
+    dig 7
+    dup
+    intc_2 // 8
+    extract_uint64
+    dup
+    cover 6
+    dig 13
+    dig 3
+    uncover 2
+    extract3
+    btoi
+    dup
+    bury 22
+    // src/fixed-core.algo.ts:272
+    // assert(id < maxId, "ERR:IDFULL");
+    dup
+    dig 6
+    <
+    assert // ERR:IDFULL
+    // src/fixed-core.algo.ts:278
+    // op.substring(records, dataAt, dataAt + h.recordSize),
+    dig 1
+    pushint 32
+    extract_uint64
+    dup
+    cover 5
+    uncover 6
+    dup
+    uncover 2
+    +
+    dup
+    cover 7
+    dig 10
+    cover 2
+    substring3
+    cover 8
+    // src/fixed-core.algo.ts:123
+    // const slotBox: uint64 = id / h.slotsPerBox;
+    swap
+    pushint 16
+    extract_uint64
+    dup2
+    /
+    // src/fixed-core.algo.ts:124
+    // const index: uint64 = id % h.slotsPerBox;
+    uncover 2
+    dig 2
+    %
+    cover 3
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    dig 19
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 6
+    // src/fixed-core.algo.ts:126
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    swap
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    cover 2
+    // src/fixed-core.algo.ts:127
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 15
+    swap
+    app_box_len
+    // src/fixed-core.algo.ts:128
+    // let slots: uint64 = 0;
+    intc_0 // 0
+    bury 25
+    // src/fixed-core.algo.ts:129
+    // if (found) {
+    bz insert_else_body@7
+    // src/fixed-core.algo.ts:130
+    // assert(size >= bitmapSize, "ERR:SLOTS");
+    dup
+    dig 3
+    dup
+    cover 3
+    >=
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:131
+    // assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+    swap
+    -
+    dup
+    dig 6
+    dup
+    cover 3
+    %
+    !
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:132
+    // slots = (size - bitmapSize) / h.recordSize;
+    swap
+    /
+    bury 23
+
+insert_after_if_else@8:
+    // src/fixed-core.algo.ts:136
+    // assert(!hasBit(app, box, index), "ERR:INUSE");
+    dig 14
+    dig 6
+    dig 4
+    dup
+    cover 3
+    callsub hasBit
+    !
+    assert // ERR:INUSE
+    // src/fixed-core.algo.ts:137
+    // if (index >= slots) {
+    dig 23
+    >=
+    bz insert_after_if_else@10
+    // src/fixed-core.algo.ts:138
+    // op.AppBox.resize(app, box, bitmapSize + (index + 1) * h.recordSize);
+    dig 2
+    intc_1 // 1
+    +
+    dig 5
+    *
+    dig 2
+    +
+    dig 15
+    dig 7
+    uncover 2
+    app_box_resize
+
+insert_after_if_else@10:
+    // src/fixed-core.algo.ts:140
+    // op.AppBox.replace(app, box, bitmapSize + index * h.recordSize, record);
+    uncover 2
+    dup
+    uncover 5
+    *
+    uncover 3
+    +
+    dig 13
+    dup
+    cover 2
+    uncover 6
+    dup
+    cover 4
+    uncover 2
+    uncover 11
+    app_box_replace
+    // src/fixed-core.algo.ts:141
+    // setBit(app, box, index, true);
+    swap
+    uncover 2
+    intc_1 // 1
+    callsub setBit
+    // src/fixed-core.algo.ts:52
+    // return op.extract(op.itob(value), 8 - width, width);
+    dig 19
+    dup
+    itob
+    intc_2 // 8
+    dig 7
+    dup
+    cover 3
+    -
+    uncover 2
+    extract3
+    // src/fixed-core.algo.ts:280
+    // ids = ids.concat(uint(id, h.idWidth));
+    uncover 3
+    swap
+    concat
+    cover 2
+    // src/fixed-core.algo.ts:281
+    // if (id >= high) high = id + 1;
+    dig 21
+    >=
+    bz insert_after_if_else@12
+    dig 19
+    intc_1 // 1
+    +
+    bury 21
+
+insert_after_if_else@12:
+    // src/fixed-core.algo.ts:282
+    // reuseAt += h.idWidth;
+    uncover 4
+    +
+    b insert_while_top@4
+
+insert_else_body@7:
+    pop
+    // src/fixed-core.algo.ts:134
+    // op.AppBox.put(app, box, op.bzero(bitmapSize));
+    dig 1
+    bzero
+    dig 15
+    dig 7
+    uncover 2
+    app_box_put
+    b insert_after_if_else@8
+
+insert_after_while@13:
+    pop
+    // src/fixed-core.algo.ts:286
+    // const freshCount: uint64 = count - reused;
+    dig 5
+    dig 5
+    -
+    dup
+    cover 2
+    // src/fixed-core.algo.ts:287
+    // assert(high + freshCount <= maxId, "ERR:IDFULL");
+    dig 20
+    +
+    uncover 4
+    <=
+    assert // ERR:IDFULL
+    // src/fixed-core.algo.ts:288
+    // const freshIds = idsFrom(high, freshCount, h.idWidth);
+    dig 6
+    intc_2 // 8
+    extract_uint64
+    dup
+    cover 4
+    // src/fixed-core.algo.ts:56
+    // let out = Bytes();
+    bytec_0 // 0x
+    cover 4
+    // src/fixed-core.algo.ts:57
+    // let at: uint64 = 0;
+    intc_0 // 0
+    swap
+    // src/fixed-core.algo.ts:58
+    // const lanes: uint64 = width === 2 ? 32 : 16;
+    intc_3 // 2
+    ==
+    pushints 16 32
+    dig 2
+    select
+    cover 2
+    // src/fixed-core.algo.ts:59
+    // const ones = width === 2 ? ONES_16 : ONES_32;
+    pushbytess 0x00000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001 0x00010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001
+    dig 2
+    select
+    cover 6
+    // src/fixed-core.algo.ts:60
+    // const offsets = width === 2 ? OFFSETS_16 : OFFSETS_32;
+    pushbytess 0x000000000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f 0x0000000100020003000400050006000700080009000a000b000c000d000e000f0010001100120013001400150016001700180019001a001b001c001d001e001f
+    uncover 2
+    select
+    cover 5
+
+insert_while_top@14:
+    // src/fixed-core.algo.ts:61
+    // while (at < count) {
+    dup
+    dig 4
+    <
+    // src/fixed-core.algo.ts:61-70
+    // while (at < count) {
+    //   let take: uint64 = count - at;
+    //   if (take > lanes) take = lanes;
+    //   const size: uint64 = take * width;
+    //   const repeated: biguint =
+    //     BigUint(op.itob(start + at)) * BigUint(op.extract(ones, 64 - size, size));
+    //   const steps: biguint = BigUint(op.extract(offsets, 0, size));
+    //   out = out.concat(op.bzero(size).bitwiseOr(Bytes(repeated + steps)));
+    //   at += take;
+    // }
+    bz insert_after_while@18
+    // src/fixed-core.algo.ts:62
+    // let take: uint64 = count - at;
+    dig 3
+    dig 1
+    -
+    dup
+    bury 22
+    // src/fixed-core.algo.ts:63
+    // if (take > lanes) take = lanes;
+    dig 2
+    >
+    bz insert_after_if_else@17
+    dig 1
+    bury 21
+
+insert_after_if_else@17:
+    // src/fixed-core.algo.ts:64
+    // const size: uint64 = take * width;
+    dig 20
+    dup
+    dig 10
+    *
+    // src/fixed-core.algo.ts:66
+    // BigUint(op.itob(start + at)) * BigUint(op.extract(ones, 64 - size, size));
+    dig 26
+    uncover 3
+    dup
+    cover 3
+    +
+    itob
+    pushint 64
+    dig 2
+    -
+    dig 10
+    swap
+    dig 3
+    extract3
+    b*
+    // src/fixed-core.algo.ts:67
+    // const steps: biguint = BigUint(op.extract(offsets, 0, size));
+    dig 8
+    intc_0 // 0
+    dig 3
+    extract3
+    // src/fixed-core.algo.ts:68
+    // out = out.concat(op.bzero(size).bitwiseOr(Bytes(repeated + steps)));
+    uncover 2
+    bzero
+    cover 2
+    b+
+    b|
+    uncover 9
+    swap
+    concat
+    cover 8
+    // src/fixed-core.algo.ts:69
+    // at += take;
+    +
+    b insert_while_top@14
+
+insert_after_while@18:
+    popn 2
+    uncover 3
+    pop
+    uncover 3
+    pop
+    uncover 4
+    pop
+    // src/fixed-core.algo.ts:289
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    dig 7
+    pushint 16
+    extract_uint64
+    dup
+    bury 15
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    uncover 2
+
+insert_while_top@19:
+    // src/fixed-core.algo.ts:292-322
+    // while (remaining > 0) {
+    //   const slotBox: uint64 = high / h.slotsPerBox;
+    //   const first: uint64 = high % h.slotsPerBox;
+    //   let take: uint64 = h.slotsPerBox - first;
+    //   if (take > remaining) take = remaining;
+    //   const box = slotsName(name, slotBox);
+    //   const [size, found] = op.AppBox.length(app, box);
+    //   let inBox: uint64 = 0;
+    //   if (found) {
+    //     assert(size >= bitmapSize, "ERR:SLOTS");
+    //     assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+    //     inBox = (size - bitmapSize) / h.recordSize;
+    //   } else {
+    //     op.AppBox.put(app, box, op.bzero(bitmapSize));
+    //   }
+    //   assert(inBox === first, "ERR:SLOTS");
+    // 
+    //   const nextInBox: uint64 = first + take;
+    //   const nextSize: uint64 = bitmapSize + nextInBox * h.recordSize;
+    //   op.AppBox.resize(app, box, nextSize);
+    //   op.AppBox.replace(
+    //     app,
+    //     box,
+    //     bitmapSize + first * h.recordSize,
+    //     op.substring(records, dataAt, dataAt + take * h.recordSize),
+    //   );
+    //   setRunBits(app, box, first, take);
+    //   high += take;
+    //   remaining -= take;
+    //   dataAt += take * h.recordSize;
+    // }
+    dup
+    bz insert_after_while@31
+    // src/fixed-core.algo.ts:293
+    // const slotBox: uint64 = high / h.slotsPerBox;
+    dig 20
+    dup
+    dig 16
+    dup
+    cover 3
+    /
+    cover 4
+    // src/fixed-core.algo.ts:294
+    // const first: uint64 = high % h.slotsPerBox;
+    dig 1
+    %
+    dup
+    cover 3
+    // src/fixed-core.algo.ts:295
+    // let take: uint64 = h.slotsPerBox - first;
+    -
+    dup
+    bury 20
+    // src/fixed-core.algo.ts:296
+    // if (take > remaining) take = remaining;
+    dig 1
+    >
+    bz insert_after_if_else@22
+    dup
+    bury 19
+
+insert_after_if_else@22:
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    dig 16
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    uncover 4
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 7
+    // src/fixed-core.algo.ts:298
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 12
+    swap
+    app_box_len
+    // src/fixed-core.algo.ts:299
+    // let inBox: uint64 = 0;
+    intc_0 // 0
+    bury 23
+    // src/fixed-core.algo.ts:300
+    // if (found) {
+    bz insert_else_body@24
+    // src/fixed-core.algo.ts:301
+    // assert(size >= bitmapSize, "ERR:SLOTS");
+    dup
+    dig 4
+    dup
+    cover 3
+    >=
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:302
+    // assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+    swap
+    -
+    dig 11
+    pushint 32
+    extract_uint64
+    dup2
+    %
+    !
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:303
+    // inBox = (size - bitmapSize) / h.recordSize;
+    /
+    bury 21
+
+insert_after_if_else@25:
+    // src/fixed-core.algo.ts:307
+    // assert(inBox === first, "ERR:SLOTS");
+    dig 20
+    uncover 2
+    dup
+    cover 2
+    ==
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:309
+    // const nextInBox: uint64 = first + take;
+    dup
+    dig 19
+    dup
+    cover 3
+    +
+    // src/fixed-core.algo.ts:310
+    // const nextSize: uint64 = bitmapSize + nextInBox * h.recordSize;
+    dig 12
+    pushint 32
+    extract_uint64
+    swap
+    dig 1
+    *
+    dig 5
+    dup
+    cover 3
+    +
+    // src/fixed-core.algo.ts:311
+    // op.AppBox.resize(app, box, nextSize);
+    dig 15
+    dup
+    cover 5
+    dig 12
+    dup
+    cover 7
+    uncover 2
+    app_box_resize
+    // src/fixed-core.algo.ts:315
+    // bitmapSize + first * h.recordSize,
+    dig 2
+    dig 1
+    *
+    uncover 2
+    +
+    // src/fixed-core.algo.ts:316
+    // op.substring(records, dataAt, dataAt + take * h.recordSize),
+    dig 5
+    uncover 2
+    *
+    uncover 9
+    dup
+    uncover 2
+    +
+    dup
+    cover 12
+    dig 13
+    cover 2
+    substring3
+    // src/fixed-core.algo.ts:312-317
+    // op.AppBox.replace(
+    //   app,
+    //   box,
+    //   bitmapSize + first * h.recordSize,
+    //   op.substring(records, dataAt, dataAt + take * h.recordSize),
+    // );
+    uncover 3
+    uncover 4
+    uncover 3
+    uncover 3
+    app_box_replace
+    cover 2
+    swap
+
+insert_while_top@26:
+    // src/fixed-core.algo.ts:103-113
+    // while (left > 0) {
+    //   const offset: uint64 = at % 8;
+    //   let take: uint64 = 8 - offset;
+    //   if (take > left) take = left;
+    //   const mask: uint64 = op.getByte(PREFIX_MASKS, take) >> offset;
+    //   const byteAt: uint64 = at / 8;
+    //   const value: uint64 = op.getByte(op.AppBox.extract(app, box, byteAt, 1), 0);
+    //   op.AppBox.replace(app, box, byteAt, byte(value | mask));
+    //   at += take;
+    //   left -= take;
+    // }
+    dig 1
+    bz insert_after_while@30
+    // src/fixed-core.algo.ts:104
+    // const offset: uint64 = at % 8;
+    dig 2
+    intc_2 // 8
+    %
+    dup
+    cover 3
+    // src/fixed-core.algo.ts:105
+    // let take: uint64 = 8 - offset;
+    intc_2 // 8
+    swap
+    -
+    dup
+    bury 21
+    // src/fixed-core.algo.ts:106
+    // if (take > left) take = left;
+    dig 2
+    >
+    bz insert_after_if_else@29
+    dig 1
+    bury 20
+
+insert_after_if_else@29:
+    // src/fixed-core.algo.ts:107
+    // const mask: uint64 = op.getByte(PREFIX_MASKS, take) >> offset;
+    pushbytes 0x0080c0e0f0f8fcfeff
+    dig 20
+    dup
+    cover 2
+    getbyte
+    uncover 4
+    shr
+    // src/fixed-core.algo.ts:108
+    // const byteAt: uint64 = at / 8;
+    uncover 4
+    dup
+    cover 2
+    intc_2 // 8
+    /
+    // src/fixed-core.algo.ts:109
+    // const value: uint64 = op.getByte(op.AppBox.extract(app, box, byteAt, 1), 0);
+    dig 15
+    dup
+    cover 3
+    dig 11
+    dup
+    cover 5
+    dig 2
+    intc_1 // 1
+    app_box_extract
+    intc_0 // 0
+    getbyte
+    // src/fixed-core.algo.ts:110
+    // op.AppBox.replace(app, box, byteAt, byte(value | mask));
+    uncover 2
+    |
+    // src/fixed-core.algo.ts:48
+    // return op.extract(op.itob(value), 7, 1);
+    itob
+    extract 7 1
+    // src/fixed-core.algo.ts:110
+    // op.AppBox.replace(app, box, byteAt, byte(value | mask));
+    uncover 2
+    cover 3
+    app_box_replace
+    // src/fixed-core.algo.ts:111
+    // at += take;
+    dig 1
+    +
+    cover 3
+    // src/fixed-core.algo.ts:112
+    // left -= take;
+    uncover 2
+    swap
+    -
+    swap
+    b insert_while_top@26
+
+insert_after_while@30:
+    bury 1
+    bury 1
+    uncover 4
+    pop
+    // src/fixed-core.algo.ts:319
+    // high += take;
+    dig 20
+    dig 17
+    dup
+    cover 2
+    +
+    bury 22
+    // src/fixed-core.algo.ts:320
+    // remaining -= take;
+    -
+    uncover 4
+    cover 3
+    b insert_while_top@19
+
+insert_else_body@24:
+    pop
+    // src/fixed-core.algo.ts:305
+    // op.AppBox.put(app, box, op.bzero(bitmapSize));
+    dig 2
+    bzero
+    dig 12
+    dig 8
+    uncover 2
+    app_box_put
+    b insert_after_if_else@25
+
+insert_after_while@31:
+    popn 2
+    bury 1
+    uncover 2
+    pop
+    // src/fixed-core.algo.ts:324
+    // ids = ids.concat(freshIds);
+    swap
+    concat
+    dup
+    // src/fixed-core.algo.ts:325
+    // if (ids.length > 0) orderInsert(app, name, h, pos, ids, high);
+    len
+    bz insert_after_if_else@33
+    dig 4
+    dig 9
+    dig 5
+    dig 10
+    dig 4
+    dig 20
+    callsub orderInsert
+    pop
+
+insert_after_if_else@33:
+    // src/fixed.algo.ts:50-56
+    // return fixed.insert(
+    //   Global.currentApplicationId.id,
+    //   name,
+    //   pos,
+    //   records,
+    //   reuse,
+    // );
+    b insert_after_inlined_src/fixed-core.algo.ts::insert@34
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.get[routing]() -> void:
+src/fixed-ordered-list.algo.ts::FixedOrderedList.get[routing]:
+    // src/fixed-ordered-list.algo.ts:64
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/fixed-ordered-list.algo.ts:66
+    // ensureBudget(600, OpUpFeeSource.GroupCredit);
+    pushint 600
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed.algo.ts:61
+    // return fixed.get(Global.currentApplicationId.id, name, id);
+    global CurrentApplicationID
+    cover 2
+    callsub get
+    // src/fixed-ordered-list.algo.ts:64
+    // @abimethod({ readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.remove[routing]() -> void:
+remove:
+    bytec_0 // ""
+    dup
+    // src/fixed-ordered-list.algo.ts:70
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 2
+    cover 3
+    // src/fixed-ordered-list.algo.ts:72
+    // const app = Global.currentApplicationId.id;
+    global CurrentApplicationID
+    dup
+    cover 5
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 4
+    callsub readHeader
+    dup
+    cover 5
+    // src/fixed-ordered-list.algo.ts:74
+    // ensureBudget(2000 + PER_PAGE * h.pageCount, OpUpFeeSource.GroupCredit);
+    dup
+    pushint 80
+    extract_uint64
+    pushint 28
+    *
+    pushint 2000
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-core.algo.ts:397
+    // const h: Header = readHeader(app, name);
+    dig 1
+    dig 5
+    callsub readHeader
+    // src/fixed-core.algo.ts:398
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:399
+    // return orderRemove(app, name, h, pos, n);
+    uncover 2
+    uncover 5
+    uncover 2
+    uncover 4
+    uncover 5
+    callsub orderRemove
+    pop
+    swap
+    // src/fixed-ordered-list.algo.ts:76
+    // const step: uint64 = FREE_STEP * h.idWidth;
+    intc_2 // 8
+    extract_uint64
+    dup
+    pushint 16
+    *
+    // src/fixed-ordered-list.algo.ts:77
+    // let at: uint64 = 0;
+    intc_0 // 0
+
+remove_while_top@2:
+    // src/fixed-ordered-list.algo.ts:78
+    // while (at < ids.length) {
+    dig 3
+    len
+    dup
+    bury 10
+    dig 1
+    >
+    // src/fixed-ordered-list.algo.ts:78-85
+    // while (at < ids.length) {
+    //   let end: uint64 = at + step;
+    //   if (end > ids.length) end = ids.length;
+    //   const slots: uint64 = (end - at) / h.idWidth;
+    //   ensureBudget(800 + 400 * slots, OpUpFeeSource.GroupCredit);
+    //   fixed.release(app, name, op.substring(ids, at, end));
+    //   at = end;
+    // }
+    bz remove_after_while@6
+    // src/fixed-ordered-list.algo.ts:79
+    // let end: uint64 = at + step;
+    dup
+    dig 2
+    +
+    dup
+    bury 11
+    // src/fixed-ordered-list.algo.ts:80
+    // if (end > ids.length) end = ids.length;
+    dig 9
+    >
+    bnz remove_after_if_else@5
+    dig 9
+    bury 9
+
+remove_after_if_else@5:
+    // src/fixed-ordered-list.algo.ts:81
+    // const slots: uint64 = (end - at) / h.idWidth;
+    dig 8
+    dup
+    uncover 2
+    dup
+    cover 2
+    -
+    dig 4
+    /
+    // src/fixed-ordered-list.algo.ts:82
+    // ensureBudget(800 + 400 * slots, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    *
+    pushint 800
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:83
+    // fixed.release(app, name, op.substring(ids, at, end));
+    dig 4
+    swap
+    dig 2
+    substring3
+    dig 7
+    dig 9
+    uncover 2
+    callsub release
+    b remove_while_top@2
+
+remove_after_while@6:
+    popn 4
+    // src/fixed-ordered-list.algo.ts:86
+    // return h.count - n;
+    pushint 56
+    extract_uint64
+    swap
+    -
+    // src/fixed-ordered-list.algo.ts:70
+    // @abimethod()
+    itob
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.removeId[routing]() -> void:
+removeId:
+    // src/fixed-ordered-list.algo.ts:89
+    // @abimethod({ name: "remove_id" })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/fixed-ordered-list.algo.ts:91
+    // const app = Global.currentApplicationId.id;
+    global CurrentApplicationID
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 4
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:94
+    // 1600 + 2 * PER_PAGE * h.pageCount + 300,
+    dup
+    pushint 80
+    extract_uint64
+    pushint 56
+    *
+    pushint 1900
+    +
+    // src/fixed-ordered-list.algo.ts:95
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/fixed-ordered-list.algo.ts:93-96
+    // ensureBudget(
+    //   1600 + 2 * PER_PAGE * h.pageCount + 300,
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:97
+    // assert(orderIdAt(app, name, pos) === id, "ERR:HINT");
+    dig 1
+    dig 5
+    dig 4
+    callsub idAt
+    uncover 4
+    ==
+    assert // ERR:HINT
+    // src/fixed-core.algo.ts:397
+    // const h: Header = readHeader(app, name);
+    dig 1
+    dig 4
+    callsub readHeader
+    // src/fixed-core.algo.ts:398
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:399
+    // return orderRemove(app, name, h, pos, n);
+    dig 2
+    dig 5
+    uncover 2
+    uncover 5
+    // src/fixed-ordered-list.algo.ts:98
+    // const ids = fixed.unlink(app, name, pos, 1);
+    intc_1 // 1
+    // src/fixed-core.algo.ts:399
+    // return orderRemove(app, name, h, pos, n);
+    callsub orderRemove
+    pop
+    // src/fixed-ordered-list.algo.ts:99
+    // fixed.release(app, name, ids);
+    uncover 2
+    uncover 3
+    uncover 2
+    callsub release
+    // src/fixed-ordered-list.algo.ts:100
+    // return h.count - 1;
+    pushint 56
+    extract_uint64
+    intc_1 // 1
+    -
+    // src/fixed-ordered-list.algo.ts:89
+    // @abimethod({ name: "remove_id" })
+    itob
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.move[routing]() -> void:
+move:
+    // src/fixed-ordered-list.algo.ts:103
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    cover 2
+    txna ApplicationArgs 4
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 3
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 2
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:105
+    // ensureBudget(2400 + 2 * PER_PAGE * this.header(name).pageCount);
+    pushint 80
+    extract_uint64
+    pushint 56
+    *
+    pushint 2400
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed.algo.ts:97
+    // orderMove(Global.currentApplicationId.id, name, from, to, n);
+    global CurrentApplicationID
+    dup
+    cover 4
+    // src/order.algo.ts:497
+    // const h = readHeader(app, name);
+    uncover 2
+    callsub readHeader
+    dup
+    cover 3
+    // src/order.algo.ts:498
+    // assert(from + n <= h.count && to + n <= h.count, "ERR:OOB");
+    cover 2
+    +
+    swap
+    pushint 56
+    extract_uint64
+    dup
+    cover 2
+    <=
+    bz move_bool_false@4
+    dig 4
+    dig 4
+    +
+    dig 1
+    <=
+    bz move_bool_false@4
+    intc_1 // 1
+
+move_bool_merge@5:
+    // src/order.algo.ts:498
+    // assert(from + n <= h.count && to + n <= h.count, "ERR:OOB");
+    assert // ERR:OOB
+    // src/order.algo.ts:499
+    // if (n === 0 || from === to) return;
+    dig 3
+    bz move_after_inlined_src/order.algo.ts::move@8
+    dig 5
+    dig 5
+    ==
+    bnz move_after_inlined_src/order.algo.ts::move@8
+    // src/order.algo.ts:500
+    // const ids = orderRemove(app, name, h, from, n);
+    dig 2
+    dup
+    dig 8
+    dup
+    cover 3
+    dig 5
+    dig 10
+    dig 9
+    callsub orderRemove
+    pop
+    cover 2
+    // src/order.algo.ts:501
+    // const after = readHeader(app, name);
+    dup
+    dig 2
+    callsub readHeader
+    // src/order.algo.ts:502
+    // orderInsert(app, name, after, to, ids, after.slotHigh);
+    dup
+    pushint 64
+    extract_uint64
+    uncover 2
+    uncover 3
+    uncover 3
+    dig 9
+    uncover 5
+    uncover 5
+    callsub orderInsert
+    pop
+
+move_after_inlined_src/order.algo.ts::move@8:
+    // src/fixed-ordered-list.algo.ts:103
+    // @abimethod()
+    intc_1 // 1
+    return
+
+move_bool_false@4:
+    intc_0 // 0
+    b move_bool_merge@5
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.set[routing]() -> void:
+set:
+    // src/fixed-ordered-list.algo.ts:109
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 3
+    // src/fixed-ordered-list.algo.ts:111
+    // ensureBudget(900, OpUpFeeSource.GroupCredit);
+    pushint 900
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed.algo.ts:71
+    // fixed.set(Global.currentApplicationId.id, name, id, record);
+    global CurrentApplicationID
+    dup
+    cover 4
+    // src/fixed-core.algo.ts:356
+    // const h: Header = readHeader(app, name);
+    dup
+    dig 4
+    callsub readHeader
+    // src/fixed-core.algo.ts:357
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:358
+    // assert(record.length === h.recordSize, "ERR:DATALEN");
+    uncover 2
+    len
+    dig 1
+    pushint 32
+    extract_uint64
+    dup
+    cover 7
+    ==
+    assert // ERR:DATALEN
+    // src/fixed-core.algo.ts:359
+    // assert(id < h.slotHigh, "ERR:DEAD");
+    dup
+    pushint 64
+    extract_uint64
+    dig 3
+    >
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:360
+    // const index: uint64 = id % h.slotsPerBox;
+    pushint 16
+    extract_uint64
+    dup
+    cover 4
+    dig 2
+    dig 1
+    %
+    cover 5
+    // src/fixed-core.algo.ts:361
+    // const box = slotsName(name, id / h.slotsPerBox);
+    uncover 2
+    swap
+    /
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    uncover 3
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 4
+    // src/fixed-core.algo.ts:362
+    // const [, found] = op.AppBox.length(app, box);
+    app_box_len
+    bury 1
+    // src/fixed-core.algo.ts:363
+    // assert(found && hasBit(app, box, index), "ERR:DEAD");
+    bz set_bool_false@4
+    dig 3
+    dig 3
+    dig 3
+    callsub hasBit
+    bz set_bool_false@4
+    intc_1 // 1
+
+set_bool_merge@5:
+    // src/fixed-core.algo.ts:363
+    // assert(found && hasBit(app, box, index), "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/fixed-core.algo.ts:364
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    // src/fixed-core.algo.ts:365
+    // op.AppBox.replace(app, box, bitmapSize + index * h.recordSize, record);
+    swap
+    uncover 4
+    *
+    +
+    uncover 3
+    app_box_replace
+    // src/fixed-ordered-list.algo.ts:109
+    // @abimethod()
+    intc_1 // 1
+    return
+
+set_bool_false@4:
+    intc_0 // 0
+    b set_bool_merge@5
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.firstFree[routing]() -> void:
+firstFree:
+    intc_0 // 0
+    bytec_0 // ""
+    // src/fixed-ordered-list.algo.ts:115
+    // @abimethod({ name: "first_free", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 1
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:118
+    // ensureBudget(500 + 16 * h.slotsPerBox, OpUpFeeSource.GroupCredit);
+    pushint 16
+    extract_uint64
+    pushint 16
+    *
+    pushint 500
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed.algo.ts:76
+    // return fixed.firstFree(Global.currentApplicationId.id, name, slotBox);
+    global CurrentApplicationID
+    dup
+    cover 3
+    // src/fixed-core.algo.ts:370
+    // const h: Header = readHeader(app, name);
+    swap
+    callsub readHeader
+    dup
+    cover 3
+    // src/fixed-core.algo.ts:371
+    // assert(h.layout === FIXED_LAYOUT, "ERR:LAYOUT");
+    dup
+    intc_0 // 0
+    extract_uint64
+    intc_3 // 2
+    ==
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:372
+    // const base: uint64 = slotBox * h.slotsPerBox;
+    dup
+    pushint 16
+    extract_uint64
+    dup
+    cover 3
+    uncover 2
+    *
+    dup
+    uncover 2
+    // src/fixed-core.algo.ts:373
+    // if (base >= h.slotHigh) return h.slotHigh;
+    pushint 64
+    extract_uint64
+    dup
+    cover 3
+    >=
+    bz firstFree_after_if_else@3
+    pop
+    bury 1
+    bury 1
+    bury 1
+    bury 1
+    bury 1
+
+firstFree_after_inlined_src/fixed-core.algo.ts::firstFree@14:
+    // src/fixed-ordered-list.algo.ts:115
+    // @abimethod({ name: "first_free", readonly: true })
+    itob
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+firstFree_after_if_else@3:
+    // src/order.algo.ts:83
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/order.algo.ts:83-84
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    uncover 7
+    concat
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    uncover 6
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    bury 8
+    // src/fixed-core.algo.ts:375
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 4
+    swap
+    app_box_len
+    // src/fixed-core.algo.ts:376
+    // if (!found) return base;
+    bnz firstFree_after_if_else@5
+    pop
+    bury 1
+    bury 1
+    bury 1
+    bury 1
+    // src/fixed.algo.ts:76
+    // return fixed.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/fixed-core.algo.ts::firstFree@14
+
+firstFree_after_if_else@5:
+    // src/fixed-core.algo.ts:377
+    // const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+    uncover 3
+    pushint 7
+    +
+    intc_2 // 8
+    /
+    // src/fixed-core.algo.ts:378
+    // assert(size >= bitmapSize, "ERR:SLOTS");
+    dup2
+    >=
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:379
+    // assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+    -
+    uncover 4
+    pushint 32
+    extract_uint64
+    dup2
+    %
+    !
+    assert // ERR:SLOTS
+    // src/fixed-core.algo.ts:380
+    // const slots: uint64 = (size - bitmapSize) / h.recordSize;
+    /
+    cover 2
+    // src/fixed-core.algo.ts:381
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+firstFree_while_top@6:
+    // src/fixed-core.algo.ts:382
+    // while (i < slots && base + i < h.slotHigh) {
+    dig 1
+    dig 4
+    <
+    bz firstFree_after_while@11
+    dup
+    dig 2
+    +
+    dup
+    bury 7
+    dig 3
+    <
+    bz firstFree_after_while@11
+    // src/fixed-core.algo.ts:383
+    // if (!hasBit(app, box, i)) return base + i;
+    dig 4
+    dig 7
+    dig 3
+    callsub hasBit
+    bnz firstFree_after_if_else@10
+    popn 5
+    dup
+    // src/fixed.algo.ts:76
+    // return fixed.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/fixed-core.algo.ts::firstFree@14
+
+firstFree_after_if_else@10:
+    // src/fixed-core.algo.ts:384
+    // i += 1;
+    swap
+    intc_1 // 1
+    +
+    swap
+    b firstFree_while_top@6
+
+firstFree_after_while@11:
+    bury 1
+    uncover 3
+    pop
+    // src/fixed-core.algo.ts:386
+    // if (base + slots < h.slotHigh) return base + slots;
+    uncover 2
+    +
+    dup
+    dig 2
+    <
+    bz firstFree_after_if_else@13
+    bury 1
+    // src/fixed.algo.ts:76
+    // return fixed.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/fixed-core.algo.ts::firstFree@14
+
+firstFree_after_if_else@13:
+    pop
+    // src/fixed.algo.ts:76
+    // return fixed.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/fixed-core.algo.ts::firstFree@14
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.drop[routing]() -> void:
+drop:
+    bytec_0 // ""
+    dup
+    // src/fixed-ordered-list.algo.ts:122
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/fixed-ordered-list.algo.ts:125
+    // let rest: uint64 = 1;
+    intc_1 // 1
+    swap
+
+drop_while_top@2:
+    // src/fixed-ordered-list.algo.ts:126-132
+    // while (rest > 0) {
+    //   const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    //   ensureBudget(1200 + 500 * boxes, OpUpFeeSource.GroupCredit);
+    //   rest = list.drop(name, boxes);
+    //   left -= boxes;
+    //   if (left === 0) break;
+    // }
+    dig 1
+    bz drop_block@7
+    bury 1
+    // src/fixed-ordered-list.algo.ts:127
+    // const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    dupn 2
+    pushint 4
+    >
+    pushint 4
+    swap
+    select
+    dup
+    cover 2
+    // src/fixed-ordered-list.algo.ts:128
+    // ensureBudget(1200 + 500 * boxes, OpUpFeeSource.GroupCredit);
+    pushint 500
+    *
+    pushint 1200
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed.algo.ts:81
+    // return fixed.drop(Global.currentApplicationId.id, name, maxBoxes);
+    global CurrentApplicationID
+    dup
+    cover 2
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    dig 5
+    concat
+    dup
+    cover 4
+    bytec 4 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/fixed-core.algo.ts:425
+    // const [length, found] = op.AppBox.length(app, meta);
+    dup2
+    app_box_len
+    swap
+    cover 4
+    // src/fixed-core.algo.ts:426
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/fixed-core.algo.ts:427
+    // const fixed = op.AppBox.extract(app, meta, 0, HEADER_SIZE);
+    intc_0 // 0
+    pushint 24
+    app_box_extract
+    dup
+    // src/fixed-core.algo.ts:428
+    // const marker: uint64 = op.getByte(fixed, 0);
+    intc_0 // 0
+    getbyte
+    // src/fixed-core.algo.ts:429
+    // const layout: uint64 = marker & 0x7f;
+    dup
+    pushint 127
+    &
+    // src/fixed-core.algo.ts:430
+    // assert(layout !== 1, "ERR:LAYOUT");
+    dup
+    intc_1 // 1
+    !=
+    assert // ERR:LAYOUT
+    // src/fixed-core.algo.ts:431
+    // assert(layout === FIXED_LAYOUT, "ERR:NEXIST");
+    intc_3 // 2
+    ==
+    assert // ERR:NEXIST
+    // src/fixed-core.algo.ts:432
+    // if ((marker & DROPPING) === 0) {
+    pushint 128
+    &
+    bnz drop_after_if_else@10
+    // src/fixed-core.algo.ts:433
+    // op.AppBox.replace(app, meta, 0, Bytes.fromHex("82"));
+    dig 3
+    dig 5
+    intc_0 // 0
+    pushbytes 0x82
+    app_box_replace
+
+drop_after_if_else@10:
+    // src/fixed-core.algo.ts:436
+    // const slotsPerBox: uint64 = op.extractUint16(fixed, 2);
+    dup
+    intc_3 // 2
+    extract_uint16
+    cover 7
+    // src/fixed-core.algo.ts:437
+    // let slotHigh: uint64 = op.extractUint32(fixed, OFF_SLOT_HIGH);
+    dup
+    pushint 14
+    extract_uint32
+    cover 2
+    // src/fixed-core.algo.ts:438
+    // let pageCount: uint64 = op.extractUint16(fixed, OFF_PAGE_COUNT);
+    pushint 20
+    extract_uint16
+    cover 5
+    dig 2
+    bury 11
+    dig 7
+    bury 12
+
+drop_while_top@11:
+    // src/fixed-core.algo.ts:442
+    // while (pageCount > 0 && left > 0) {
+    dig 5
+    bz drop_after_while@14
+    dig 11
+    bz drop_after_while@14
+    // src/fixed-core.algo.ts:443
+    // metaLength -= 4;
+    dig 10
+    pushint 4
+    -
+    dup
+    bury 12
+    // src/fixed-core.algo.ts:446
+    // orderName(name, op.btoi(op.AppBox.extract(app, meta, metaLength, 2))),
+    dig 4
+    dup
+    cover 2
+    dig 7
+    uncover 2
+    intc_3 // 2
+    app_box_extract
+    btoi
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 8
+    // src/order.algo.ts:97
+    // return numbered(name, ".order[", pageId);
+    bytec 6 // ".order["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/fixed-core.algo.ts:444-447
+    // op.AppBox.delete(
+    //   app,
+    //   orderName(name, op.btoi(op.AppBox.extract(app, meta, metaLength, 2))),
+    // );
+    app_box_del
+    pop
+    // src/fixed-core.algo.ts:448
+    // pageCount -= 1;
+    uncover 5
+    intc_1 // 1
+    -
+    cover 5
+    // src/fixed-core.algo.ts:449
+    // left -= 1;
+    dig 11
+    intc_1 // 1
+    -
+    bury 12
+    b drop_while_top@11
+
+drop_after_while@14:
+    // src/fixed-core.algo.ts:451
+    // if (metaLength !== length) op.AppBox.resize(app, meta, metaLength);
+    dig 10
+    uncover 3
+    !=
+    bz drop_while_top@17
+    dig 2
+    dig 4
+    dig 11
+    app_box_resize
+
+drop_while_top@17:
+    // src/fixed-core.algo.ts:453
+    // while (slotHigh > 0 && left > 0) {
+    dig 1
+    bz drop_after_while@20
+    dig 10
+    bz drop_after_while@20
+    // src/fixed-core.algo.ts:454
+    // const slotBox: uint64 = (slotHigh - 1) / slotsPerBox;
+    swap
+    intc_1 // 1
+    -
+    dig 7
+    dup
+    cover 2
+    /
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 6
+    // src/order.algo.ts:102
+    // return numbered(name, ".slots[", slotBox);
+    bytec 5 // ".slots["
+    // src/order.algo.ts:83-85
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/order.algo.ts:86
+    // .concat(decimal(n))
+    dig 1
+    callsub decimal
+    // src/order.algo.ts:83-86
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/order.algo.ts:87
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/order.algo.ts:83-87
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/fixed-core.algo.ts:455
+    // op.AppBox.delete(app, slotsName(name, slotBox));
+    dig 4
+    swap
+    app_box_del
+    pop
+    // src/fixed-core.algo.ts:456
+    // slotHigh = slotBox * slotsPerBox;
+    *
+    swap
+    // src/fixed-core.algo.ts:457
+    // left -= 1;
+    dig 10
+    intc_1 // 1
+    -
+    bury 11
+    b drop_while_top@17
+
+drop_after_while@20:
+    uncover 5
+    pop
+    // src/fixed-core.algo.ts:460
+    // if (pageCount === 0 && slotHigh === 0 && left > 0) {
+    dig 4
+    bnz drop_after_if_else@24
+    dig 1
+    bnz drop_after_if_else@24
+    dig 9
+    bz drop_after_if_else@24
+    bury 1
+    uncover 3
+    pop
+    uncover 4
+    pop
+    // src/fixed-core.algo.ts:461
+    // op.AppBox.delete(app, meta);
+    swap
+    uncover 2
+    app_box_del
+    pop
+    // src/fixed-core.algo.ts:462
+    // return 0;
+    intc_0 // 0
+    swap
+
+drop_after_inlined_src/fixed-core.algo.ts::drop@25:
+    // src/fixed-ordered-list.algo.ts:130
+    // left -= boxes;
+    uncover 2
+    -
+    dup
+    // src/fixed-ordered-list.algo.ts:131
+    // if (left === 0) break;
+    bnz drop_while_top@2
+
+drop_block@7:
+    pop
+    // src/fixed-ordered-list.algo.ts:122
+    // @abimethod()
+    itob
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+drop_after_if_else@24:
+    // src/order.algo.ts:79
+    // return op.extract(op.itob(value), 4, 4);
+    swap
+    dup
+    itob
+    extract 4 4
+    // src/fixed-core.algo.ts:464
+    // op.AppBox.replace(app, meta, OFF_SLOT_HIGH, u32(slotHigh));
+    uncover 3
+    dup
+    cover 2
+    uncover 5
+    dup
+    cover 4
+    pushint 14
+    uncover 3
+    app_box_replace
+    // src/order.algo.ts:75
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 4
+    dup
+    cover 4
+    itob
+    extract 6 2
+    // src/fixed-core.algo.ts:465
+    // op.AppBox.replace(app, meta, OFF_PAGE_COUNT, u16(pageCount));
+    swap
+    uncover 2
+    pushint 20
+    uncover 3
+    app_box_replace
+    // src/fixed-core.algo.ts:466
+    // return pageCount + (slotHigh + slotsPerBox - 1) / slotsPerBox + 1;
+    uncover 4
+    dup
+    cover 2
+    +
+    intc_1 // 1
+    -
+    swap
+    /
+    +
+    intc_1 // 1
+    +
+    swap
+    // src/fixed.algo.ts:81
+    // return fixed.drop(Global.currentApplicationId.id, name, maxBoxes);
+    b drop_after_inlined_src/fixed-core.algo.ts::drop@25
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.idAt[routing]() -> void:
+src/fixed-ordered-list.algo.ts::FixedOrderedList.idAt[routing]:
+    // src/fixed-ordered-list.algo.ts:136
+    // @abimethod({ name: "id_at", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 2
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:139
+    // 400 + PER_PAGE * this.header(name).pageCount,
+    pushint 80
+    extract_uint64
+    pushint 28
+    *
+    intc 4 // 400
+    +
+    // src/fixed-ordered-list.algo.ts:140
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/fixed-ordered-list.algo.ts:138-141
+    // ensureBudget(
+    //   400 + PER_PAGE * this.header(name).pageCount,
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/fixed.algo.ts:86
+    // return orderIdAt(Global.currentApplicationId.id, name, pos);
+    global CurrentApplicationID
+    cover 2
+    callsub idAt
+    // src/fixed-ordered-list.algo.ts:136
+    // @abimethod({ name: "id_at", readonly: true })
+    itob
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.getAt[routing]() -> void:
+getAt:
+    // src/fixed-ordered-list.algo.ts:145
+    // @abimethod({ name: "get_at", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/fixed-ordered-list.algo.ts:35
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 4 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/fixed-ordered-list.algo.ts:36
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 2
+    callsub readHeader
+    // src/fixed-ordered-list.algo.ts:148
+    // 700 + PER_PAGE * this.header(name).pageCount,
+    pushint 80
+    extract_uint64
+    pushint 28
+    *
+    pushint 700
+    +
+    // src/fixed-ordered-list.algo.ts:149
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/fixed-ordered-list.algo.ts:147-150
+    // ensureBudget(
+    //   700 + PER_PAGE * this.header(name).pageCount,
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/fixed.algo.ts:91
+    // const app = Global.currentApplicationId.id;
+    global CurrentApplicationID
+    // src/fixed.algo.ts:92
+    // return fixed.get(app, name, orderIdAt(app, name, pos));
+    dup
+    dig 3
+    uncover 3
+    callsub idAt
+    swap
+    cover 2
+    callsub get
+    // src/fixed-ordered-list.algo.ts:145
+    // @abimethod({ name: "get_at", readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.count[routing]() -> void:
+count:
+    // src/fixed-ordered-list.algo.ts:154
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/fixed.algo.ts:40
+    // return orderCount(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    // src/order.algo.ts:199
+    // return readHeader(app, name).count;
+    swap
+    callsub readHeader
+    extract 56 8
+    // src/fixed-ordered-list.algo.ts:154
+    // @abimethod({ readonly: true })
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.exists[routing]() -> void:
+exists:
+    // src/fixed-ordered-list.algo.ts:159
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    // src/fixed.algo.ts:35
+    // return orderExists(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dup
+    uncover 2
+    // src/order.algo.ts:92
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    swap
+    concat
+    bytec 4 // ".meta"
+    concat
+    // src/order.algo.ts:111
+    // const [, found] = op.AppBox.length(app, metaName(name));
+    app_box_len
+    bury 1
+    // src/order.algo.ts:112
+    // if (!found) return false;
+    bnz exists_after_if_else@3
+    popn 2
+    intc_0 // 0
+
+exists_after_inlined_src/order.algo.ts::exists@4:
+    // src/fixed-ordered-list.algo.ts:159
+    // @abimethod({ readonly: true })
+    pushbytes 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_3 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+exists_after_if_else@3:
+    // src/order.algo.ts:113
+    // readHeader(app, name);
+    swap
+    callsub readHeader
+    pop
+    // src/order.algo.ts:114
+    // return true;
+    intc_1 // 1
+    // src/fixed.algo.ts:35
+    // return orderExists(Global.currentApplicationId.id, name);
+    b exists_after_inlined_src/order.algo.ts::exists@4
+
+
+// src/fixed-ordered-list.algo.ts::FixedOrderedList.setFamilyAccess[routing]() -> void:
+setFamilyAccess:
+    // src/fixed-ordered-list.algo.ts:164
+    // @abimethod({ name: "set_family_access" })
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_1 // 1
+    ==
+    assert // invalid number of bytes for arc4.bool
+    intc_0 // 0
+    getbit
+    // src/fixed-ordered-list.algo.ts:166
+    // assert(Txn.sender === Global.creatorAddress, "ERR:AUTH");
+    txn Sender
+    global CreatorAddress
+    ==
+    assert // ERR:AUTH
+    // src/fixed-ordered-list.algo.ts:167
+    // op.AppParamsSet.appFamilyBoxAccess(on);
+    app_params_set AppFamilyBoxAccess
+    // src/fixed-ordered-list.algo.ts:164
+    // @abimethod({ name: "set_family_access" })
+    intc_1 // 1
+    return

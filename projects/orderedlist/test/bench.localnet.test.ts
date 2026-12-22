@@ -11,7 +11,7 @@ import { TransactionComposer } from "@algosdk/transaction-composer";
 import type { MethodParams } from "@algosdk/transaction-composer";
 import { describe, expect, test } from "vitest";
 import { decodeIds, encodeRun, readList } from "../clients/layout.js";
-import { createLocalnet, deploy } from "./localnet.js";
+import { createLocalnet, deploy, deployFixed } from "./localnet.js";
 import { measure } from "./measure.js";
 import type { Cost } from "./measure.js";
 
@@ -21,7 +21,13 @@ const NONE = new Uint8Array();
 const GROUP_BUDGET = 700 * (16 + 256);
 
 /** A list of `count` records of `size` bytes on a new app. */
-async function build(name: string, count: number, size: number) {
+async function build(
+  name: string,
+  count: number,
+  size: number,
+  idWidth = 4,
+  measureLoad = false,
+) {
   const localnet = createLocalnet();
   const { algod } = localnet;
   // The deposit of the records, their ids and their table entries.
@@ -32,7 +38,12 @@ async function build(name: string, count: number, size: number) {
     Number((await algod.accountInformation(appAddress).do()).minBalance);
   const empty = await minBalance();
   await client.call.create({
-    args: { name, size_hint: BigInt(size), id_width: 4n, record_type: "" },
+    args: {
+      name,
+      size_hint: BigInt(size),
+      id_width: BigInt(idWidth),
+      record_type: "",
+    },
     sender,
   });
   const header = await minBalance();
@@ -41,24 +52,118 @@ async function build(name: string, count: number, size: number) {
   // argument of 4,094 bytes at most.
   const run = Math.min(250, Math.floor(4000 / (size + 2)));
   const ids: number[] = [];
+  const load: Cost = { opcodes: 0, boxes: 0, references: 0, txns: 0, fee: 0 };
   for (let at = 0; at < count; at += run) {
     const n = Math.min(run, count - at);
-    const { returnValue } = await client.call.insert({
+    const records = encodeRun(
+      Array.from({ length: n }, (_, i) =>
+        new Uint8Array(size).fill((at + i) & 0xff),
+      ),
+    );
+    const params = client.params.insert({
       args: {
         name,
         pos: BigInt(at),
-        records: encodeRun(
-          Array.from({ length: n }, (_, i) =>
-            new Uint8Array(size).fill((at + i) & 0xff),
-          ),
-        ),
+        records,
         reuse: NONE,
       },
       sender,
     });
-    ids.push(...decodeIds(returnValue, 4));
+    if (measureLoad) {
+      const cost = await measure(algod, params);
+      load.opcodes += cost.opcodes;
+      load.boxes += cost.boxes;
+      load.references += cost.references;
+      load.txns += cost.txns;
+      load.fee += cost.fee;
+    }
+    const { returnValue } = await client.call.insert({
+      args: { name, pos: BigInt(at), records, reuse: NONE },
+      sender,
+    });
+    ids.push(...decodeIds(returnValue, idWidth));
   }
-  return { algod, client, appId, sender, ids, minBalance, empty, header };
+  return { algod, client, appId, sender, ids, minBalance, empty, header, load };
+}
+
+/** A fixed-size list of `count` records on a new app. */
+async function buildFixed(
+  name: string,
+  count: number,
+  size: number,
+  idWidth: number,
+) {
+  const localnet = createLocalnet();
+  const { algod } = localnet;
+  const fund = BigInt(Math.ceil(count * (size + 10) * 400 * 1.2)) + 20_000_000n;
+  const { client, appId, appAddress, creator } = await deployFixed(
+    localnet,
+    fund,
+  );
+  const sender = creator;
+  const minBalance = async () =>
+    Number((await algod.accountInformation(appAddress).do()).minBalance);
+  const empty = await minBalance();
+  await client.call.create({
+    args: {
+      name,
+      record_size: BigInt(size),
+      id_width: BigInt(idWidth),
+      record_type: "",
+    },
+    sender,
+  });
+  const header = await minBalance();
+  const run = Math.min(250, Math.floor(4000 / size));
+  const ids: number[] = [];
+  const load: Cost = { opcodes: 0, boxes: 0, references: 0, txns: 0, fee: 0 };
+  for (let at = 0; at < count; at += run) {
+    const n = Math.min(run, count - at);
+    const records = new Uint8Array(n * size);
+    for (let i = 0; i < n; i++) {
+      records.fill((at + i) & 0xff, i * size, (i + 1) * size);
+    }
+    const params = client.params.insert({
+      args: { name, pos: BigInt(at), records, reuse: NONE },
+      sender,
+    });
+    const cost = await measure(algod, params);
+    load.opcodes += cost.opcodes;
+    load.boxes += cost.boxes;
+    load.references += cost.references;
+    load.txns += cost.txns;
+    load.fee += cost.fee;
+    const { returnValue } = await client.call.insert({
+      args: { name, pos: BigInt(at), records, reuse: NONE },
+      sender,
+    });
+    ids.push(...decodeIds(returnValue, idWidth));
+  }
+  return {
+    algod,
+    client,
+    appId,
+    appAddress,
+    sender,
+    ids,
+    minBalance,
+    empty,
+    header,
+    load,
+  };
+}
+
+function sumCosts(costs: Cost[]): Cost {
+  return costs.reduce(
+    (sum, cost) => ({
+      opcodes: sum.opcodes + cost.opcodes,
+      boxes: sum.boxes + cost.boxes,
+      references: sum.references + cost.references,
+      txns: sum.txns + cost.txns,
+      fee: sum.fee + cost.fee,
+    }),
+    { opcodes: 0, boxes: 0, references: 0, txns: 0, fee: 0 },
+  );
 }
 
 describe("the cost of OrderedList", () => {
@@ -150,6 +255,253 @@ describe("the cost of OrderedList", () => {
       // A read by id costs the same in a list of any length.
       expect(Math.max(...readById) - Math.min(...readById)).toBeLessThan(40);
       console.table(summary);
+    },
+  );
+
+  test.each([8, 16, 32, 64])(
+    "compares both slot layouts on 10,000 records of %i bytes",
+    TIMEOUT,
+    async (size) => {
+      for (const idWidth of [2, 4]) {
+        const name = "bench";
+        const count = 10_000;
+        const variable = await build(name, count, size, idWidth, true);
+        const fixed = await buildFixed(name, count, size, idWidth);
+        const variableFilled = await variable.minBalance();
+        const fixedFilled = await fixed.minBalance();
+        const variableState = (await readList(
+          variable.algod,
+          variable.appId,
+          name,
+        ))!;
+        const fixedState = (await readList(fixed.algod, fixed.appId, name))!;
+        const mid = Math.floor(count / 2);
+        expect(variableState.header.layout).toBe(1);
+        expect(fixedState.header.layout).toBe(2);
+        expect(variableState.header.count).toBe(count);
+        expect(fixedState.header.count).toBe(count);
+        const one = new Uint8Array(size).fill(9);
+        const hundred = 100;
+        const variableChunk = Math.min(250, Math.floor(4000 / (size + 2)));
+        const fixedChunk = Math.min(250, Math.floor(4000 / size));
+        const variable100: MethodParams<unknown>[] = [];
+        const fixed100: MethodParams<unknown>[] = [];
+        for (let at = 0; at < hundred; at += variableChunk) {
+          const n = Math.min(variableChunk, hundred - at);
+          variable100.push(
+            variable.client.params.insert({
+              args: {
+                name,
+                pos: BigInt(mid + at),
+                records: encodeRun(Array.from({ length: n }, () => one)),
+                reuse: NONE,
+              },
+              sender: variable.sender,
+            }),
+          );
+        }
+        for (let at = 0; at < hundred; at += fixedChunk) {
+          const n = Math.min(fixedChunk, hundred - at);
+          const records = new Uint8Array(n * size);
+          for (let i = 0; i < n; i++) records.set(one, i * size);
+          fixed100.push(
+            fixed.client.params.insert({
+              args: { name, pos: BigInt(mid + at), records, reuse: NONE },
+              sender: fixed.sender,
+            }),
+          );
+        }
+
+        const variableCalls: Record<string, MethodParams<unknown>[]> = {
+          "append one": [
+            variable.client.params.insert({
+              args: {
+                name,
+                pos: BigInt(count),
+                records: encodeRun([one]),
+                reuse: NONE,
+              },
+              sender: variable.sender,
+            }),
+          ],
+          "insert one in middle": [
+            variable.client.params.insert({
+              args: {
+                name,
+                pos: BigInt(mid),
+                records: encodeRun([one]),
+                reuse: NONE,
+              },
+              sender: variable.sender,
+            }),
+          ],
+          "insert 100 in middle": variable100,
+          "move one to head": [
+            variable.client.params.move({
+              args: { name, from: BigInt(mid), to: 0n, n: 1n },
+              sender: variable.sender,
+            }),
+          ],
+          "move 100 to head": [
+            variable.client.params.move({
+              args: { name, from: BigInt(mid), to: 0n, n: 100n },
+              sender: variable.sender,
+            }),
+          ],
+          overwrite: [
+            variable.client.params.set({
+              args: { name, id: BigInt(variable.ids[mid]), record: one },
+              sender: variable.sender,
+            }),
+          ],
+          "read by id": [
+            variable.client.params.get({
+              args: { name, id: BigInt(variable.ids[mid]) },
+              sender: variable.sender,
+            }),
+          ],
+          "read position first": [
+            variable.client.params.get_at({
+              args: { name, pos: 0n },
+              sender: variable.sender,
+            }),
+          ],
+          "read position middle": [
+            variable.client.params.get_at({
+              args: { name, pos: BigInt(mid) },
+              sender: variable.sender,
+            }),
+          ],
+          "read position last": [
+            variable.client.params.get_at({
+              args: { name, pos: BigInt(count - 1) },
+              sender: variable.sender,
+            }),
+          ],
+          "remove one in middle": [
+            variable.client.params.remove({
+              args: { name, pos: BigInt(mid), n: 1n },
+              sender: variable.sender,
+            }),
+          ],
+          "remove 100 in middle": [
+            variable.client.params.remove({
+              args: { name, pos: BigInt(mid), n: 100n },
+              sender: variable.sender,
+            }),
+          ],
+        };
+        const fixedCalls: Record<string, MethodParams<unknown>[]> = {
+          "append one": [
+            fixed.client.params.insert({
+              args: { name, pos: BigInt(count), records: one, reuse: NONE },
+              sender: fixed.sender,
+            }),
+          ],
+          "insert one in middle": [
+            fixed.client.params.insert({
+              args: { name, pos: BigInt(mid), records: one, reuse: NONE },
+              sender: fixed.sender,
+            }),
+          ],
+          "insert 100 in middle": fixed100,
+          "move one to head": [
+            fixed.client.params.move({
+              args: { name, from: BigInt(mid), to: 0n, n: 1n },
+              sender: fixed.sender,
+            }),
+          ],
+          "move 100 to head": [
+            fixed.client.params.move({
+              args: { name, from: BigInt(mid), to: 0n, n: 100n },
+              sender: fixed.sender,
+            }),
+          ],
+          overwrite: [
+            fixed.client.params.set({
+              args: { name, id: BigInt(fixed.ids[mid]), record: one },
+              sender: fixed.sender,
+            }),
+          ],
+          "read by id": [
+            fixed.client.params.get({
+              args: { name, id: BigInt(fixed.ids[mid]) },
+              sender: fixed.sender,
+            }),
+          ],
+          "read position first": [
+            fixed.client.params.get_at({
+              args: { name, pos: 0n },
+              sender: fixed.sender,
+            }),
+          ],
+          "read position middle": [
+            fixed.client.params.get_at({
+              args: { name, pos: BigInt(mid) },
+              sender: fixed.sender,
+            }),
+          ],
+          "read position last": [
+            fixed.client.params.get_at({
+              args: { name, pos: BigInt(count - 1) },
+              sender: fixed.sender,
+            }),
+          ],
+          "remove one in middle": [
+            fixed.client.params.remove({
+              args: { name, pos: BigInt(mid), n: 1n },
+              sender: fixed.sender,
+            }),
+          ],
+          "remove 100 in middle": [
+            fixed.client.params.remove({
+              args: { name, pos: BigInt(mid), n: 100n },
+              sender: fixed.sender,
+            }),
+          ],
+        };
+
+        const variableCosts: Record<string, Cost> = {};
+        const fixedCosts: Record<string, Cost> = {};
+        for (const [operation, calls] of Object.entries(variableCalls)) {
+          variableCosts[operation] = sumCosts(
+            await Promise.all(
+              calls.map((params) => measure(variable.algod, params)),
+            ),
+          );
+        }
+        for (const [operation, calls] of Object.entries(fixedCalls)) {
+          fixedCosts[operation] = sumCosts(
+            await Promise.all(
+              calls.map((params) => measure(fixed.algod, params)),
+            ),
+          );
+        }
+
+        console.log(`\n10,000 records of ${size} bytes, ${idWidth}-byte ids`);
+        console.table({
+          variable: {
+            ...variable.load,
+            "deposit per record": Math.round(
+              (variableFilled - variable.header) / count,
+            ),
+            "order pages": variableState.header.pageCount,
+            "slot boxes": variableState.slotBoxes.size,
+          },
+          fixed: {
+            ...fixed.load,
+            "deposit per record": Math.round(
+              (fixedFilled - fixed.header) / count,
+            ),
+            "order pages": fixedState.header.pageCount,
+            "slot boxes": fixedState.slotBoxes.size,
+          },
+        });
+        console.log("variable slots");
+        console.table(variableCosts);
+        console.log("fixed slots");
+        console.table(fixedCosts);
+      }
     },
   );
 

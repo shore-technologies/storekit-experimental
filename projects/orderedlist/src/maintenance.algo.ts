@@ -7,21 +7,19 @@ import {
 import type { bytes, uint64 } from "@algorandfoundation/algorand-typescript";
 import {
   CHUNK,
-  LIVE,
+  FIXED_LAYOUT,
   metaName,
   OFF_NEXT_PAGE_ID,
   OFF_PAGE_COUNT,
   OFF_SLOT_HIGH,
   orderName,
-  readHeader,
-  shift,
-  slot,
-  slotsName,
-  SPILLED,
   spillName,
   u16,
   u32,
-} from "./core.algo";
+  VARIABLE_LAYOUT,
+} from "./order.algo";
+import { LIVE, SPILLED, shift, slot, slotsName } from "./core.algo";
+import { readHeader } from "./order.algo";
 
 /**
  * The maintenance of an OrderedList: work that no write needs, and that a
@@ -177,6 +175,10 @@ export function compactOrder(
  */
 export function trimSlots(app: uint64, name: string, maxBoxes: uint64): uint64 {
   const h = readHeader(app, name);
+  assert(
+    h.layout === VARIABLE_LAYOUT || h.layout === FIXED_LAYOUT,
+    "ERR:LAYOUT",
+  );
   let slotHigh: uint64 = h.slotHigh;
   let left: uint64 = maxBoxes;
   while (slotHigh > 0 && left > 0) {
@@ -184,9 +186,18 @@ export function trimSlots(app: uint64, name: string, maxBoxes: uint64): uint64 {
     const box = slotsName(name, slotBox);
     const [, found] = op.AppBox.length(app, box);
     if (found) {
-      // The last slot of a slot box is live: fresh ids start after it.
-      slotHigh =
-        slotBox * h.slotsPerBox + op.btoi(op.AppBox.extract(app, box, 0, 2));
+      let slots: uint64 = 0;
+      if (h.layout === VARIABLE_LAYOUT) {
+        // The last slot of a slot box is live: fresh ids start after it.
+        slots = op.btoi(op.AppBox.extract(app, box, 0, 2));
+      } else {
+        const [size] = op.AppBox.length(app, box);
+        const bitmapSize: uint64 = (h.slotsPerBox + 7) / 8;
+        assert(size >= bitmapSize, "ERR:SLOTS");
+        assert((size - bitmapSize) % h.recordSize === 0, "ERR:SLOTS");
+        slots = (size - bitmapSize) / h.recordSize;
+      }
+      slotHigh = slotBox * h.slotsPerBox + slots;
       break;
     }
     slotHigh = slotBox * h.slotsPerBox;
@@ -206,6 +217,7 @@ export function trimSlots(app: uint64, name: string, maxBoxes: uint64): uint64 {
  */
 export function unspill(app: uint64, name: string, id: uint64): boolean {
   const h = readHeader(app, name);
+  assert(h.layout === VARIABLE_LAYOUT, "ERR:LAYOUT");
   const box = slotsName(name, id / h.slotsPerBox);
   const index: uint64 = id % h.slotsPerBox;
   const [size, found] = op.AppBox.length(app, box);

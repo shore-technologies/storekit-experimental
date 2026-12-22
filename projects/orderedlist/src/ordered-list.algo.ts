@@ -9,8 +9,9 @@ import {
   Txn,
 } from "@algorandfoundation/algorand-typescript";
 import type { bytes, uint64 } from "@algorandfoundation/algorand-typescript";
-import { readHeader, release, unlink } from "./core.algo";
-import type { Header } from "./core.algo";
+import { release, unlink } from "./core.algo";
+import { readHeader } from "./order.algo";
+import type { Header } from "./order.algo";
 import * as list from "./index.algo";
 
 /** Opcodes to pass one entry of the page directory on the way to a position. */

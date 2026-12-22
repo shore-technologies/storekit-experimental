@@ -78,13 +78,16 @@ export function encodeIds(ids: readonly number[], idWidth: number): Uint8Array {
 
 /** `q_<name>.meta`, decoded. */
 export interface ListHeader {
-  version: number;
+  layout: 1 | 2;
+  dropping: boolean;
   /** Bytes of an id in an order page: 2 or 4. */
   idWidth: number;
   /** Ids of one slot box: the slot box of `id` is `floor(id / slotsPerBox)`. */
   slotsPerBox: number;
   /** The size that an append fills a slot box to. */
   slotFill: number;
+  /** The fixed record size, present for the fixed-size slot layout. */
+  recordSize?: number;
   /** The most ids of one order page. */
   pageCap: number;
   /** The ids that an append fills an order page to. */
@@ -103,16 +106,21 @@ export interface ListHeader {
 
 export function decodeHeader(box: Uint8Array): ListHeader {
   const view = new DataView(box.buffer, box.byteOffset, box.byteLength);
+  const marker = view.getUint8(0);
+  const layout = (marker & 0x7f) as 1 | 2;
   const dirOffset = view.getUint16(22);
+  const slotFill = view.getUint16(4);
   const pages: ListHeader["pages"] = [];
   for (let at = dirOffset; at + 4 <= box.length; at += 4) {
     pages.push({ pageId: view.getUint16(at), count: view.getUint16(at + 2) });
   }
   return {
-    version: view.getUint8(0),
+    layout,
+    dropping: (marker & 0x80) !== 0,
     idWidth: view.getUint8(1),
     slotsPerBox: view.getUint16(2),
-    slotFill: view.getUint16(4),
+    slotFill,
+    ...(layout === 2 ? { recordSize: slotFill } : {}),
     pageCap: view.getUint16(6),
     pageFill: view.getUint16(8),
     count: view.getUint32(10),
@@ -158,6 +166,54 @@ export function decodeSlotBox(box: Uint8Array): Slot[] {
     throw new Error(
       `A slot box of ${box.length} bytes has a table for ${data + start}`,
     );
+  }
+  return slots;
+}
+
+/** The occupancy bitmap and fixed-size records of one slot box. */
+export function decodeFixedSlotBox(
+  box: Uint8Array,
+  header: ListHeader,
+): Slot[] {
+  if (header.layout !== 2 || !header.recordSize) {
+    throw new Error("FixedOrderedList: expected a fixed-size header");
+  }
+  const bitmapSize = Math.ceil(header.slotsPerBox / 8);
+  if (box.length < bitmapSize) {
+    throw new Error(
+      `A fixed slot box is shorter than its ${bitmapSize}-byte bitmap`,
+    );
+  }
+  const recordBytes = box.length - bitmapSize;
+  if (recordBytes % header.recordSize !== 0) {
+    throw new Error(
+      `A fixed slot box has ${recordBytes} record bytes, not a multiple of ${header.recordSize}`,
+    );
+  }
+  const count = recordBytes / header.recordSize;
+  if (count === 0 || count > header.slotsPerBox) {
+    throw new Error(`A fixed slot box has ${count} records`);
+  }
+
+  const slots: Slot[] = [];
+  for (let i = 0; i < count; i++) {
+    const live = (box[Math.floor(i / 8)] & (0x80 >> (i % 8))) !== 0;
+    const start = bitmapSize + i * header.recordSize;
+    slots.push({
+      live,
+      spilled: false,
+      bytes: box.subarray(start, start + header.recordSize),
+    });
+  }
+  if (!slots[slots.length - 1].live) {
+    throw new Error("A fixed slot box ends with a free slot");
+  }
+  for (let i = count; i < header.slotsPerBox; i++) {
+    if ((box[Math.floor(i / 8)] & (0x80 >> (i % 8))) !== 0) {
+      throw new Error(
+        `A fixed slot box has a live bit past its last record at ${i}`,
+      );
+    }
   }
   return slots;
 }
@@ -230,7 +286,9 @@ export async function readList(
 
   const metaBox = take(meta);
   const header = decodeHeader(metaBox);
-  if (header.version !== 1) fail(`layout version ${header.version}`);
+  if ((header.layout !== 1 && header.layout !== 2) || header.dropping) {
+    fail(`layout ${header.layout} is not an active list`);
+  }
   if (metaBox.length !== header.dirOffset + 4 * header.pageCount) {
     fail(`a directory of ${header.pageCount} pages in ${metaBox.length} bytes`);
   }
@@ -261,7 +319,10 @@ export async function readList(
     const n = Number(box.slice(box.indexOf("[") + 1, -1));
     const value = take(box);
     if (value.length > BOX_SIZE) fail(`${box} is ${value.length} bytes`);
-    const slots = decodeSlotBox(value);
+    const slots =
+      header.layout === 1
+        ? decodeSlotBox(value)
+        : decodeFixedSlotBox(value, header);
     slotBoxes.set(n, { slots: slots.length, size: value.length });
     if (slots.length === 0 || slots.length > header.slotsPerBox) {
       fail(`${box} has ${slots.length} slots`);
@@ -270,7 +331,7 @@ export async function readList(
     slots.forEach((slot, i) => {
       const id = n * header.slotsPerBox + i;
       if (!slot.live) {
-        if (slot.spilled || slot.bytes.length > 0) {
+        if (header.layout === 1 && (slot.spilled || slot.bytes.length > 0)) {
           fail(`free id ${id} holds bytes`);
         }
         return;
@@ -278,7 +339,7 @@ export async function readList(
       if (id >= header.slotHigh) {
         fail(`id ${id} is live above slotHigh ${header.slotHigh}`);
       }
-      if (!slot.spilled) {
+      if (header.layout === 2 || !slot.spilled) {
         records.set(id, slot.bytes);
         return;
       }
@@ -423,6 +484,7 @@ export function touched(name: string, state: ListState, call: Call): Touched {
       break;
     case "set": {
       slots(call.id);
+      if (h.layout === 2) break;
       const box = state.slotBoxes.get(Math.floor(call.id / h.slotsPerBox));
       const old = state.records.get(call.id)?.length ?? 0;
       if (state.spilled.has(call.id)) {
@@ -440,6 +502,17 @@ export function touched(name: string, state: ListState, call: Call): Touched {
       break;
     case "insert": {
       const reuse = call.reuse ?? [];
+      if (h.layout === 2) {
+        let slotHigh = h.slotHigh;
+        for (const id of reuse) {
+          slots(id);
+          slotHigh = Math.max(slotHigh, id + 1);
+        }
+        const fresh = call.lengths.length - reuse.length;
+        for (let id = slotHigh; id < slotHigh + fresh; id++) slots(id);
+        insertIds(h.pages, call.pos, call.lengths.length);
+        break;
+      }
       const sizes = new Map(
         [...state.slotBoxes].map(([n, box]) => [n, { ...box }]),
       );
@@ -497,10 +570,25 @@ export function touched(name: string, state: ListState, call: Call): Touched {
       insertIds(h.pages, call.pos, call.lengths.length);
       break;
     }
-    case "remove":
+    case "remove": {
+      const removed = new Set(state.order.slice(call.pos, call.pos + call.n));
       removeIds(call.pos, call.n);
       state.order.slice(call.pos, call.pos + call.n).forEach(record);
+      if (h.layout === 2) {
+        let slotHigh = h.slotHigh;
+        while (slotHigh > 0) {
+          const slotBox = Math.floor((slotHigh - 1) / h.slotsPerBox);
+          slots(slotHigh - 1);
+          const hasLive = [...state.records.keys()].some(
+            (id) =>
+              !removed.has(id) && Math.floor(id / h.slotsPerBox) === slotBox,
+          );
+          if (hasLive) break;
+          slotHigh = slotBox * h.slotsPerBox;
+        }
+      }
       break;
+    }
     case "move":
       if (call.n > 0 && call.from !== call.to) {
         insertIds(removeIds(call.from, call.n), call.to, call.n);
@@ -508,4 +596,13 @@ export function touched(name: string, state: ListState, call: Call): Touched {
       break;
   }
   return { boxes: [...boxes], references };
+}
+
+/** The lowest free ids below `slotHigh`, for reuse in either slot layout. */
+export function freeIds(state: ListState, n: number): number[] {
+  const ids: number[] = [];
+  for (let id = 0; id < state.header.slotHigh && ids.length < n; id++) {
+    if (!state.records.has(id)) ids.push(id);
+  }
+  return ids;
 }

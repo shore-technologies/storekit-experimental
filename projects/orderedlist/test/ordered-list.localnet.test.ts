@@ -36,7 +36,8 @@ describe("OrderedList on LocalNet", () => {
 
     const { header, boxes } = await check();
     expect(header).toEqual({
-      version: 1,
+      layout: 1,
+      dropping: false,
       idWidth: 4,
       slotsPerBox: 23,
       slotFill: 1536,

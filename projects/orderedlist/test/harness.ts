@@ -9,7 +9,7 @@ import {
   touched,
 } from "../clients/layout.js";
 import type { Call, ListState, Touched } from "../clients/layout.js";
-import { createLocalnet, deploy } from "./localnet.js";
+import { createLocalnet, deploy, deployFixed } from "./localnet.js";
 import { simulateReturn } from "./measure.js";
 import { ListModel } from "./model.js";
 
@@ -224,6 +224,177 @@ export async function openList(
     idAt,
     getAt,
     firstFree,
+  };
+}
+
+/** A fixed-size list on a new app, checked against the shared list model. */
+export async function openFixedList(
+  name: string,
+  args: { record_size: bigint; id_width: bigint; record_type?: string },
+) {
+  const localnet = createLocalnet();
+  const { algod } = localnet;
+  const { client, appId, appAddress, creator } = await deployFixed(localnet);
+  const sender = creator;
+  await client.call.create({
+    args: { name, record_type: "byte[]", ...args },
+    sender,
+  });
+  const model = new ListModel();
+  const idWidth = Number(args.id_width);
+  const noop = (params: Partial<MethodParams<unknown>>) =>
+    ({ ...client.params.noop({ sender }), ...params }) as MethodParams<unknown>;
+
+  let last: ListState | undefined;
+  const check = async () => {
+    last = model.verify(await readList(algod, appId, name));
+    return last;
+  };
+
+  const send = async <T>(params: MethodParams<T>, call: Call): Promise<T> => {
+    const state = last ?? (await check());
+    return sendWith(algod, params, touched(name, state, call), noop);
+  };
+
+  const insert = async (
+    pos: number,
+    records: Uint8Array[],
+    reuse: number[] = [],
+  ) => {
+    const recordSize = Number(args.record_size);
+    if (records.some((record) => record.length !== recordSize)) {
+      throw new RangeError(`each record must be ${recordSize} bytes`);
+    }
+    const data = new Uint8Array(records.length * recordSize);
+    records.forEach((record, i) => data.set(record, i * recordSize));
+    const returned = await send(
+      client.params.insert({
+        args: {
+          name,
+          pos: BigInt(pos),
+          records: data,
+          reuse: encodeIds(reuse, idWidth),
+        },
+        sender,
+      }),
+      { op: "insert", pos, lengths: records.map(() => recordSize), reuse },
+    );
+    const ids = decodeIds(returned, idWidth);
+    model.insert(pos, records, ids);
+    await check();
+    return ids;
+  };
+
+  const remove = async (pos: number, n: number) => {
+    const result = await send(
+      client.params.remove({
+        args: { name, pos: BigInt(pos), n: BigInt(n) },
+        sender,
+      }),
+      { op: "remove", pos, n },
+    );
+    model.remove(pos, n);
+    await check();
+    return Number(result);
+  };
+
+  const move = async (from: number, to: number, n: number) => {
+    await send(
+      client.params.move({
+        args: { name, from: BigInt(from), to: BigInt(to), n: BigInt(n) },
+        sender,
+      }),
+      { op: "move", from, to, n },
+    );
+    model.move(from, to, n);
+    await check();
+  };
+
+  const set = async (id: number, record: Uint8Array) => {
+    await send(
+      client.params.set({ args: { name, id: BigInt(id), record }, sender }),
+      { op: "set", id, length: record.length },
+    );
+    model.set(id, record);
+    await check();
+  };
+
+  const drop = async (maxBoxes: number) => {
+    const state = last ?? (await check());
+    const pages = state.header.pages.map(({ pageId }) => pageId);
+    let pageCount = pages.length;
+    let slotHigh = state.header.slotHigh;
+    let rest = 1;
+    while (rest > 0) {
+      let left = maxBoxes;
+      const pagesBefore = pageCount;
+      const boxes = [`q_${name}.meta`];
+      while (left > 0 && pageCount > 0) {
+        boxes.push(`q_${name}.order[${pages[pageCount - 1]}]`);
+        pageCount -= 1;
+        left -= 1;
+      }
+      while (left > 0 && slotHigh > 0) {
+        const slotBox = Math.floor((slotHigh - 1) / state.header.slotsPerBox);
+        boxes.push(`q_${name}.slots[${slotBox}]`);
+        slotHigh = slotBox * state.header.slotsPerBox;
+        left -= 1;
+      }
+      const metaSize = state.header.dirOffset + 4 * pagesBefore;
+      rest = Number(
+        await sendWith(
+          algod,
+          client.params.drop({
+            args: { name, max_boxes: BigInt(maxBoxes) },
+            sender,
+          }),
+          {
+            boxes,
+            references: Math.ceil(metaSize / 2048) + boxes.length - 1,
+          },
+          noop,
+        ),
+      );
+    }
+    return rest;
+  };
+
+  const get = (id: number) =>
+    simulateReturn(
+      algod,
+      client.params.get({ args: { name, id: BigInt(id) }, sender }),
+    );
+  const idAt = async (pos: number) =>
+    Number(
+      await simulateReturn(
+        algod,
+        client.params.id_at({ args: { name, pos: BigInt(pos) }, sender }),
+      ),
+    );
+  const getAt = (pos: number) =>
+    simulateReturn(
+      algod,
+      client.params.get_at({ args: { name, pos: BigInt(pos) }, sender }),
+    );
+
+  return {
+    localnet,
+    algod,
+    client,
+    appId,
+    appAddress,
+    creator,
+    model,
+    noop,
+    check,
+    insert,
+    remove,
+    move,
+    set,
+    drop,
+    get,
+    idAt,
+    getAt,
   };
 }
 

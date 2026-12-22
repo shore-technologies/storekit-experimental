@@ -2,7 +2,7 @@
   "name": "ordered-list",
   "version": "0.1.0",
   "private": true,
-  "description": "OrderedList: variable-size records in Algorand boxes that are inserted, moved, resized and removed by position or by stable id",
+  "description": "OrderedList: variable- and fixed-size records in Algorand boxes with stable ids, ordered edits and position reads",
   "license": "MIT",
   "files": [
     "src/*.algo.ts",
@@ -13,6 +13,9 @@
   "exports": {
     ".": "./src/index.algo.ts",
     "./core": "./src/core.algo.ts",
+    "./fixed": "./src/fixed.algo.ts",
+    "./fixed-core": "./src/fixed-core.algo.ts",
+    "./order": "./src/order.algo.ts",
     "./maintenance": "./src/maintenance.algo.ts",
     "./client": {
       "types": "./lib/ordered-list/index.d.ts",
@@ -21,6 +24,10 @@
     "./janitor": {
       "types": "./lib/janitor/index.d.ts",
       "default": "./lib/janitor/index.js"
+    },
+    "./fixed-client": {
+      "types": "./lib/fixed-ordered-list/index.d.ts",
+      "default": "./lib/fixed-ordered-list/index.js"
     },
     "./layout": {
       "types": "./lib/layout.d.ts",
@@ -33,13 +40,17 @@
     "./janitor.arc56.json": "./artifacts/OrderedListJanitor.arc56.json",
     "./janitor.arc32.json": "./artifacts/OrderedListJanitor.arc32.json",
     "./janitor.approval.teal": "./artifacts/OrderedListJanitor.approval.teal",
-    "./janitor.clear.teal": "./artifacts/OrderedListJanitor.clear.teal"
+    "./janitor.clear.teal": "./artifacts/OrderedListJanitor.clear.teal",
+    "./fixed-ordered-list.arc56.json": "./artifacts/FixedOrderedList.arc56.json",
+    "./fixed-ordered-list.arc32.json": "./artifacts/FixedOrderedList.arc32.json",
+    "./fixed-ordered-list.approval.teal": "./artifacts/FixedOrderedList.approval.teal",
+    "./fixed-ordered-list.clear.teal": "./artifacts/FixedOrderedList.clear.teal"
   },
   "scripts": {
     "build": "npm run build:contracts && npm run build:clients",
     "build:contracts": "puya-ts src --target-avm-version 13 --out-dir ../artifacts --output-arc32 --output-arc56 --no-output-source-map",
     "build:clients": "npm run generate && tsc -p clients/tsconfig.json",
-    "generate": "algosdk-future artifacts/OrderedList.arc56.json -o clients/ordered-list/client.ts && algosdk-future artifacts/OrderedListJanitor.arc56.json -o clients/janitor/client.ts",
+    "generate": "algosdk-future artifacts/OrderedList.arc56.json -o clients/ordered-list/client.ts && algosdk-future artifacts/OrderedListJanitor.arc56.json -o clients/janitor/client.ts && algosdk-future artifacts/FixedOrderedList.arc56.json -o clients/fixed-ordered-list/client.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",

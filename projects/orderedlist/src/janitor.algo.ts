@@ -8,7 +8,7 @@ import {
   Txn,
 } from "@algorandfoundation/algorand-typescript";
 import type { uint64 } from "@algorandfoundation/algorand-typescript";
-import { readHeader } from "./core.algo";
+import { readHeader } from "./order.algo";
 import { compactOrder, trimSlots, unspill } from "./maintenance.algo";
 
 /** Opcodes to pass one entry of the page directory. */
