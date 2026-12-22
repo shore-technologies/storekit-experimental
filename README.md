@@ -42,5 +42,6 @@ npm test            # needs a LocalNet: algod on 4001, KMD on 4002
 
 ## Costs and design notes
 
+- [`ANALYSIS.md`](ANALYSIS.md) goes over all the findings in one file: what was measured, the problems that are open, and how firm each figure is.
 - The measured costs of each tier are in its README.
 - [`docs/storage-tiers-research.md`](docs/storage-tiers-research.md) sets the tiers side by side, records what the build found about the platform, and describes the options that were weighed and not built.
