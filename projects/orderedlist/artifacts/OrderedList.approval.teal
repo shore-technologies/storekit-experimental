@@ -1,0 +1,7032 @@
+#pragma version 13
+#pragma typetrack false
+#pragma autosalt false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 0 2 1 8 32768 400 2048 16383 49152 65536 4094 600 16384 4294967296
+    bytecblock 0x "]" "q_" ".meta" 0x151f7c75 ".spill[" ".slots[" ".order[" 0x068101 0x00010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001
+    // src/ordered-list.algo.ts:46
+    // export class OrderedList extends Contract {
+    txn NumAppArgs
+    bz main___algots__.defaultCreate@22
+    txn OnCompletion
+    !
+    assert
+    txn ApplicationID
+    assert
+    pushbytess 0xc1531492 0x6cfb6325 0x1984a74b 0x222b70aa 0x683550e1 0x6fcd272c 0x22467f0a 0x48e6810a 0x43e6d329 0x5d201556 0x7d92c7e2 0x7b01a0af 0x83beacdf 0x8565fb9f 0xe83a87ab // method "create(string,uint64,uint64,string)void", method "insert(string,uint64,byte[],byte[])byte[]", method "remove(string,uint64,uint64)uint64", method "remove_id(string,uint64,uint64)uint64", method "move(string,uint64,uint64,uint64)void", method "set(string,uint64,byte[])void", method "drop(string,uint64)uint64", method "exists(string)bool", method "count(string)uint64", method "get(string,uint64)byte[]", method "id_at(string,uint64)uint64", method "get_at(string,uint64)byte[]", method "first_free(string,uint64)uint64", method "set_family_access(bool)void", method "noop()void"
+    txna ApplicationArgs 0
+    match create insert remove removeId move set drop exists count src/ordered-list.algo.ts::OrderedList.get[routing] src/ordered-list.algo.ts::OrderedList.idAt[routing] getAt firstFree setFamilyAccess main_noop_route@18
+    err
+
+main_noop_route@18:
+    // src/ordered-list.algo.ts:240
+    // @abimethod()
+    intc_2 // 1
+    return
+
+main___algots__.defaultCreate@22:
+    // src/ordered-list.algo.ts:46
+    // export class OrderedList extends Contract {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// _puya_lib.util.ensure_budget(required_budget: uint64, fee_source: uint64) -> void:
+ensure_budget:
+    proto 2 0
+    frame_dig -2
+    pushint 10
+    +
+
+ensure_budget_while_top@1:
+    dup
+    global OpcodeBudget
+    >
+    bz ensure_budget_after_while@6
+    itxn_begin
+    pushint 6 // appl
+    itxn_field TypeEnum
+    pushint 5 // DeleteApplication
+    itxn_field OnCompletion
+    bytec 8 // 0x068101
+    itxn_field ApprovalProgram
+    bytec 8 // 0x068101
+    itxn_field ClearStateProgram
+    frame_dig -1
+    switch ensure_budget_switch_case_0@3 ensure_budget_switch_case_1@4
+
+ensure_budget_switch_case_next@5:
+    itxn_submit
+    b ensure_budget_while_top@1
+
+ensure_budget_switch_case_1@4:
+    global MinTxnFee
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_switch_case_0@3:
+    intc_0 // 0
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_after_while@6:
+    retsub
+
+
+// src/core.algo.ts::decimal(value: uint64) -> bytes:
+decimal:
+    // src/core.algo.ts:95
+    // function decimal(value: uint64): bytes {
+    proto 1 1
+    // src/core.algo.ts:96
+    // const digit = op.extract(Bytes("0123456789"), value % 10, 1);
+    frame_dig -1
+    pushint 10
+    %
+    pushbytes "0123456789"
+    swap
+    intc_2 // 1
+    extract3
+    // src/core.algo.ts:97
+    // if (value < 10) return digit;
+    frame_dig -1
+    pushint 10
+    <
+    bz decimal_after_if_else@2
+    retsub
+
+decimal_after_if_else@2:
+    // src/core.algo.ts:98
+    // return decimal(value / 10).concat(digit);
+    frame_dig -1
+    pushint 10
+    /
+    callsub decimal
+    swap
+    concat
+    retsub
+
+
+// src/core.algo.ts::readHeader(app: uint64, name: bytes) -> bytes:
+readHeader:
+    // src/core.algo.ts:184
+    // export function readHeader(app: uint64, name: string): Header {
+    proto 2 1
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -1
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/core.algo.ts:186
+    // const [metaLength, found] = op.AppBox.length(app, meta);
+    frame_dig -2
+    dig 1
+    app_box_len
+    // src/core.algo.ts:187
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/core.algo.ts:188
+    // const fixed = op.AppBox.extract(app, meta, 0, HEADER_SIZE);
+    frame_dig -2
+    uncover 2
+    intc_0 // 0
+    pushint 24
+    app_box_extract
+    // src/core.algo.ts:189
+    // assert(op.getByte(fixed, 0) === VERSION, "ERR:NEXIST");
+    dup
+    intc_0 // 0
+    getbyte
+    intc_2 // 1
+    ==
+    assert // ERR:NEXIST
+    // src/core.algo.ts:191
+    // idWidth: op.getByte(fixed, 1),
+    dup
+    intc_2 // 1
+    getbyte
+    // src/core.algo.ts:192
+    // slotsPerBox: op.extractUint16(fixed, 2),
+    dig 1
+    intc_1 // 2
+    extract_uint16
+    // src/core.algo.ts:193
+    // slotFill: op.extractUint16(fixed, 4),
+    dig 2
+    pushint 4
+    extract_uint16
+    // src/core.algo.ts:194
+    // pageCap: op.extractUint16(fixed, 6),
+    dig 3
+    pushint 6
+    extract_uint16
+    // src/core.algo.ts:195
+    // pageFill: op.extractUint16(fixed, 8),
+    dig 4
+    intc_3 // 8
+    extract_uint16
+    // src/core.algo.ts:196
+    // count: op.extractUint32(fixed, 10),
+    dig 5
+    pushint 10
+    extract_uint32
+    // src/core.algo.ts:197
+    // slotHigh: op.extractUint32(fixed, 14),
+    dig 6
+    pushint 14
+    extract_uint32
+    // src/core.algo.ts:198
+    // nextPageId: op.extractUint16(fixed, 18),
+    dig 7
+    pushint 18
+    extract_uint16
+    // src/core.algo.ts:199
+    // pageCount: op.extractUint16(fixed, 20),
+    dig 8
+    pushint 20
+    extract_uint16
+    // src/core.algo.ts:200
+    // dirOffset: op.extractUint16(fixed, 22),
+    uncover 9
+    pushint 22
+    extract_uint16
+    // src/core.algo.ts:190-202
+    // return {
+    //   idWidth: op.getByte(fixed, 1),
+    //   slotsPerBox: op.extractUint16(fixed, 2),
+    //   slotFill: op.extractUint16(fixed, 4),
+    //   pageCap: op.extractUint16(fixed, 6),
+    //   pageFill: op.extractUint16(fixed, 8),
+    //   count: op.extractUint32(fixed, 10),
+    //   slotHigh: op.extractUint32(fixed, 14),
+    //   nextPageId: op.extractUint16(fixed, 18),
+    //   pageCount: op.extractUint16(fixed, 20),
+    //   dirOffset: op.extractUint16(fixed, 22),
+    //   metaLength,
+    // };
+    uncover 9
+    itob
+    uncover 9
+    itob
+    concat
+    uncover 8
+    itob
+    concat
+    uncover 7
+    itob
+    concat
+    uncover 6
+    itob
+    concat
+    uncover 5
+    itob
+    concat
+    uncover 4
+    itob
+    concat
+    uncover 3
+    itob
+    concat
+    uncover 2
+    itob
+    concat
+    swap
+    itob
+    concat
+    swap
+    itob
+    concat
+    retsub
+
+
+// src/core.algo.ts::slotsPerBoxOf(app: uint64, name: bytes) -> uint64:
+slotsPerBoxOf:
+    // src/core.algo.ts:210
+    // function slotsPerBoxOf(app: uint64, name: string): uint64 {
+    proto 2 1
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -1
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/core.algo.ts:212
+    // const [, found] = op.AppBox.length(app, meta);
+    frame_dig -2
+    dig 1
+    app_box_len
+    bury 1
+    // src/core.algo.ts:213
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/core.algo.ts:214
+    // const start = op.AppBox.extract(app, meta, 0, 4);
+    frame_dig -2
+    swap
+    intc_0 // 0
+    pushint 4
+    app_box_extract
+    // src/core.algo.ts:215
+    // assert(op.getByte(start, 0) === VERSION, "ERR:NEXIST");
+    dup
+    intc_0 // 0
+    getbyte
+    intc_2 // 1
+    ==
+    assert // ERR:NEXIST
+    // src/core.algo.ts:216
+    // return op.extractUint16(start, 2);
+    intc_1 // 2
+    extract_uint16
+    retsub
+
+
+// src/core.algo.ts::lanes(value: uint64, n: uint64) -> bytes:
+lanes:
+    // src/core.algo.ts:227
+    // function lanes(value: uint64, n: uint64): bytes {
+    proto 2 1
+    // src/core.algo.ts:228
+    // if (value === 0) return op.bzero(2 * n);
+    frame_dig -2
+    bnz lanes_after_if_else@2
+    intc_1 // 2
+    frame_dig -1
+    *
+    bzero
+    retsub
+
+lanes_after_if_else@2:
+    // src/core.algo.ts:229
+    // let out = Bytes();
+    bytec_0 // 0x
+    frame_dig -1
+
+lanes_while_top@3:
+    // src/core.algo.ts:231-235
+    // while (left > 0) {
+    //   const take: uint64 = left > 32 ? 32 : left;
+    //   out = out.concat(lanes32(value, take));
+    //   left -= take;
+    // }
+    dup
+    bz lanes_after_while@5
+    // src/core.algo.ts:232
+    // const take: uint64 = left > 32 ? 32 : left;
+    dup
+    pushint 32
+    >
+    dig 1
+    pushint 32
+    uncover 2
+    select
+    // src/core.algo.ts:222
+    // BigUint(op.itob(value)) * BigUint(op.extract(ONES, 64 - 2 * n, 2 * n));
+    frame_dig -2
+    itob
+    intc_1 // 2
+    dig 2
+    *
+    pushint 64
+    dig 1
+    -
+    bytec 9 // 0x00010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001
+    swap
+    dig 2
+    extract3
+    uncover 2
+    b*
+    // src/core.algo.ts:223
+    // return op.bzero(2 * n).bitwiseOr(Bytes(product));
+    swap
+    bzero
+    b|
+    // src/core.algo.ts:233
+    // out = out.concat(lanes32(value, take));
+    uncover 3
+    swap
+    concat
+    cover 2
+    // src/core.algo.ts:234
+    // left -= take;
+    -
+    b lanes_while_top@3
+
+lanes_after_while@5:
+    pop
+    // src/core.algo.ts:236
+    // return out;
+    retsub
+
+
+// src/core.algo.ts::shift(app: uint64, box: bytes, from: uint64, k: uint64, delta: uint64, grow: uint64) -> void:
+shift:
+    // src/core.algo.ts:246-253
+    // export function shift(
+    //   app: uint64,
+    //   box: bytes,
+    //   from: uint64,
+    //   k: uint64,
+    //   delta: uint64,
+    //   grow: boolean,
+    // ): void {
+    proto 6 0
+    bytec_0 // ""
+    // src/core.algo.ts:254
+    // if (from >= k || delta === 0) return;
+    frame_dig -4
+    frame_dig -3
+    >=
+    bnz shift_if_body@2
+    frame_dig -2
+    bnz shift_after_if_else@3
+
+shift_if_body@2:
+    // src/core.algo.ts:254
+    // if (from >= k || delta === 0) return;
+    retsub
+
+shift_after_if_else@3:
+    // src/core.algo.ts:255
+    // const at: uint64 = 2 + 2 * from;
+    intc_1 // 2
+    frame_dig -4
+    *
+    intc_1 // 2
+    +
+    dup
+    // src/core.algo.ts:256
+    // const table = op.AppBox.extract(app, box, at, 2 * (k - from));
+    frame_dig -3
+    frame_dig -4
+    -
+    intc_1 // 2
+    *
+    frame_dig -6
+    frame_dig -5
+    uncover 3
+    uncover 3
+    app_box_extract
+    // src/core.algo.ts:257
+    // let out = Bytes();
+    bytec_0 // 0x
+    // src/core.algo.ts:258
+    // let i: uint64 = 0;
+    intc_0 // 0
+
+shift_while_top@4:
+    // src/core.algo.ts:259
+    // while (i < table.length) {
+    dig 2
+    len
+    dup
+    dig 2
+    >
+    // src/core.algo.ts:259-268
+    // while (i < table.length) {
+    //   let size: uint64 = table.length - i;
+    //   if (size > 64) size = 64;
+    //   const entries: biguint = BigUint(op.substring(table, i, i + size));
+    //   const step: biguint =
+    //     BigUint(op.itob(delta)) * BigUint(op.extract(ONES, 64 - size, size));
+    //   const moved: biguint = grow ? entries + step : entries - step;
+    //   out = out.concat(op.bzero(size).bitwiseOr(Bytes(moved)));
+    //   i += size;
+    // }
+    bz shift_after_while@11
+    // src/core.algo.ts:260
+    // let size: uint64 = table.length - i;
+    dig 1
+    -
+    dup
+    frame_bury 0
+    // src/core.algo.ts:261
+    // if (size > 64) size = 64;
+    pushint 64
+    >
+    bz shift_after_if_else@7
+    pushint 64
+    frame_bury 0
+
+shift_after_if_else@7:
+    // src/core.algo.ts:262
+    // const entries: biguint = BigUint(op.substring(table, i, i + size));
+    dup
+    frame_dig 0
+    dup
+    cover 3
+    +
+    dup
+    cover 6
+    dig 4
+    cover 2
+    substring3
+    swap
+    // src/core.algo.ts:264
+    // BigUint(op.itob(delta)) * BigUint(op.extract(ONES, 64 - size, size));
+    frame_dig -2
+    itob
+    pushint 64
+    dig 2
+    -
+    bytec 9 // 0x00010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001
+    swap
+    uncover 3
+    extract3
+    b*
+    // src/core.algo.ts:265
+    // const moved: biguint = grow ? entries + step : entries - step;
+    frame_dig -1
+    bz shift_ternary_false@9
+    b+
+
+shift_ternary_merge@10:
+    // src/core.algo.ts:266
+    // out = out.concat(op.bzero(size).bitwiseOr(Bytes(moved)));
+    frame_dig 0
+    bzero
+    b|
+    concat
+    uncover 3
+    b shift_while_top@4
+
+shift_ternary_false@9:
+    // src/core.algo.ts:265
+    // const moved: biguint = grow ? entries + step : entries - step;
+    b-
+    b shift_ternary_merge@10
+
+shift_after_while@11:
+    popn 2
+    bury 1
+    // src/core.algo.ts:269
+    // op.AppBox.replace(app, box, at, out);
+    frame_dig -6
+    frame_dig -5
+    uncover 3
+    uncover 3
+    app_box_replace
+    retsub
+
+
+// src/core.algo.ts::slot(app: uint64, box: bytes, index: uint64) -> bytes:
+slot:
+    // src/core.algo.ts:277-281
+    // export function slot(
+    //   app: uint64,
+    //   box: bytes,
+    //   index: uint64,
+    // ): [uint64, uint64, uint64] {
+    proto 3 1
+    // src/core.algo.ts:282
+    // const k: uint64 = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    frame_dig -3
+    frame_dig -2
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    dup
+    // src/core.algo.ts:283
+    // if (index >= k) return [k, 0, 0];
+    frame_dig -1
+    <=
+    bz slot_after_if_else@2
+    itob
+    intc_0 // 0
+    itob
+    swap
+    dig 1
+    concat
+    swap
+    concat
+    retsub
+
+slot_after_if_else@2:
+    // src/core.algo.ts:284
+    // if (index === 0) return [k, 0, op.btoi(op.AppBox.extract(app, box, 2, 2))];
+    frame_dig -1
+    bnz slot_after_if_else@4
+    frame_dig -3
+    frame_dig -2
+    intc_1 // 2
+    dup
+    app_box_extract
+    btoi
+    swap
+    itob
+    intc_0 // 0
+    itob
+    concat
+    swap
+    itob
+    concat
+    retsub
+
+slot_after_if_else@4:
+    // src/core.algo.ts:286
+    // const pair = op.AppBox.extract(app, box, 2 * index, 4);
+    intc_1 // 2
+    frame_dig -1
+    *
+    frame_dig -3
+    frame_dig -2
+    uncover 2
+    pushint 4
+    app_box_extract
+    // src/core.algo.ts:287
+    // return [k, op.extractUint16(pair, 0) & OFFSET, op.extractUint16(pair, 2)];
+    dup
+    intc_0 // 0
+    extract_uint16
+    intc 7 // 16383
+    &
+    swap
+    intc_1 // 2
+    extract_uint16
+    uncover 2
+    itob
+    uncover 2
+    itob
+    concat
+    swap
+    itob
+    concat
+    retsub
+
+
+// src/core.algo.ts::flush(app: uint64, box: bytes, k: uint64, body: uint64, entries: bytes, data: bytes) -> void:
+flush:
+    // src/core.algo.ts:295-302
+    // function flush(
+    //   app: uint64,
+    //   box: bytes,
+    //   k: uint64,
+    //   body: uint64,
+    //   entries: bytes,
+    //   data: bytes,
+    // ): void {
+    proto 6 0
+    bytec_0 // ""
+    // src/core.algo.ts:303
+    // if (entries.length === 0) return;
+    frame_dig -2
+    len
+    dup
+    bnz flush_after_if_else@2
+    retsub
+
+flush_after_if_else@2:
+    // src/core.algo.ts:304
+    // if (k === 0) {
+    frame_dig -4
+    bnz flush_after_if_else@4
+    // src/core.algo.ts:308
+    // u16(entries.length / 2)
+    intc_1 // 2
+    /
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:308-309
+    // u16(entries.length / 2)
+    //   .concat(entries)
+    frame_dig -2
+    concat
+    // src/core.algo.ts:308-310
+    // u16(entries.length / 2)
+    //   .concat(entries)
+    //   .concat(data),
+    frame_dig -1
+    concat
+    // src/core.algo.ts:305-311
+    // op.AppBox.put(
+    //   app,
+    //   box,
+    //   u16(entries.length / 2)
+    //     .concat(entries)
+    //     .concat(data),
+    // );
+    frame_dig -6
+    frame_dig -5
+    uncover 2
+    app_box_put
+    // src/core.algo.ts:312
+    // return;
+    retsub
+
+flush_after_if_else@4:
+    // src/core.algo.ts:314
+    // const tableEnd: uint64 = 2 + 2 * k;
+    intc_1 // 2
+    frame_dig -4
+    *
+    intc_1 // 2
+    +
+    dup
+    frame_bury 0
+    // src/core.algo.ts:315
+    // op.AppBox.resize(app, box, tableEnd + body + entries.length + data.length);
+    dup
+    frame_dig -3
+    +
+    dig 2
+    +
+    frame_dig -1
+    len
+    swap
+    dig 1
+    +
+    frame_dig -6
+    frame_dig -5
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:316
+    // op.AppBox.splice(app, box, tableEnd, 0, entries);
+    frame_dig -6
+    frame_dig -5
+    uncover 3
+    intc_0 // 0
+    frame_dig -2
+    app_box_splice
+    // src/core.algo.ts:317
+    // if (data.length > 0) {
+    bz flush_after_if_else@6
+    // src/core.algo.ts:318
+    // op.AppBox.replace(app, box, tableEnd + entries.length + body, data);
+    frame_dig 0
+    dig 1
+    +
+    frame_dig -3
+    +
+    frame_dig -6
+    frame_dig -5
+    uncover 2
+    frame_dig -1
+    app_box_replace
+
+flush_after_if_else@6:
+    // src/core.algo.ts:320
+    // op.AppBox.replace(app, box, 0, u16(k + entries.length / 2));
+    intc_1 // 2
+    /
+    frame_dig -4
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:320
+    // op.AppBox.replace(app, box, 0, u16(k + entries.length / 2));
+    frame_dig -6
+    frame_dig -5
+    intc_0 // 0
+    uncover 3
+    app_box_replace
+    retsub
+
+
+// src/core.algo.ts::free(app: uint64, name: bytes, h: bytes, ids: bytes) -> bytes:
+free:
+    // src/core.algo.ts:539
+    // function free(app: uint64, name: string, h: Header, ids: bytes): void {
+    proto 4 1
+    intc_0 // 0
+    bytec_0 // ""
+    dupn 6
+    // src/core.algo.ts:540
+    // const w: uint64 = h.idWidth;
+    frame_dig -2
+    intc_0 // 0
+    extract_uint64
+    // src/core.algo.ts:541
+    // let slotHigh: uint64 = h.slotHigh;
+    frame_dig -2
+    pushint 48
+    extract_uint64
+    swap
+    // src/core.algo.ts:542
+    // let at: uint64 = 0;
+    intc_0 // 0
+    frame_dig -2
+
+free_while_top@1:
+    // src/core.algo.ts:543
+    // while (at < ids.length) {
+    frame_dig -1
+    len
+    dup
+    frame_bury 6
+    dig 2
+    >
+    // src/core.algo.ts:543-556
+    // while (at < ids.length) {
+    //   const first: uint64 = op.btoi(op.extract(ids, at, w));
+    //   let n: uint64 = 1;
+    //   at += w;
+    //   while (
+    //     at < ids.length &&
+    //     (first + n) % h.slotsPerBox !== 0 &&
+    //     op.btoi(op.extract(ids, at, w)) === first + n
+    //   ) {
+    //     n += 1;
+    //     at += w;
+    //   }
+    //   slotHigh = freeRun(app, name, h, first, n, slotHigh);
+    // }
+    bz free_after_while@10
+    pop
+    // src/core.algo.ts:544
+    // const first: uint64 = op.btoi(op.extract(ids, at, w));
+    frame_dig -1
+    dig 1
+    dig 3
+    dup
+    cover 4
+    extract3
+    btoi
+    cover 2
+    // src/core.algo.ts:545
+    // let n: uint64 = 1;
+    intc_2 // 1
+    cover 3
+    // src/core.algo.ts:546
+    // at += w;
+    +
+
+free_while_top@3:
+    // src/core.algo.ts:548
+    // at < ids.length &&
+    dup
+    frame_dig 6
+    <
+    // src/core.algo.ts:548-549
+    // at < ids.length &&
+    // (first + n) % h.slotsPerBox !== 0 &&
+    bz free_after_while@7
+    // src/core.algo.ts:549
+    // (first + n) % h.slotsPerBox !== 0 &&
+    dig 1
+    dig 3
+    +
+    dup
+    frame_bury 7
+    frame_dig -2
+    intc_3 // 8
+    extract_uint64
+    %
+    // src/core.algo.ts:548-549
+    // at < ids.length &&
+    // (first + n) % h.slotsPerBox !== 0 &&
+    bz free_after_while@7
+    // src/core.algo.ts:550
+    // op.btoi(op.extract(ids, at, w)) === first + n
+    frame_dig -1
+    dig 1
+    dig 5
+    extract3
+    btoi
+    frame_dig 7
+    ==
+    // src/core.algo.ts:548-550
+    // at < ids.length &&
+    // (first + n) % h.slotsPerBox !== 0 &&
+    // op.btoi(op.extract(ids, at, w)) === first + n
+    bz free_after_while@7
+    // src/core.algo.ts:552
+    // n += 1;
+    uncover 2
+    intc_2 // 1
+    +
+    cover 2
+    // src/core.algo.ts:553
+    // at += w;
+    dig 3
+    +
+    b free_while_top@3
+
+free_after_while@7:
+    // src/core.algo.ts:484
+    // const slotBox: uint64 = first / h.slotsPerBox;
+    frame_dig -2
+    intc_3 // 8
+    extract_uint64
+    dup
+    frame_bury 4
+    dig 2
+    dup
+    cover 2
+    dig 1
+    /
+    dup
+    cover 3
+    frame_bury 3
+    // src/core.algo.ts:485
+    // const a: uint64 = first % h.slotsPerBox;
+    %
+    dup
+    cover 5
+    // src/core.algo.ts:486
+    // const b: uint64 = a + n;
+    dup
+    dig 5
+    +
+    dup
+    cover 2
+    cover 8
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -3
+    concat
+    dup
+    frame_bury 0
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    uncover 3
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 7
+    // src/core.algo.ts:488
+    // const [size, found] = op.AppBox.length(app, box);
+    frame_dig -4
+    dig 1
+    app_box_len
+    swap
+    frame_bury 2
+    // src/core.algo.ts:489
+    // assert(found, "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/core.algo.ts:490
+    // const k: uint64 = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    frame_dig -4
+    swap
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    dup
+    cover 9
+    // src/core.algo.ts:491
+    // assert(b <= k, "ERR:DEAD");
+    uncover 2
+    >=
+    assert // ERR:DEAD
+    // src/core.algo.ts:494
+    // a === 0 ? 0 : op.btoi(op.AppBox.extract(app, box, 2 * a, 2)) & OFFSET;
+    bnz free_ternary_false@15
+    intc_0 // 0
+    swap
+
+free_ternary_merge@16:
+    // src/core.algo.ts:495
+    // const run = op.AppBox.extract(app, box, 2 + 2 * a, 2 * n);
+    intc_1 // 2
+    dig 5
+    *
+    intc_1 // 2
+    +
+    dup
+    frame_bury 5
+    intc_1 // 2
+    dig 5
+    *
+    frame_dig -4
+    dig 8
+    uncover 3
+    uncover 3
+    app_box_extract
+    swap
+    // src/core.algo.ts:496
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+free_while_top@17:
+    // src/core.algo.ts:497
+    // while (i < run.length) {
+    dig 2
+    len
+    dup
+    dig 3
+    >
+    // src/core.algo.ts:497-504
+    // while (i < run.length) {
+    //   const entry: uint64 = op.extractUint16(run, i);
+    //   assert(entry >= LIVE, "ERR:DEAD");
+    //   if ((entry & SPILLED) !== 0) {
+    //     op.AppBox.delete(app, spillName(name, first + i / 2));
+    //   }
+    //   i += 2;
+    // }
+    bz free_after_while@21
+    pop
+    // src/core.algo.ts:498
+    // const entry: uint64 = op.extractUint16(run, i);
+    dig 2
+    dig 2
+    extract_uint16
+    // src/core.algo.ts:499
+    // assert(entry >= LIVE, "ERR:DEAD");
+    dup
+    intc 4 // 32768
+    >=
+    assert // ERR:DEAD
+    // src/core.algo.ts:500
+    // if ((entry & SPILLED) !== 0) {
+    intc 12 // 16384
+    &
+    bz free_after_if_else@20
+    // src/core.algo.ts:501
+    // op.AppBox.delete(app, spillName(name, first + i / 2));
+    dig 1
+    intc_1 // 2
+    /
+    dig 5
+    +
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    frame_dig 0
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:501
+    // op.AppBox.delete(app, spillName(name, first + i / 2));
+    frame_dig -4
+    swap
+    app_box_del
+    pop
+
+free_after_if_else@20:
+    // src/core.algo.ts:503
+    // i += 2;
+    swap
+    intc_1 // 2
+    +
+    swap
+    b free_while_top@17
+
+free_after_while@21:
+    uncover 2
+    pop
+    uncover 4
+    pop
+    // src/core.algo.ts:506
+    // (op.extractUint16(run, run.length - 2) & OFFSET) - start;
+    intc_1 // 2
+    -
+    uncover 2
+    swap
+    extract_uint16
+    intc 7 // 16383
+    &
+    dig 2
+    -
+    cover 7
+    // src/core.algo.ts:508
+    // if (b < k) {
+    dig 8
+    dig 7
+    <
+    bz free_after_if_else@25
+    uncover 3
+    pop
+    // src/core.algo.ts:509
+    // if (length > 0) {
+    dig 6
+    bz free_after_if_else@24
+    // src/core.algo.ts:510
+    // op.AppBox.splice(app, box, 2 + 2 * k + start, length, Bytes());
+    intc_1 // 2
+    dig 6
+    *
+    intc_1 // 2
+    +
+    dig 2
+    +
+    frame_dig -4
+    dig 5
+    dup
+    cover 3
+    uncover 2
+    dig 10
+    dup
+    cover 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:511
+    // op.AppBox.resize(app, box, size - length);
+    frame_dig 2
+    swap
+    -
+    frame_dig -4
+    cover 2
+    app_box_resize
+
+free_after_if_else@24:
+    // src/core.algo.ts:513
+    // op.AppBox.replace(app, box, 2 + 2 * a, lanes(start, n));
+    swap
+    uncover 2
+    callsub lanes
+    frame_dig -4
+    uncover 3
+    dup
+    cover 3
+    frame_dig 5
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:514
+    // shift(app, box, b, k, length, false);
+    frame_dig -4
+    swap
+    uncover 6
+    uncover 5
+    uncover 6
+    intc_0 // 0
+    callsub shift
+
+free_after_inlined_src/core.algo.ts::freeRun@35:
+    frame_dig -2
+    b free_while_top@1
+
+free_after_if_else@25:
+    bury 1
+    bury 1
+    uncover 6
+    pop
+    swap
+    frame_bury 1
+
+free_while_top@26:
+    // src/core.algo.ts:520
+    // while (keep > 0 && op.btoi(op.AppBox.extract(app, box, 2 * keep, 2)) < LIVE) {
+    frame_dig 1
+    bz free_after_while@29
+    intc_1 // 2
+    frame_dig 1
+    *
+    frame_dig -4
+    dig 3
+    uncover 2
+    intc_1 // 2
+    app_box_extract
+    btoi
+    intc 4 // 32768
+    <
+    bz free_after_while@29
+    // src/core.algo.ts:521
+    // keep -= 1;
+    frame_dig 1
+    intc_2 // 1
+    -
+    frame_bury 1
+    b free_while_top@26
+
+free_after_while@29:
+    // src/core.algo.ts:523
+    // if (keep === 0) {
+    frame_dig 1
+    bnz free_else_body@31
+    uncover 3
+    pop
+    uncover 3
+    pop
+    // src/core.algo.ts:524
+    // op.AppBox.delete(app, box);
+    frame_dig -4
+    uncover 2
+    app_box_del
+    pop
+
+free_after_if_else@32:
+    // src/core.algo.ts:532
+    // if (slotBox === (slotHigh - 1) / h.slotsPerBox) {
+    frame_dig 8
+    intc_2 // 1
+    -
+    frame_dig 4
+    /
+    frame_dig 3
+    ==
+    bz free_after_inlined_src/core.algo.ts::freeRun@35
+    // src/core.algo.ts:533
+    // return slotBox * h.slotsPerBox + keep;
+    frame_dig 3
+    frame_dig 4
+    *
+    frame_dig 1
+    +
+    frame_bury 8
+    // src/core.algo.ts:555
+    // slotHigh = freeRun(app, name, h, first, n, slotHigh);
+    b free_after_inlined_src/core.algo.ts::freeRun@35
+
+free_else_body@31:
+    // src/core.algo.ts:528
+    // op.AppBox.splice(app, box, 2 + 2 * keep, 2 * (k - keep), Bytes());
+    intc_1 // 2
+    frame_dig 1
+    dup
+    cover 2
+    *
+    intc_1 // 2
+    +
+    uncover 5
+    dig 2
+    -
+    intc_1 // 2
+    *
+    frame_dig -4
+    uncover 5
+    dup
+    cover 4
+    uncover 3
+    dig 3
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:529
+    // op.AppBox.resize(app, box, size - length - 2 * (k - keep));
+    frame_dig 2
+    uncover 6
+    -
+    swap
+    -
+    frame_dig -4
+    dig 2
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/core.algo.ts:530
+    // op.AppBox.replace(app, box, 0, u16(keep));
+    frame_dig -4
+    uncover 2
+    intc_0 // 0
+    uncover 3
+    app_box_replace
+    b free_after_if_else@32
+
+free_ternary_false@15:
+    // src/core.algo.ts:494
+    // a === 0 ? 0 : op.btoi(op.AppBox.extract(app, box, 2 * a, 2)) & OFFSET;
+    intc_1 // 2
+    dig 4
+    *
+    frame_dig -4
+    dig 6
+    uncover 2
+    intc_1 // 2
+    app_box_extract
+    btoi
+    intc 7 // 16383
+    &
+    swap
+    b free_ternary_merge@16
+
+free_after_while@10:
+    bury 1
+    bury 1
+    // src/core.algo.ts:557
+    // if (slotHigh !== h.slotHigh) {
+    frame_dig -2
+    pushint 48
+    extract_uint64
+    frame_dig 8
+    !=
+    bz free_after_if_else@12
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -3
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/core.algo.ts:110
+    // return op.extract(op.itob(value), 4, 4);
+    frame_dig 8
+    itob
+    extract 4 4
+    // src/core.algo.ts:558
+    // op.AppBox.replace(app, metaName(name), OFF_SLOT_HIGH, u32(slotHigh));
+    frame_dig -4
+    uncover 2
+    pushint 14
+    uncover 3
+    app_box_replace
+
+free_after_if_else@12:
+    frame_bury 0
+    retsub
+
+
+// src/core.algo.ts::writeCounters(app: uint64, meta: bytes, live: uint64, slotHigh: uint64, nextPageId: uint64, pageCount: uint64) -> void:
+writeCounters:
+    // src/core.algo.ts:563-570
+    // function writeCounters(
+    //   app: uint64,
+    //   meta: bytes,
+    //   live: uint64,
+    //   slotHigh: uint64,
+    //   nextPageId: uint64,
+    //   pageCount: uint64,
+    // ): void {
+    proto 6 0
+    // src/core.algo.ts:110
+    // return op.extract(op.itob(value), 4, 4);
+    frame_dig -4
+    itob
+    extract 4 4
+    frame_dig -3
+    itob
+    extract 4 4
+    // src/core.algo.ts:575-576
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig -2
+    itob
+    extract 6 2
+    // src/core.algo.ts:575-577
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    //   .concat(u16(nextPageId))
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig -1
+    itob
+    extract 6 2
+    // src/core.algo.ts:575-578
+    // u32(live)
+    //   .concat(u32(slotHigh))
+    //   .concat(u16(nextPageId))
+    //   .concat(u16(pageCount)),
+    concat
+    // src/core.algo.ts:571-579
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   OFF_COUNT,
+    //   u32(live)
+    //     .concat(u32(slotHigh))
+    //     .concat(u16(nextPageId))
+    //     .concat(u16(pageCount)),
+    // );
+    frame_dig -6
+    frame_dig -5
+    // src/core.algo.ts:574
+    // OFF_COUNT,
+    pushint 10
+    // src/core.algo.ts:571-579
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   OFF_COUNT,
+    //   u32(live)
+    //     .concat(u32(slotHigh))
+    //     .concat(u16(nextPageId))
+    //     .concat(u16(pageCount)),
+    // );
+    uncover 3
+    app_box_replace
+    retsub
+
+
+// src/core.algo.ts::locate(app: uint64, meta: bytes, h: bytes, pos: uint64) -> bytes, bytes:
+locate:
+    // src/core.algo.ts:586-591
+    // function locate(
+    //   app: uint64,
+    //   meta: bytes,
+    //   h: Header,
+    //   pos: uint64,
+    // ): [uint64, uint64] {
+    proto 4 2
+    intc_0 // 0
+    bytec_0 // ""
+    // src/core.algo.ts:593
+    // let page: uint64 = 0;
+    intc_0 // 0
+    // src/core.algo.ts:594
+    // let at: uint64 = h.dirOffset;
+    frame_dig -2
+    pushint 72
+    extract_uint64
+    frame_dig -1
+    swap
+
+locate_while_top@1:
+    // src/core.algo.ts:595
+    // while (at < h.metaLength) {
+    frame_dig -2
+    pushint 80
+    extract_uint64
+    dig 1
+    dup
+    cover 2
+    dig 1
+    <
+    // src/core.algo.ts:595-608
+    // while (at < h.metaLength) {
+    //   let length: uint64 = h.metaLength - at;
+    //   if (length > CHUNK) length = CHUNK;
+    //   const entries = op.AppBox.extract(app, meta, at, length);
+    //   let i: uint64 = 0;
+    //   while (i < length) {
+    //     const ids: uint64 = op.extractUint16(entries, i + 2);
+    //     if (rest < ids) return [page, rest];
+    //     rest -= ids;
+    //     page += 1;
+    //     i += 4;
+    //   }
+    //   at += length;
+    // }
+    assert // ERR:ORDER
+    // src/core.algo.ts:596
+    // let length: uint64 = h.metaLength - at;
+    swap
+    -
+    dup
+    frame_bury 1
+    // src/core.algo.ts:597
+    // if (length > CHUNK) length = CHUNK;
+    pushint 4096
+    >
+    bz locate_after_if_else@4
+    pushint 4096
+    frame_bury 1
+
+locate_after_if_else@4:
+    // src/core.algo.ts:598
+    // const entries = op.AppBox.extract(app, meta, at, length);
+    frame_dig -4
+    frame_dig -3
+    dig 2
+    frame_dig 1
+    app_box_extract
+    frame_bury 0
+    // src/core.algo.ts:599
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+locate_while_top@5:
+    // src/core.algo.ts:600
+    // while (i < length) {
+    dig 1
+    frame_dig 1
+    <
+    // src/core.algo.ts:600-606
+    // while (i < length) {
+    //   const ids: uint64 = op.extractUint16(entries, i + 2);
+    //   if (rest < ids) return [page, rest];
+    //   rest -= ids;
+    //   page += 1;
+    //   i += 4;
+    // }
+    bz locate_after_while@9
+    // src/core.algo.ts:601
+    // const ids: uint64 = op.extractUint16(entries, i + 2);
+    dig 1
+    intc_1 // 2
+    +
+    frame_dig 0
+    swap
+    extract_uint16
+    dup
+    // src/core.algo.ts:602
+    // if (rest < ids) return [page, rest];
+    dig 4
+    >
+    bz locate_after_if_else@8
+    popn 3
+    swap
+    itob
+    swap
+    itob
+    concat
+    frame_dig -2
+    uncover 3
+    uncover 3
+    retsub
+
+locate_after_if_else@8:
+    // src/core.algo.ts:603
+    // rest -= ids;
+    uncover 3
+    swap
+    -
+    cover 2
+    // src/core.algo.ts:604
+    // page += 1;
+    uncover 3
+    intc_2 // 1
+    +
+    cover 3
+    // src/core.algo.ts:605
+    // i += 4;
+    swap
+    pushint 4
+    +
+    swap
+    b locate_while_top@5
+
+locate_after_while@9:
+    bury 1
+    // src/core.algo.ts:607
+    // at += length;
+    frame_dig 1
+    +
+    b locate_while_top@1
+
+
+// src/core.algo.ts::orderInsert(app: uint64, name: bytes, h: bytes, pos: uint64, ids: bytes, slotHigh: uint64) -> bytes:
+orderInsert:
+    // src/core.algo.ts:684-691
+    // function orderInsert(
+    //   app: uint64,
+    //   name: string,
+    //   h: Header,
+    //   pos: uint64,
+    //   ids: bytes,
+    //   slotHigh: uint64,
+    // ): void {
+    proto 6 1
+    intc_0 // 0
+    dupn 2
+    bytec_0 // ""
+    dupn 4
+    // src/core.algo.ts:692
+    // assert(ids.length <= BOX_SIZE, "ERR:RUNLEN");
+    frame_dig -2
+    len
+    dup
+    intc 6 // 2048
+    <=
+    assert // ERR:RUNLEN
+    // src/core.algo.ts:693
+    // if (pos === h.count) {
+    frame_dig -4
+    pushint 40
+    extract_uint64
+    dup
+    cover 2
+    frame_dig -3
+    ==
+    bz orderInsert_after_if_else@4
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -5
+    concat
+    dup
+    cover 3
+    bytec_3 // ".meta"
+    concat
+    cover 3
+    // src/core.algo.ts:624
+    // const fill: uint64 = h.pageFill * h.idWidth;
+    frame_dig -4
+    pushint 32
+    extract_uint64
+    frame_dig -4
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 5
+    *
+    cover 2
+    // src/core.algo.ts:625
+    // let at: uint64 = 0;
+    intc_0 // 0
+    frame_bury 3
+    // src/core.algo.ts:626
+    // let metaLength = h.metaLength;
+    frame_dig -4
+    pushint 80
+    extract_uint64
+    cover 3
+    // src/core.algo.ts:627
+    // let nextPageId = h.nextPageId;
+    frame_dig -4
+    pushint 56
+    extract_uint64
+    cover 2
+    // src/core.algo.ts:628
+    // let pageCount = h.pageCount;
+    frame_dig -4
+    pushint 64
+    extract_uint64
+    dup
+    cover 6
+    // src/core.algo.ts:630
+    // if (pageCount > 0 && ids.length > 0) {
+    bz orderInsert_while_top@27
+    dup
+    bz orderInsert_while_top@27
+    // src/core.algo.ts:631
+    // const entry = op.AppBox.extract(app, meta, metaLength - 4, 4);
+    dig 4
+    pushint 4
+    -
+    frame_dig -6
+    dig 10
+    uncover 2
+    pushint 4
+    app_box_extract
+    dup
+    frame_bury 1
+    // src/core.algo.ts:632
+    // const used: uint64 = op.extractUint16(entry, 2) * h.idWidth;
+    intc_1 // 2
+    extract_uint16
+    dig 8
+    *
+    dup
+    frame_bury 7
+    // src/core.algo.ts:633
+    // if (used < fill) {
+    dig 4
+    <
+    bz orderInsert_while_top@27
+    // src/core.algo.ts:634
+    // at = fill - used;
+    dig 3
+    frame_dig 7
+    -
+    dup
+    frame_bury 3
+    // src/core.algo.ts:635
+    // if (at > ids.length) at = ids.length;
+    dig 1
+    >
+    bz orderInsert_after_if_else@24
+    dup
+    frame_bury 3
+
+orderInsert_after_if_else@24:
+    // src/core.algo.ts:636
+    // const page = orderName(name, op.extractUint16(entry, 0));
+    frame_dig 1
+    intc_0 // 0
+    extract_uint16
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 7
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:637
+    // op.AppBox.resize(app, page, used + at);
+    frame_dig 7
+    dup
+    cover 2
+    frame_dig 3
+    dup
+    cover 3
+    +
+    frame_dig -6
+    dig 2
+    dig 2
+    app_box_resize
+    // src/core.algo.ts:638
+    // op.AppBox.replace(app, page, used, op.substring(ids, 0, at));
+    frame_dig -2
+    intc_0 // 0
+    uncover 4
+    substring3
+    frame_dig -6
+    uncover 3
+    uncover 4
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:642
+    // metaLength - 2,
+    dig 5
+    intc_1 // 2
+    -
+    // src/core.algo.ts:643
+    // u16((used + at) / h.idWidth),
+    swap
+    dig 9
+    /
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:639-644
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   metaLength - 2,
+    //   u16((used + at) / h.idWidth),
+    // );
+    frame_dig -6
+    dig 11
+    uncover 3
+    uncover 3
+    app_box_replace
+
+orderInsert_while_top@27:
+    // src/core.algo.ts:647
+    // while (at < ids.length) {
+    frame_dig 3
+    dig 1
+    <
+    // src/core.algo.ts:647-667
+    // while (at < ids.length) {
+    //   let take: uint64 = ids.length - at;
+    //   if (take > fill) take = fill;
+    //   assert(nextPageId < 65536, "ERR:PAGEID");
+    //   op.AppBox.put(
+    //     app,
+    //     orderName(name, nextPageId),
+    //     op.substring(ids, at, at + take),
+    //   );
+    //   op.AppBox.resize(app, meta, metaLength + 4);
+    //   op.AppBox.replace(
+    //     app,
+    //     meta,
+    //     metaLength,
+    //     u16(nextPageId).concat(u16(take / h.idWidth)),
+    //   );
+    //   metaLength += 4;
+    //   nextPageId += 1;
+    //   pageCount += 1;
+    //   at += take;
+    // }
+    bz orderInsert_after_while@31
+    // src/core.algo.ts:648
+    // let take: uint64 = ids.length - at;
+    dup
+    frame_dig 3
+    -
+    dup
+    frame_bury 6
+    // src/core.algo.ts:649
+    // if (take > fill) take = fill;
+    dig 4
+    >
+    bz orderInsert_after_if_else@30
+    dig 3
+    frame_bury 6
+
+orderInsert_after_if_else@30:
+    // src/core.algo.ts:650
+    // assert(nextPageId < 65536, "ERR:PAGEID");
+    uncover 2
+    dup
+    intc 9 // 65536
+    <
+    assert // ERR:PAGEID
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 6
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dig 1
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:654
+    // op.substring(ids, at, at + take),
+    frame_dig 3
+    dup
+    frame_dig 6
+    dup
+    cover 4
+    +
+    frame_dig -2
+    uncover 2
+    dig 2
+    substring3
+    // src/core.algo.ts:651-655
+    // op.AppBox.put(
+    //   app,
+    //   orderName(name, nextPageId),
+    //   op.substring(ids, at, at + take),
+    // );
+    frame_dig -6
+    uncover 3
+    uncover 2
+    app_box_put
+    // src/core.algo.ts:656
+    // op.AppBox.resize(app, meta, metaLength + 4);
+    uncover 6
+    dup
+    cover 2
+    pushint 4
+    +
+    frame_dig -6
+    dig 12
+    dup
+    cover 3
+    dig 2
+    app_box_resize
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    dig 5
+    itob
+    extract 6 2
+    // src/core.algo.ts:661
+    // u16(nextPageId).concat(u16(take / h.idWidth)),
+    uncover 5
+    dig 12
+    /
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:661
+    // u16(nextPageId).concat(u16(take / h.idWidth)),
+    concat
+    // src/core.algo.ts:657-662
+    // op.AppBox.replace(
+    //   app,
+    //   meta,
+    //   metaLength,
+    //   u16(nextPageId).concat(u16(take / h.idWidth)),
+    // );
+    frame_dig -6
+    uncover 3
+    uncover 5
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:664
+    // nextPageId += 1;
+    uncover 2
+    intc_2 // 1
+    +
+    cover 4
+    // src/core.algo.ts:665
+    // pageCount += 1;
+    uncover 6
+    intc_2 // 1
+    +
+    cover 6
+    cover 5
+    frame_bury 3
+    b orderInsert_while_top@27
+
+orderInsert_after_while@31:
+    uncover 3
+    pop
+    uncover 3
+    pop
+    uncover 4
+    pop
+    // src/core.algo.ts:671
+    // h.count + ids.length / h.idWidth,
+    uncover 4
+    /
+    +
+    // src/core.algo.ts:668-675
+    // writeCounters(
+    //   app,
+    //   meta,
+    //   h.count + ids.length / h.idWidth,
+    //   slotHigh,
+    //   nextPageId,
+    //   pageCount,
+    // );
+    frame_dig -6
+    uncover 4
+    uncover 2
+    frame_dig -1
+    uncover 4
+    uncover 5
+    callsub writeCounters
+    // src/core.algo.ts:695
+    // return;
+    frame_dig -4
+    frame_bury 0
+    retsub
+
+orderInsert_after_if_else@4:
+    bury 1
+    // src/core.algo.ts:697
+    // const w: uint64 = h.idWidth;
+    frame_dig -4
+    intc_0 // 0
+    extract_uint64
+    dup
+    // src/core.algo.ts:698
+    // const n: uint64 = ids.length / w;
+    uncover 2
+    swap
+    /
+    dup
+    frame_bury 4
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -5
+    concat
+    dup
+    bytec_3 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/core.algo.ts:700
+    // const [index, rest] = locate(app, meta, h, pos);
+    frame_dig -6
+    dig 1
+    frame_dig -4
+    frame_dig -3
+    callsub locate
+    frame_bury -4
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_3 // 8
+    extract_uint64
+    cover 6
+    // src/core.algo.ts:701
+    // const entryAt: uint64 = h.dirOffset + 4 * index;
+    frame_dig -4
+    pushint 72
+    extract_uint64
+    pushint 4
+    uncover 2
+    *
+    +
+    dup
+    cover 6
+    // src/core.algo.ts:702
+    // const entry = op.AppBox.extract(app, meta, entryAt, 4);
+    frame_dig -6
+    cover 2
+    pushint 4
+    app_box_extract
+    // src/core.algo.ts:703
+    // const pageId: uint64 = op.extractUint16(entry, 0);
+    dup
+    intc_0 // 0
+    extract_uint16
+    dup
+    cover 2
+    frame_bury 5
+    // src/core.algo.ts:704
+    // const c: uint64 = op.extractUint16(entry, 2);
+    intc_1 // 2
+    extract_uint16
+    dup
+    cover 2
+    cover 4
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    uncover 2
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    dup
+    frame_bury 2
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    cover 2
+    // src/core.algo.ts:706
+    // let nextPageId = h.nextPageId;
+    frame_dig -4
+    pushint 56
+    extract_uint64
+    cover 2
+    // src/core.algo.ts:707
+    // let pageCount = h.pageCount;
+    frame_dig -4
+    pushint 64
+    extract_uint64
+    cover 5
+    // src/core.algo.ts:709
+    // if (c + n <= h.pageCap) {
+    +
+    dup
+    frame_dig -4
+    pushint 24
+    extract_uint64
+    <=
+    bz orderInsert_else_body@8
+    uncover 3
+    pop
+    // src/core.algo.ts:710
+    // op.AppBox.resize(app, page, (c + n) * w);
+    dup
+    uncover 5
+    dup
+    cover 2
+    *
+    frame_dig -6
+    uncover 5
+    dup
+    cover 4
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:711
+    // op.AppBox.splice(app, page, rest * w, 0, ids);
+    uncover 7
+    *
+    frame_dig -6
+    cover 2
+    intc_0 // 0
+    frame_dig -2
+    app_box_splice
+    // src/core.algo.ts:712
+    // op.AppBox.replace(app, meta, entryAt + 2, u16(c + n));
+    uncover 4
+    intc_1 // 2
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/core.algo.ts:712
+    // op.AppBox.replace(app, meta, entryAt + 2, u16(c + n));
+    frame_dig -6
+    dig 5
+    uncover 3
+    uncover 3
+    app_box_replace
+
+orderInsert_after_if_else@18:
+    // src/core.algo.ts:747
+    // writeCounters(app, meta, h.count + n, slotHigh, nextPageId, pageCount);
+    frame_dig -4
+    pushint 40
+    extract_uint64
+    frame_dig 4
+    +
+    frame_dig -6
+    uncover 4
+    uncover 2
+    frame_dig -1
+    uncover 4
+    uncover 5
+    callsub writeCounters
+    frame_dig -4
+    frame_bury 0
+    retsub
+
+orderInsert_else_body@8:
+    // src/core.algo.ts:714
+    // const old = op.AppBox.extract(app, page, 0, c * w);
+    uncover 3
+    dig 5
+    dup
+    cover 2
+    *
+    frame_dig -6
+    dig 5
+    intc_0 // 0
+    uncover 3
+    app_box_extract
+    // src/core.algo.ts:716
+    // .substring(old, 0, rest * w)
+    uncover 9
+    uncover 2
+    *
+    // src/core.algo.ts:715-716
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    dig 1
+    // src/core.algo.ts:716
+    // .substring(old, 0, rest * w)
+    intc_0 // 0
+    // src/core.algo.ts:715-716
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    dig 2
+    substring3
+    // src/core.algo.ts:715-717
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    //   .concat(ids)
+    frame_dig -2
+    concat
+    // src/core.algo.ts:718
+    // .concat(op.substring(old, rest * w, old.length));
+    dig 2
+    len
+    uncover 3
+    uncover 3
+    uncover 2
+    substring3
+    // src/core.algo.ts:715-718
+    // const all = op
+    //   .substring(old, 0, rest * w)
+    //   .concat(ids)
+    //   .concat(op.substring(old, rest * w, old.length));
+    concat
+    cover 7
+    // src/core.algo.ts:720
+    // const pages: uint64 = (total + h.pageFill - 1) / h.pageFill;
+    frame_dig -4
+    pushint 32
+    extract_uint64
+    dup2
+    +
+    intc_2 // 1
+    -
+    swap
+    /
+    dup
+    cover 4
+    // src/core.algo.ts:721
+    // const each: uint64 = total / pages;
+    dup2
+    /
+    cover 2
+    // src/core.algo.ts:722
+    // const longer: uint64 = total % pages;
+    %
+    cover 3
+    // src/core.algo.ts:723
+    // let entries = Bytes();
+    bytec_0 // 0x
+    frame_bury 0
+    // src/core.algo.ts:725
+    // let i: uint64 = 0;
+    intc_0 // 0
+    // src/core.algo.ts:724
+    // let at: uint64 = 0;
+    dup
+
+orderInsert_while_top@9:
+    // src/core.algo.ts:726
+    // while (i < pages) {
+    dig 1
+    dig 7
+    <
+    // src/core.algo.ts:726-742
+    // while (i < pages) {
+    //   const idsOfPage: uint64 = i < longer ? each + 1 : each;
+    //   const take: uint64 = idsOfPage * w;
+    //   const part = op.substring(all, at, at + take);
+    //   if (i === 0) {
+    //     op.AppBox.resize(app, page, take);
+    //     op.AppBox.replace(app, page, 0, part);
+    //     entries = u16(pageId).concat(u16(take / w));
+    //   } else {
+    //     assert(nextPageId < 65536, "ERR:PAGEID");
+    //     op.AppBox.put(app, orderName(name, nextPageId), part);
+    //     entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    //     nextPageId += 1;
+    //   }
+    //   at += take;
+    //   i += 1;
+    // }
+    bz orderInsert_after_while@17
+    // src/core.algo.ts:727
+    // const idsOfPage: uint64 = i < longer ? each + 1 : each;
+    dig 1
+    dig 6
+    <
+    bz orderInsert_ternary_false@12
+    dig 2
+    intc_2 // 1
+    +
+
+orderInsert_ternary_merge@13:
+    // src/core.algo.ts:728
+    // const take: uint64 = idsOfPage * w;
+    dig 9
+    *
+    dup
+    frame_bury 6
+    // src/core.algo.ts:729
+    // const part = op.substring(all, at, at + take);
+    dig 1
+    +
+    dup
+    frame_bury 3
+    dig 12
+    cover 2
+    substring3
+    // src/core.algo.ts:730
+    // if (i === 0) {
+    dig 1
+    bnz orderInsert_else_body@15
+    // src/core.algo.ts:731
+    // op.AppBox.resize(app, page, take);
+    frame_dig -6
+    dig 5
+    dup
+    cover 2
+    frame_dig 6
+    dup
+    cover 4
+    app_box_resize
+    // src/core.algo.ts:732
+    // op.AppBox.replace(app, page, 0, part);
+    frame_dig -6
+    swap
+    intc_0 // 0
+    uncover 4
+    app_box_replace
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    frame_dig 5
+    itob
+    extract 6 2
+    // src/core.algo.ts:733
+    // entries = u16(pageId).concat(u16(take / w));
+    swap
+    dig 9
+    /
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:733
+    // entries = u16(pageId).concat(u16(take / w));
+    concat
+    frame_bury 0
+
+orderInsert_after_if_else@16:
+    // src/core.algo.ts:741
+    // i += 1;
+    intc_2 // 1
+    +
+    frame_dig 3
+    b orderInsert_while_top@9
+
+orderInsert_else_body@15:
+    // src/core.algo.ts:735
+    // assert(nextPageId < 65536, "ERR:PAGEID");
+    uncover 3
+    dup
+    intc 9 // 65536
+    <
+    assert // ERR:PAGEID
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dup
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    frame_dig 2
+    swap
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:736
+    // op.AppBox.put(app, orderName(name, nextPageId), part);
+    frame_dig -6
+    swap
+    uncover 3
+    app_box_put
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    dup
+    itob
+    extract 6 2
+    // src/core.algo.ts:737
+    // entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    frame_dig 0
+    swap
+    concat
+    frame_dig 6
+    dig 9
+    /
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:737
+    // entries = entries.concat(u16(nextPageId)).concat(u16(take / w));
+    concat
+    frame_bury 0
+    // src/core.algo.ts:738
+    // nextPageId += 1;
+    intc_2 // 1
+    +
+    cover 2
+    b orderInsert_after_if_else@16
+
+orderInsert_ternary_false@12:
+    dig 2
+    b orderInsert_ternary_merge@13
+
+orderInsert_after_while@17:
+    popn 3
+    bury 1
+    bury 1
+    uncover 3
+    pop
+    uncover 5
+    pop
+    // src/core.algo.ts:743
+    // op.AppBox.resize(app, meta, h.metaLength + 4 * (pages - 1));
+    frame_dig -4
+    pushint 80
+    extract_uint64
+    uncover 2
+    intc_2 // 1
+    -
+    pushint 4
+    dig 1
+    *
+    uncover 2
+    +
+    frame_dig -6
+    dig 5
+    dup
+    cover 3
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:744
+    // op.AppBox.splice(app, meta, entryAt, 4, entries);
+    frame_dig -6
+    swap
+    uncover 6
+    pushint 4
+    frame_dig 0
+    app_box_splice
+    // src/core.algo.ts:745
+    // pageCount += pages - 1;
+    uncover 2
+    +
+    swap
+    b orderInsert_after_if_else@18
+
+
+// src/core.algo.ts::orderRemove(app: uint64, name: bytes, h: bytes, pos: uint64, n: uint64) -> bytes, bytes:
+orderRemove:
+    // src/core.algo.ts:759-765
+    // function orderRemove(
+    //   app: uint64,
+    //   name: string,
+    //   h: Header,
+    //   pos: uint64,
+    //   n: uint64,
+    // ): bytes {
+    proto 5 2
+    intc_0 // 0
+    dup
+    bytec_0 // ""
+    dupn 5
+    // src/core.algo.ts:766
+    // const w: uint64 = h.idWidth;
+    frame_dig -3
+    intc_0 // 0
+    extract_uint64
+    dup
+    // src/core.algo.ts:767
+    // assert(n * w <= BOX_SIZE, "ERR:RUNLEN");
+    frame_dig -1
+    *
+    intc 6 // 2048
+    <=
+    assert // ERR:RUNLEN
+    // src/core.algo.ts:768
+    // assert(pos + n <= h.count, "ERR:OOB");
+    frame_dig -2
+    frame_dig -1
+    +
+    frame_dig -3
+    pushint 40
+    extract_uint64
+    <=
+    assert // ERR:OOB
+    // src/core.algo.ts:769
+    // if (n === 0) return Bytes();
+    frame_dig -1
+    bnz orderRemove_after_if_else@2
+    bytec_0 // 0x
+    frame_dig -3
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+orderRemove_after_if_else@2:
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -4
+    concat
+    dup
+    frame_bury 1
+    bytec_3 // ".meta"
+    concat
+    dup
+    // src/core.algo.ts:771
+    // const [index, first] = locate(app, meta, h, pos);
+    frame_dig -5
+    swap
+    frame_dig -3
+    frame_dig -2
+    callsub locate
+    frame_bury -3
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_3 // 8
+    extract_uint64
+    // src/core.algo.ts:772
+    // const entryAt: uint64 = h.dirOffset + 4 * index;
+    frame_dig -3
+    pushint 72
+    extract_uint64
+    dup
+    cover 4
+    pushint 4
+    uncover 3
+    *
+    +
+    dup
+    cover 2
+    // src/core.algo.ts:773
+    // let metaLength = h.metaLength;
+    frame_dig -3
+    pushint 80
+    extract_uint64
+    frame_bury 4
+    // src/core.algo.ts:774
+    // let pageCount = h.pageCount;
+    frame_dig -3
+    pushint 64
+    extract_uint64
+    cover 3
+    // src/core.algo.ts:775
+    // let ids = Bytes();
+    bytec_0 // 0x
+    cover 3
+    swap
+    uncover 2
+    frame_dig -1
+
+orderRemove_while_top@5:
+    // src/core.algo.ts:779-800
+    // while (left > 0) {
+    //   const entry = op.AppBox.extract(app, meta, at, 4);
+    //   const page = orderName(name, op.extractUint16(entry, 0));
+    //   const c: uint64 = op.extractUint16(entry, 2);
+    //   let take: uint64 = c - rest;
+    //   if (take > left) take = left;
+    //   ids = ids.concat(op.AppBox.extract(app, page, rest * w, take * w));
+    //   if (take === c) {
+    //     op.AppBox.delete(app, page);
+    //     op.AppBox.splice(app, meta, at, 4, Bytes());
+    //     metaLength -= 4;
+    //     op.AppBox.resize(app, meta, metaLength);
+    //     pageCount -= 1;
+    //   } else {
+    //     op.AppBox.splice(app, page, rest * w, take * w, Bytes());
+    //     op.AppBox.resize(app, page, (c - take) * w);
+    //     op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    //     at += 4;
+    //   }
+    //   rest = 0;
+    //   left -= take;
+    // }
+    dup
+    bz orderRemove_after_while@12
+    // src/core.algo.ts:780
+    // const entry = op.AppBox.extract(app, meta, at, 4);
+    frame_dig -5
+    dig 7
+    dig 5
+    pushint 4
+    app_box_extract
+    // src/core.algo.ts:781
+    // const page = orderName(name, op.extractUint16(entry, 0));
+    dup
+    intc_0 // 0
+    extract_uint16
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    frame_dig 1
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    cover 3
+    // src/core.algo.ts:782
+    // const c: uint64 = op.extractUint16(entry, 2);
+    intc_1 // 2
+    extract_uint16
+    dup
+    cover 8
+    // src/core.algo.ts:783
+    // let take: uint64 = c - rest;
+    dig 4
+    -
+    dup
+    frame_bury 6
+    // src/core.algo.ts:784
+    // if (take > left) take = left;
+    dig 1
+    >
+    bz orderRemove_after_if_else@8
+    dup
+    frame_bury 6
+
+orderRemove_after_if_else@8:
+    // src/core.algo.ts:785
+    // ids = ids.concat(op.AppBox.extract(app, page, rest * w, take * w));
+    uncover 3
+    frame_dig 8
+    dup
+    cover 2
+    *
+    dup
+    cover 2
+    cover 5
+    frame_dig 6
+    dup
+    cover 3
+    *
+    dup
+    cover 6
+    frame_dig -5
+    dig 6
+    uncover 3
+    uncover 3
+    app_box_extract
+    uncover 8
+    swap
+    concat
+    cover 7
+    // src/core.algo.ts:786
+    // if (take === c) {
+    dig 9
+    ==
+    bz orderRemove_else_body@10
+    uncover 3
+    pop
+    uncover 3
+    pop
+    uncover 6
+    pop
+    // src/core.algo.ts:787
+    // op.AppBox.delete(app, page);
+    frame_dig -5
+    uncover 3
+    app_box_del
+    pop
+    // src/core.algo.ts:788
+    // op.AppBox.splice(app, meta, at, 4, Bytes());
+    frame_dig -5
+    dig 6
+    dup
+    cover 2
+    dig 5
+    pushint 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:789
+    // metaLength -= 4;
+    frame_dig 4
+    pushint 4
+    -
+    dup
+    frame_bury 4
+    // src/core.algo.ts:790
+    // op.AppBox.resize(app, meta, metaLength);
+    frame_dig -5
+    cover 2
+    app_box_resize
+    // src/core.algo.ts:791
+    // pageCount -= 1;
+    uncover 4
+    intc_2 // 1
+    -
+    cover 4
+
+orderRemove_after_if_else@11:
+    // src/core.algo.ts:798
+    // rest = 0;
+    intc_0 // 0
+    cover 2
+    // src/core.algo.ts:799
+    // left -= take;
+    frame_dig 6
+    -
+    b orderRemove_while_top@5
+
+orderRemove_else_body@10:
+    // src/core.algo.ts:793
+    // op.AppBox.splice(app, page, rest * w, take * w, Bytes());
+    frame_dig -5
+    uncover 3
+    dup
+    cover 2
+    uncover 6
+    uncover 6
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:794
+    // op.AppBox.resize(app, page, (c - take) * w);
+    uncover 6
+    frame_dig 6
+    -
+    dup
+    frame_dig 8
+    *
+    frame_dig -5
+    uncover 3
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:795
+    // op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    uncover 3
+    dup
+    cover 2
+    intc_1 // 2
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/core.algo.ts:795
+    // op.AppBox.replace(app, meta, at + 2, u16(c - take));
+    frame_dig -5
+    dig 8
+    uncover 3
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:796
+    // at += 4;
+    pushint 4
+    +
+    cover 2
+    b orderRemove_after_if_else@11
+
+orderRemove_after_while@12:
+    pop
+    bury 1
+    bury 1
+    // src/core.algo.ts:805
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    intc_3 // 8
+    +
+    frame_dig 4
+    >
+    bnz orderRemove_and_contd@13
+    uncover 4
+    pop
+    dup
+    frame_bury 5
+
+orderRemove_after_if_else@15:
+    // src/core.algo.ts:806
+    // if (entryAt < metaLength && pairAt + 8 <= metaLength) {
+    frame_dig 4
+    <
+    bz orderRemove_after_if_else@20
+    frame_dig 5
+    intc_3 // 8
+    +
+    frame_dig 4
+    <=
+    bz orderRemove_after_if_else@20
+    // src/core.algo.ts:807
+    // const pair = op.AppBox.extract(app, meta, pairAt, 8);
+    frame_dig -5
+    dig 3
+    frame_dig 5
+    intc_3 // 8
+    app_box_extract
+    dup
+    frame_bury 0
+    // src/core.algo.ts:808
+    // const a: uint64 = op.extractUint16(pair, 2);
+    dup
+    intc_1 // 2
+    extract_uint16
+    dup
+    cover 2
+    frame_bury 2
+    // src/core.algo.ts:809
+    // const b: uint64 = op.extractUint16(pair, 6);
+    pushint 6
+    extract_uint16
+    dup
+    frame_bury 3
+    // src/core.algo.ts:810
+    // if (a + b <= h.pageFill) {
+    +
+    dup
+    frame_bury 7
+    frame_dig -3
+    pushint 32
+    extract_uint64
+    <=
+    bz orderRemove_after_if_else@20
+    // src/core.algo.ts:811
+    // const into = orderName(name, op.extractUint16(pair, 0));
+    frame_dig 0
+    dup
+    intc_0 // 0
+    extract_uint16
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    frame_dig 1
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    dig 1
+    swap
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:812
+    // const from = orderName(name, op.extractUint16(pair, 4));
+    uncover 2
+    pushint 4
+    extract_uint16
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    uncover 2
+    swap
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:813
+    // const moved = op.AppBox.extract(app, from, 0, b * w);
+    frame_dig 3
+    frame_dig 8
+    dup
+    cover 3
+    *
+    frame_dig -5
+    dig 2
+    intc_0 // 0
+    uncover 3
+    app_box_extract
+    // src/core.algo.ts:814
+    // op.AppBox.resize(app, into, (a + b) * w);
+    frame_dig 7
+    dup
+    cover 4
+    dig 3
+    *
+    frame_dig -5
+    dig 6
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:815
+    // op.AppBox.replace(app, into, a * w, moved);
+    frame_dig 2
+    uncover 3
+    *
+    frame_dig -5
+    uncover 5
+    uncover 2
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:816
+    // op.AppBox.delete(app, from);
+    frame_dig -5
+    swap
+    app_box_del
+    pop
+    // src/core.algo.ts:817
+    // op.AppBox.replace(app, meta, pairAt + 2, u16(a + b));
+    frame_dig 5
+    dup
+    intc_1 // 2
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/core.algo.ts:817
+    // op.AppBox.replace(app, meta, pairAt + 2, u16(a + b));
+    frame_dig -5
+    dig 6
+    dup
+    cover 4
+    uncover 3
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:818
+    // op.AppBox.splice(app, meta, pairAt + 4, 4, Bytes());
+    swap
+    pushint 4
+    +
+    frame_dig -5
+    dig 2
+    uncover 2
+    pushint 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:819
+    // metaLength -= 4;
+    frame_dig 4
+    pushint 4
+    -
+    // src/core.algo.ts:820
+    // op.AppBox.resize(app, meta, metaLength);
+    frame_dig -5
+    cover 2
+    app_box_resize
+    // src/core.algo.ts:821
+    // pageCount -= 1;
+    swap
+    intc_2 // 1
+    -
+    swap
+
+orderRemove_after_if_else@20:
+    // src/core.algo.ts:824
+    // op.AppBox.replace(app, meta, OFF_COUNT, u32(h.count - n));
+    frame_dig -3
+    pushint 40
+    extract_uint64
+    frame_dig -1
+    -
+    // src/core.algo.ts:110
+    // return op.extract(op.itob(value), 4, 4);
+    itob
+    extract 4 4
+    // src/core.algo.ts:824
+    // op.AppBox.replace(app, meta, OFF_COUNT, u32(h.count - n));
+    frame_dig -5
+    uncover 4
+    dup
+    cover 3
+    pushint 10
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/core.algo.ts:825
+    // op.AppBox.replace(app, meta, OFF_PAGE_COUNT, u16(pageCount));
+    frame_dig -5
+    uncover 2
+    pushint 20
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:826
+    // return ids;
+    frame_dig -3
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+orderRemove_and_contd@13:
+    // src/core.algo.ts:805
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    uncover 5
+    >
+    bnz orderRemove_if_body@14
+    dup
+    frame_bury 5
+    b orderRemove_after_if_else@15
+
+orderRemove_if_body@14:
+    // src/core.algo.ts:805
+    // if (entryAt + 8 > metaLength && entryAt > h.dirOffset) pairAt = entryAt - 4;
+    dup
+    pushint 4
+    -
+    frame_bury 5
+    b orderRemove_after_if_else@15
+
+
+// src/core.algo.ts::get(app: uint64, name: bytes, id: uint64) -> bytes:
+get:
+    // src/core.algo.ts:930
+    // export function get(app: uint64, name: string, id: uint64): bytes {
+    proto 3 1
+    // src/core.algo.ts:931
+    // const slotsPerBox: uint64 = slotsPerBoxOf(app, name);
+    frame_dig -3
+    frame_dig -2
+    callsub slotsPerBoxOf
+    // src/core.algo.ts:932
+    // const box = slotsName(name, id / slotsPerBox);
+    frame_dig -1
+    dig 1
+    /
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    dup
+    cover 3
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 3
+    // src/core.algo.ts:933
+    // const [, found] = op.AppBox.length(app, box);
+    frame_dig -3
+    dig 1
+    app_box_len
+    bury 1
+    // src/core.algo.ts:934
+    // assert(found, "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/core.algo.ts:935
+    // const [k, start, entry] = slot(app, box, id % slotsPerBox);
+    frame_dig -1
+    uncover 2
+    %
+    frame_dig -3
+    cover 2
+    callsub slot
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    dup
+    intc_3 // 8
+    extract_uint64
+    swap
+    pushint 16
+    extract_uint64
+    dupn 2
+    // src/core.algo.ts:936
+    // assert(entry >= LIVE, "ERR:DEAD");
+    intc 4 // 32768
+    >=
+    assert // ERR:DEAD
+    // src/core.algo.ts:938
+    // if ((entry & SPILLED) !== 0) {
+    intc 12 // 16384
+    &
+    bz get_after_if_else@2
+    popn 3
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    frame_dig -1
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:939
+    // const [record, spilled] = op.AppBox.get(app, spillName(name, id));
+    frame_dig -3
+    swap
+    app_box_get
+    // src/core.algo.ts:940
+    // assert(spilled, "ERR:SPILL");
+    assert // ERR:SPILL
+    // src/core.algo.ts:941
+    // return record;
+    swap
+    retsub
+
+get_after_if_else@2:
+    uncover 3
+    pop
+    // src/core.algo.ts:946
+    // 2 + 2 * k + start,
+    intc_1 // 2
+    uncover 3
+    *
+    intc_1 // 2
+    +
+    uncover 2
+    dup
+    cover 2
+    +
+    // src/core.algo.ts:947
+    // (entry & OFFSET) - start,
+    uncover 2
+    intc 7 // 16383
+    &
+    uncover 2
+    -
+    // src/core.algo.ts:943-948
+    // return op.AppBox.extract(
+    //   app,
+    //   box,
+    //   2 + 2 * k + start,
+    //   (entry & OFFSET) - start,
+    // );
+    frame_dig -3
+    cover 3
+    app_box_extract
+    retsub
+
+
+// src/core.algo.ts::idAt(app: uint64, name: bytes, pos: uint64) -> uint64:
+idAt:
+    // src/core.algo.ts:1004
+    // export function idAt(app: uint64, name: string, pos: uint64): uint64 {
+    proto 3 1
+    // src/core.algo.ts:1005
+    // const h = readHeader(app, name);
+    frame_dig -3
+    frame_dig -2
+    callsub readHeader
+    // src/core.algo.ts:1006
+    // assert(pos < h.count, "ERR:OOB");
+    dup
+    pushint 40
+    extract_uint64
+    frame_dig -1
+    >
+    assert // ERR:OOB
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    frame_dig -2
+    concat
+    dup
+    bytec_3 // ".meta"
+    concat
+    // src/core.algo.ts:1008
+    // const [index, rest] = locate(app, meta, h, pos);
+    frame_dig -3
+    dig 1
+    uncover 4
+    frame_dig -1
+    callsub locate
+    dig 1
+    intc_0 // 0
+    extract_uint64
+    uncover 2
+    intc_3 // 8
+    extract_uint64
+    // src/core.algo.ts:1010
+    // op.AppBox.extract(app, meta, h.dirOffset + 4 * index, 2),
+    dig 2
+    pushint 72
+    extract_uint64
+    pushint 4
+    uncover 3
+    *
+    +
+    frame_dig -3
+    uncover 4
+    uncover 2
+    intc_1 // 2
+    app_box_extract
+    // src/core.algo.ts:1009-1011
+    // const pageId: uint64 = op.btoi(
+    //   op.AppBox.extract(app, meta, h.dirOffset + 4 * index, 2),
+    // );
+    btoi
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    uncover 3
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:1016
+    // rest * h.idWidth,
+    uncover 2
+    intc_0 // 0
+    extract_uint64
+    uncover 2
+    dig 1
+    *
+    // src/core.algo.ts:1013-1018
+    // op.AppBox.extract(
+    //   app,
+    //   orderName(name, pageId),
+    //   rest * h.idWidth,
+    //   h.idWidth,
+    // ),
+    frame_dig -3
+    uncover 3
+    uncover 2
+    uncover 3
+    app_box_extract
+    // src/core.algo.ts:1012-1019
+    // return op.btoi(
+    //   op.AppBox.extract(
+    //     app,
+    //     orderName(name, pageId),
+    //     rest * h.idWidth,
+    //     h.idWidth,
+    //   ),
+    // );
+    btoi
+    retsub
+
+
+// src/ordered-list.algo.ts::OrderedList.create[routing]() -> void:
+create:
+    bytec_0 // ""
+    // src/ordered-list.algo.ts:82
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    swap
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 2
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    cover 3
+    // src/index.algo.ts:38
+    // Global.currentApplicationId.id,
+    global CurrentApplicationID
+    dup
+    cover 4
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    uncover 3
+    concat
+    bytec_3 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/core.algo.ts:158
+    // const [, found] = op.AppBox.length(app, meta);
+    app_box_len
+    bury 1
+    // src/core.algo.ts:159
+    // assert(!found, "ERR:EXISTS");
+    !
+    assert // ERR:EXISTS
+    // src/core.algo.ts:160
+    // assert(idWidth === 2 || idWidth === 4, "ERR:IDWIDTH");
+    intc_1 // 2
+    ==
+    bnz create_bool_true@3
+    dup
+    pushint 4
+    ==
+    bz create_bool_false@4
+
+create_bool_true@3:
+    intc_2 // 1
+
+create_bool_merge@5:
+    // src/core.algo.ts:160
+    // assert(idWidth === 2 || idWidth === 4, "ERR:IDWIDTH");
+    assert // ERR:IDWIDTH
+    // src/core.algo.ts:161
+    // assert(sizeHint <= MAX_RECORD, "ERR:SIZE");
+    uncover 4
+    dup
+    intc 10 // 4094
+    <=
+    assert // ERR:SIZE
+    // src/core.algo.ts:163
+    // let slotsPerBox: uint64 = (SLOT_FILL - 2) / (sizeHint + 2);
+    intc_1 // 2
+    +
+    pushint 1534
+    swap
+    /
+    dup
+    bury 6
+    // src/core.algo.ts:164
+    // if (slotsPerBox === 0) slotsPerBox = 1;
+    bnz create_after_if_else@7
+    intc_2 // 1
+    bury 5
+
+create_after_if_else@7:
+    // src/core.algo.ts:165
+    // const pageCap: uint64 = BOX_SIZE / idWidth;
+    intc 6 // 2048
+    dig 1
+    /
+    // src/core.algo.ts:166
+    // const pageFill: uint64 = (pageCap * 3) / 4;
+    dup
+    pushint 3
+    *
+    pushint 4
+    /
+    // src/core.algo.ts:102
+    // return op.extract(op.itob(value), 8 - width, width);
+    uncover 2
+    itob
+    extract 7 1
+    pushbytes 0x01
+    // src/core.algo.ts:172-173
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    swap
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    dig 6
+    itob
+    extract 6 2
+    // src/core.algo.ts:172-174
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    pushbytes 0x0600
+    // src/core.algo.ts:172-175
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 2
+    itob
+    extract 6 2
+    // src/core.algo.ts:172-176
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    //   .concat(u16(pageCap))
+    concat
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    swap
+    itob
+    extract 6 2
+    // src/core.algo.ts:172-177
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    concat
+    // src/core.algo.ts:178
+    // .concat(op.bzero(12))
+    pushint 12
+    bzero
+    // src/core.algo.ts:172-178
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    concat
+    // src/core.algo.ts:179
+    // .concat(u16(HEADER_SIZE + type.length))
+    uncover 3
+    dup
+    cover 2
+    len
+    pushint 24
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:172-179
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    //   .concat(u16(HEADER_SIZE + type.length))
+    concat
+    // src/core.algo.ts:172-180
+    // uint(VERSION, 1)
+    //   .concat(uint(idWidth, 1))
+    //   .concat(u16(slotsPerBox))
+    //   .concat(u16(SLOT_FILL))
+    //   .concat(u16(pageCap))
+    //   .concat(u16(pageFill))
+    //   .concat(op.bzero(12))
+    //   .concat(u16(HEADER_SIZE + type.length))
+    //   .concat(type),
+    swap
+    concat
+    // src/core.algo.ts:169-181
+    // op.AppBox.put(
+    //   app,
+    //   meta,
+    //   uint(VERSION, 1)
+    //     .concat(uint(idWidth, 1))
+    //     .concat(u16(slotsPerBox))
+    //     .concat(u16(SLOT_FILL))
+    //     .concat(u16(pageCap))
+    //     .concat(u16(pageFill))
+    //     .concat(op.bzero(12))
+    //     .concat(u16(HEADER_SIZE + type.length))
+    //     .concat(type),
+    // );
+    app_box_put
+    // src/ordered-list.algo.ts:82
+    // @abimethod()
+    intc_2 // 1
+    return
+
+create_bool_false@4:
+    intc_0 // 0
+    b create_bool_merge@5
+
+
+// src/ordered-list.algo.ts::OrderedList.insert[routing]() -> void:
+insert:
+    intc_0 // 0
+    dupn 2
+    bytec_0 // ""
+    dupn 11
+    // src/ordered-list.algo.ts:96
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    swap
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    swap
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 3
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    uncover 2
+    callsub readHeader
+    // src/ordered-list.algo.ts:99
+    // const reused: uint64 = reuse.length / h.idWidth;
+    swap
+    len
+    dup
+    uncover 2
+    dup
+    intc_0 // 0
+    extract_uint64
+    uncover 2
+    swap
+    /
+    // src/ordered-list.algo.ts:102
+    // 1400 + PER_PAGE * h.pageCount + reused * this.perSlot(h),
+    dig 1
+    pushint 64
+    extract_uint64
+    pushint 28
+    *
+    pushint 1400
+    +
+    uncover 2
+    callsub perSlot
+    pop
+    uncover 2
+    *
+    +
+    // src/ordered-list.algo.ts:53
+    // let n: uint64 = 0;
+    intc_0 // 0
+    // src/ordered-list.algo.ts:54
+    // let at: uint64 = 0;
+    dup
+    cover 5
+
+insert_while_top@2:
+    // src/ordered-list.algo.ts:55
+    // while (at + 2 <= records.length) {
+    dig 5
+    intc_1 // 2
+    +
+    dig 4
+    len
+    dup
+    cover 3
+    <=
+    // src/ordered-list.algo.ts:55-59
+    // while (at + 2 <= records.length) {
+    //   if (n % 16 === 0) ensureBudget(700, OpUpFeeSource.GroupCredit);
+    //   at += 2 + op.extractUint16(records, at);
+    //   n += 1;
+    // }
+    bz insert_after_while@6
+    bury 1
+    // src/ordered-list.algo.ts:56
+    // if (n % 16 === 0) ensureBudget(700, OpUpFeeSource.GroupCredit);
+    dup
+    pushint 16
+    %
+    bnz insert_after_if_else@5
+    pushint 700
+    intc_0 // 0
+    callsub ensure_budget
+
+insert_after_if_else@5:
+    // src/ordered-list.algo.ts:57
+    // at += 2 + op.extractUint16(records, at);
+    dig 3
+    dig 6
+    dup
+    cover 2
+    extract_uint16
+    intc_1 // 2
+    +
+    +
+    bury 6
+    // src/ordered-list.algo.ts:58
+    // n += 1;
+    intc_2 // 1
+    +
+    b insert_while_top@2
+
+insert_after_while@6:
+    // src/ordered-list.algo.ts:103
+    // 165,
+    pushint 165
+    // src/ordered-list.algo.ts:60
+    // ensureBudget(base + perRecord * n, OpUpFeeSource.GroupCredit);
+    *
+    uncover 2
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:69
+    // return core.insert(Global.currentApplicationId.id, name, pos, records, reuse);
+    global CurrentApplicationID
+    dup
+    bury 20
+    // src/core.algo.ts:843
+    // const h = readHeader(app, name);
+    dig 7
+    callsub readHeader
+    dup
+    bury 23
+    // src/core.algo.ts:844
+    // const w: uint64 = h.idWidth;
+    dup
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 2
+    cover 3
+    // src/core.algo.ts:845
+    // assert(pos <= h.count, "ERR:OOB");
+    dup
+    pushint 40
+    extract_uint64
+    dig 9
+    >=
+    assert // ERR:OOB
+    // src/core.algo.ts:846
+    // assert(reused.length % w === 0, "ERR:DATALEN");
+    dig 4
+    dig 2
+    %
+    !
+    assert // ERR:DATALEN
+    // src/core.algo.ts:847
+    // const maxId: uint64 = w === 2 ? 65536 : 4294967296;
+    swap
+    intc_1 // 2
+    ==
+    intc 13 // 4294967296
+    intc 9 // 65536
+    uncover 2
+    select
+    bury 14
+    // src/core.algo.ts:849
+    // let slotHigh: uint64 = h.slotHigh;
+    pushint 48
+    extract_uint64
+    bury 10
+    // src/core.algo.ts:850
+    // let at: uint64 = 0;
+    intc_0 // 0
+    bury 6
+    // src/core.algo.ts:851
+    // let r: uint64 = 0;
+    intc_0 // 0
+
+insert_while_top@9:
+    // src/core.algo.ts:852
+    // while (r < reused.length) {
+    dup
+    dig 4
+    <
+    // src/core.algo.ts:852-866
+    // while (r < reused.length) {
+    //   assert(at + 2 <= records.length, "ERR:DATALEN");
+    //   const length: uint64 = op.extractUint16(records, at);
+    //   at += 2;
+    //   assert(
+    //     length <= MAX_RECORD && at + length <= records.length,
+    //     "ERR:DATALEN",
+    //   );
+    //   const id: uint64 = op.btoi(op.extract(reused, r, w));
+    //   assert(id < maxId, "ERR:IDFULL");
+    //   reuse(app, name, h, id, op.substring(records, at, at + length));
+    //   if (id >= slotHigh) slotHigh = id + 1;
+    //   at += length;
+    //   r += w;
+    // }
+    bz insert_after_while@39
+    // src/core.algo.ts:853
+    // assert(at + 2 <= records.length, "ERR:DATALEN");
+    dig 6
+    dup
+    intc_1 // 2
+    +
+    dup
+    cover 4
+    dig 3
+    <=
+    assert // ERR:DATALEN
+    // src/core.algo.ts:854
+    // const length: uint64 = op.extractUint16(records, at);
+    dig 6
+    swap
+    extract_uint16
+    dup
+    bury 17
+    // src/core.algo.ts:857
+    // length <= MAX_RECORD && at + length <= records.length,
+    intc 10 // 4094
+    <=
+    bz insert_bool_false@13
+    dig 2
+    dig 16
+    +
+    dig 2
+    <=
+    bz insert_bool_false@13
+    intc_2 // 1
+
+insert_bool_merge@14:
+    // src/core.algo.ts:856-859
+    // assert(
+    //   length <= MAX_RECORD && at + length <= records.length,
+    //   "ERR:DATALEN",
+    // );
+    assert // ERR:DATALEN
+    // src/core.algo.ts:860
+    // const id: uint64 = op.btoi(op.extract(reused, r, w));
+    dig 6
+    dig 1
+    dig 5
+    extract3
+    btoi
+    dup
+    bury 19
+    // src/core.algo.ts:861
+    // assert(id < maxId, "ERR:IDFULL");
+    dup
+    dig 16
+    <
+    assert // ERR:IDFULL
+    // src/core.algo.ts:862
+    // reuse(app, name, h, id, op.substring(records, at, at + length));
+    uncover 3
+    dup
+    dig 17
+    +
+    dup
+    bury 10
+    dig 7
+    cover 2
+    substring3
+    dup
+    cover 2
+    bury 25
+    // src/core.algo.ts:414
+    // const box = slotsName(name, id / h.slotsPerBox);
+    dig 25
+    intc_3 // 8
+    extract_uint64
+    dup2
+    /
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    dig 13
+    concat
+    dup
+    bury 27
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 6
+    // src/core.algo.ts:415
+    // const index: uint64 = id % h.slotsPerBox;
+    cover 2
+    %
+    cover 4
+    // src/core.algo.ts:416
+    // const length: uint64 = record.length;
+    swap
+    len
+    bury 18
+    // src/core.algo.ts:417
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 23
+    swap
+    app_box_len
+    dup
+    cover 2
+    cover 3
+    bury 16
+    // src/core.algo.ts:418
+    // let k: uint64 = 0;
+    intc_0 // 0
+    bury 20
+    // src/core.algo.ts:419
+    // if (found) k = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    bz insert_after_if_else@16
+    dig 23
+    dig 5
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    bury 19
+
+insert_after_if_else@16:
+    // src/core.algo.ts:421
+    // if (index < k) {
+    dig 3
+    dig 19
+    <
+    bz insert_after_if_else@22
+    bury 1
+    // src/core.algo.ts:424
+    // op.AppBox.extract(app, box, 2 + 2 * index, 2),
+    intc_1 // 2
+    dig 3
+    *
+    intc_1 // 2
+    +
+    dup
+    cover 7
+    dig 24
+    dig 5
+    uncover 2
+    intc_1 // 2
+    app_box_extract
+    // src/core.algo.ts:423-425
+    // const start: uint64 = op.btoi(
+    //   op.AppBox.extract(app, box, 2 + 2 * index, 2),
+    // );
+    btoi
+    dup
+    cover 3
+    // src/core.algo.ts:426
+    // assert(start < LIVE, "ERR:INUSE");
+    intc 4 // 32768
+    <
+    assert // ERR:INUSE
+    // src/core.algo.ts:427
+    // if (size + length <= BOX_SIZE) {
+    dig 15
+    dig 19
+    +
+    dup
+    bury 15
+    intc 6 // 2048
+    <=
+    bz insert_else_body@21
+    // src/core.algo.ts:428
+    // if (length > 0) {
+    dig 18
+    bz insert_after_if_else@20
+    // src/core.algo.ts:429
+    // op.AppBox.resize(app, box, size + length);
+    dig 24
+    dup
+    dig 6
+    dup
+    cover 3
+    dig 17
+    app_box_resize
+    // src/core.algo.ts:430
+    // op.AppBox.splice(app, box, 2 + 2 * k + start, 0, record);
+    intc_1 // 2
+    dig 22
+    *
+    intc_1 // 2
+    +
+    dig 5
+    +
+    swap
+    cover 2
+    intc_0 // 0
+    dig 30
+    app_box_splice
+
+insert_after_if_else@20:
+    // src/core.algo.ts:432
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + start + length));
+    intc 4 // 32768
+    uncover 3
+    +
+    dig 18
+    dup
+    cover 2
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:432
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + start + length));
+    dig 25
+    dup
+    cover 2
+    uncover 7
+    dup
+    cover 4
+    uncover 11
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:433
+    // shift(app, box, index + 1, k, length, true);
+    uncover 5
+    intc_2 // 1
+    +
+    swap
+    cover 2
+    dig 19
+    uncover 4
+    intc_2 // 1
+    callsub shift
+
+insert_after_inlined_src/core.algo.ts::reuse@36:
+    // src/core.algo.ts:863
+    // if (id >= slotHigh) slotHigh = id + 1;
+    dig 16
+    dig 11
+    >=
+    bz insert_after_if_else@38
+    dig 16
+    intc_2 // 1
+    +
+    bury 11
+
+insert_after_if_else@38:
+    // src/core.algo.ts:865
+    // r += w;
+    dig 2
+    +
+    b insert_while_top@9
+
+insert_else_body@21:
+    uncover 3
+    pop
+    // src/core.algo.ts:435
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + SPILLED + start));
+    intc 8 // 49152
+    uncover 3
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:435
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + SPILLED + start));
+    dig 23
+    dup
+    cover 2
+    uncover 5
+    uncover 8
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 22
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dig 18
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:436
+    // op.AppBox.put(app, spillName(name, id), record);
+    dig 24
+    app_box_put
+    b insert_after_inlined_src/core.algo.ts::reuse@36
+
+insert_after_if_else@22:
+    // src/core.algo.ts:442
+    // const body: uint64 = found ? size - 2 - 2 * k : 0;
+    dig 1
+    bz insert_ternary_false@24
+    dig 14
+    intc_1 // 2
+    -
+    intc_1 // 2
+    dig 20
+    *
+    -
+    bury 23
+
+insert_ternary_merge@25:
+    // src/core.algo.ts:443
+    // const base: uint64 = found ? size : 2;
+    intc_1 // 2
+    dig 15
+    dig 3
+    select
+    // src/core.algo.ts:444
+    // const pad: uint64 = index - k;
+    dig 4
+    dig 20
+    -
+    // src/core.algo.ts:445
+    // const inline: boolean = base + 2 * pad + 2 + length <= BOX_SIZE;
+    intc_1 // 2
+    dig 1
+    *
+    uncover 2
+    +
+    intc_1 // 2
+    +
+    dig 19
+    +
+    intc 6 // 2048
+    <=
+    dup
+    cover 6
+    // src/core.algo.ts:446
+    // const added = lanes(body, pad).concat(
+    dig 25
+    uncover 2
+    callsub lanes
+    swap
+    // src/core.algo.ts:447
+    // inline ? u16(LIVE + body + length) : u16(LIVE + SPILLED + body),
+    bz insert_ternary_false@27
+    intc 4 // 32768
+    dig 25
+    +
+    dig 20
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+
+insert_ternary_merge@28:
+    // src/core.algo.ts:446-448
+    // const added = lanes(body, pad).concat(
+    //   inline ? u16(LIVE + body + length) : u16(LIVE + SPILLED + body),
+    // );
+    concat
+    // src/core.algo.ts:449
+    // if (!inline) op.AppBox.put(app, spillName(name, id), record);
+    dig 5
+    bnz insert_after_if_else@30
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 26
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dig 22
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:449
+    // if (!inline) op.AppBox.put(app, spillName(name, id), record);
+    dig 26
+    swap
+    dig 29
+    app_box_put
+
+insert_after_if_else@30:
+    // src/core.algo.ts:450
+    // if (!found) {
+    uncover 2
+    bnz insert_after_if_else@32
+    // src/core.algo.ts:454
+    // u16(index + 1)
+    uncover 3
+    intc_2 // 1
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:454-455
+    // u16(index + 1)
+    //   .concat(added)
+    swap
+    concat
+    // src/core.algo.ts:456
+    // .concat(inline ? record : Bytes()),
+    bytec_0 // 0x
+    dig 26
+    uncover 5
+    select
+    // src/core.algo.ts:454-456
+    // u16(index + 1)
+    //   .concat(added)
+    //   .concat(inline ? record : Bytes()),
+    concat
+    // src/core.algo.ts:451-457
+    // op.AppBox.put(
+    //   app,
+    //   box,
+    //   u16(index + 1)
+    //     .concat(added)
+    //     .concat(inline ? record : Bytes()),
+    // );
+    dig 22
+    uncover 4
+    uncover 2
+    app_box_put
+    // src/core.algo.ts:862
+    // reuse(app, name, h, id, op.substring(records, at, at + length));
+    b insert_after_inlined_src/core.algo.ts::reuse@36
+
+insert_after_if_else@32:
+    // src/core.algo.ts:460
+    // const grown: uint64 = size + added.length + (inline ? length : 0);
+    dup
+    len
+    dig 16
+    +
+    intc_0 // 0
+    dig 20
+    uncover 7
+    dup
+    cover 4
+    select
+    +
+    dup
+    bury 24
+    // src/core.algo.ts:461
+    // op.AppBox.resize(app, box, grown);
+    dig 25
+    dup
+    cover 2
+    dig 8
+    dup
+    cover 4
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:462
+    // op.AppBox.splice(app, box, 2 + 2 * k, 0, added);
+    intc_1 // 2
+    dig 22
+    *
+    intc_1 // 2
+    +
+    swap
+    cover 2
+    intc_0 // 0
+    uncover 5
+    app_box_splice
+    // src/core.algo.ts:463
+    // if (inline && length > 0) {
+    bz insert_after_if_else@35
+    dig 16
+    bz insert_after_if_else@35
+    // src/core.algo.ts:464
+    // op.AppBox.replace(app, box, grown - length, record);
+    dig 20
+    dig 17
+    -
+    dig 23
+    dig 5
+    uncover 2
+    dig 27
+    app_box_replace
+
+insert_after_if_else@35:
+    // src/core.algo.ts:466
+    // op.AppBox.replace(app, box, 0, u16(index + 1));
+    uncover 2
+    intc_2 // 1
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:466
+    // op.AppBox.replace(app, box, 0, u16(index + 1));
+    dig 22
+    uncover 4
+    intc_0 // 0
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:862
+    // reuse(app, name, h, id, op.substring(records, at, at + length));
+    b insert_after_inlined_src/core.algo.ts::reuse@36
+
+insert_ternary_false@27:
+    // src/core.algo.ts:447
+    // inline ? u16(LIVE + body + length) : u16(LIVE + SPILLED + body),
+    intc 8 // 49152
+    dig 25
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    b insert_ternary_merge@28
+
+insert_ternary_false@24:
+    // src/core.algo.ts:442
+    // const body: uint64 = found ? size - 2 - 2 * k : 0;
+    intc_0 // 0
+    bury 23
+    b insert_ternary_merge@25
+
+insert_bool_false@13:
+    intc_0 // 0
+    b insert_bool_merge@14
+
+insert_after_while@39:
+    pop
+    bury 1
+    bury 1
+    // src/core.algo.ts:339
+    // const maxId: uint64 = h.idWidth === 2 ? 65536 : 4294967296;
+    dig 20
+    dup
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 5
+    intc_1 // 2
+    ==
+    intc 13 // 4294967296
+    intc 9 // 65536
+    uncover 2
+    select
+    bury 13
+    // src/core.algo.ts:341
+    // let slotBox: uint64 = id / h.slotsPerBox;
+    intc_3 // 8
+    extract_uint64
+    dup
+    cover 4
+    dig 10
+    swap
+    /
+    dup
+    cover 6
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    dig 10
+    concat
+    dup
+    bury 24
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    dup
+    cover 7
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 2
+    // src/core.algo.ts:344
+    // let k: uint64 = 0;
+    intc_0 // 0
+    bury 19
+    // src/core.algo.ts:345
+    // let body: uint64 = 0;
+    intc_0 // 0
+    bury 23
+    // src/core.algo.ts:346
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 23
+    swap
+    app_box_len
+    swap
+    bury 15
+    // src/core.algo.ts:347
+    // if (found) {
+    bz insert_after_if_else@41
+    // src/core.algo.ts:348
+    // k = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    dig 22
+    dig 2
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    dup
+    bury 19
+    // src/core.algo.ts:349
+    // body = size - 2 - 2 * k;
+    dig 14
+    intc_1 // 2
+    -
+    intc_1 // 2
+    uncover 2
+    *
+    -
+    bury 22
+
+insert_after_if_else@41:
+    // src/core.algo.ts:351
+    // assert(id % h.slotsPerBox === k, "ERR:SLOTS");
+    dig 12
+    dup
+    dig 6
+    %
+    dig 19
+    ==
+    assert // ERR:SLOTS
+    // src/core.algo.ts:354
+    // let entries = Bytes();
+    bytec_0 // 0x
+    cover 2
+    // src/core.algo.ts:355
+    // let data = Bytes();
+    bytec_0 // 0x
+    cover 3
+    // src/core.algo.ts:356
+    // let ids = Bytes();
+    bytec_0 // 0x
+    cover 2
+    bury 22
+
+insert_while_top@42:
+    // src/core.algo.ts:358
+    // while (at < records.length) {
+    dig 11
+    dig 1
+    <
+    // src/core.algo.ts:358-397
+    // while (at < records.length) {
+    //   assert(at + 2 <= records.length, "ERR:DATALEN");
+    //   const length: uint64 = op.extractUint16(records, at);
+    //   at += 2;
+    //   assert(
+    //     length <= MAX_RECORD && at + length <= records.length,
+    //     "ERR:DATALEN",
+    //   );
+    //   const spills: boolean = length + 4 > BOX_SIZE;
+    //   const inline: uint64 = spills ? 0 : length;
+    //   const pending: uint64 = k + entries.length / 2;
+    //   if (
+    //     pending >= h.slotsPerBox ||
+    //     (pending > 0 &&
+    //       2 * pending + 4 + body + data.length + inline > h.slotFill)
+    //   ) {
+    //     flush(app, box, k, body, entries, data);
+    //     slotBox += 1;
+    //     box = slotsName(name, slotBox);
+    //     id = slotBox * h.slotsPerBox;
+    //     k = 0;
+    //     body = 0;
+    //     entries = Bytes();
+    //     data = Bytes();
+    //   }
+    //   assert(id < maxId, "ERR:IDFULL");
+    // 
+    //   const record = op.substring(records, at, at + length);
+    //   const end: uint64 = body + data.length + inline;
+    //   if (spills) {
+    //     op.AppBox.put(app, spillName(name, id), record);
+    //     entries = entries.concat(u16(LIVE + SPILLED + end));
+    //   } else {
+    //     data = data.concat(record);
+    //     entries = entries.concat(u16(LIVE + end));
+    //   }
+    //   ids = ids.concat(uint(id, h.idWidth));
+    //   at += length;
+    //   id += 1;
+    // }
+    bz insert_after_while@55
+    // src/core.algo.ts:359
+    // assert(at + 2 <= records.length, "ERR:DATALEN");
+    dig 11
+    dup
+    intc_1 // 2
+    +
+    dup
+    cover 3
+    dig 2
+    <=
+    assert // ERR:DATALEN
+    // src/core.algo.ts:360
+    // const length: uint64 = op.extractUint16(records, at);
+    dig 7
+    swap
+    extract_uint16
+    dup
+    bury 22
+    // src/core.algo.ts:363
+    // length <= MAX_RECORD && at + length <= records.length,
+    intc 10 // 4094
+    <=
+    bz insert_bool_false@46
+    dig 1
+    dig 21
+    +
+    dig 1
+    <=
+    bz insert_bool_false@46
+    intc_2 // 1
+
+insert_bool_merge@47:
+    // src/core.algo.ts:362-365
+    // assert(
+    //   length <= MAX_RECORD && at + length <= records.length,
+    //   "ERR:DATALEN",
+    // );
+    assert // ERR:DATALEN
+    // src/core.algo.ts:366
+    // const spills: boolean = length + 4 > BOX_SIZE;
+    dig 20
+    dup
+    pushint 4
+    +
+    intc 6 // 2048
+    >
+    dup
+    cover 10
+    // src/core.algo.ts:367
+    // const inline: uint64 = spills ? 0 : length;
+    intc_0 // 0
+    swap
+    select
+    cover 7
+    // src/core.algo.ts:368
+    // const pending: uint64 = k + entries.length / 2;
+    dig 3
+    len
+    intc_1 // 2
+    /
+    dig 24
+    +
+    dup
+    bury 22
+    // src/core.algo.ts:370
+    // pending >= h.slotsPerBox ||
+    dig 11
+    >=
+    // src/core.algo.ts:370-372
+    // pending >= h.slotsPerBox ||
+    // (pending > 0 &&
+    //   2 * pending + 4 + body + data.length + inline > h.slotFill)
+    bnz insert_if_body@50
+    // src/core.algo.ts:371-372
+    // (pending > 0 &&
+    //   2 * pending + 4 + body + data.length + inline > h.slotFill)
+    dig 20
+    bz insert_after_if_else@51
+    // src/core.algo.ts:372
+    // 2 * pending + 4 + body + data.length + inline > h.slotFill)
+    intc_1 // 2
+    dig 21
+    *
+    pushint 4
+    +
+    dig 28
+    +
+    dig 5
+    len
+    +
+    dig 8
+    +
+    dig 32
+    pushint 16
+    extract_uint64
+    >
+    // src/core.algo.ts:371-372
+    // (pending > 0 &&
+    //   2 * pending + 4 + body + data.length + inline > h.slotFill)
+    bz insert_after_if_else@51
+
+insert_if_body@50:
+    // src/core.algo.ts:374
+    // flush(app, box, k, body, entries, data);
+    dig 28
+    uncover 6
+    dig 24
+    dig 29
+    uncover 7
+    uncover 8
+    callsub flush
+    // src/core.algo.ts:375
+    // slotBox += 1;
+    uncover 10
+    intc_2 // 1
+    +
+    dup
+    cover 11
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dup
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    dig 11
+    swap
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    cover 4
+    // src/core.algo.ts:377
+    // id = slotBox * h.slotsPerBox;
+    dig 9
+    *
+    bury 23
+    // src/core.algo.ts:378
+    // k = 0;
+    intc_0 // 0
+    bury 22
+    // src/core.algo.ts:379
+    // body = 0;
+    intc_0 // 0
+    bury 26
+    // src/core.algo.ts:380
+    // entries = Bytes();
+    bytec_0 // 0x
+    cover 3
+    // src/core.algo.ts:381
+    // data = Bytes();
+    bytec_0 // 0x
+    cover 4
+
+insert_after_if_else@51:
+    // src/core.algo.ts:383
+    // assert(id < maxId, "ERR:IDFULL");
+    dig 24
+    dig 22
+    <
+    assert // ERR:IDFULL
+    // src/core.algo.ts:385
+    // const record = op.substring(records, at, at + length);
+    swap
+    dup
+    dig 23
+    +
+    dup
+    bury 16
+    dig 7
+    cover 2
+    substring3
+    bury 30
+    // src/core.algo.ts:386
+    // const end: uint64 = body + data.length + inline;
+    dig 3
+    len
+    dig 27
+    +
+    uncover 7
+    +
+    // src/core.algo.ts:387
+    // if (spills) {
+    uncover 8
+    bz insert_else_body@53
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 27
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    dig 23
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:388
+    // op.AppBox.put(app, spillName(name, id), record);
+    dig 27
+    swap
+    dig 30
+    app_box_put
+    // src/core.algo.ts:389
+    // entries = entries.concat(u16(LIVE + SPILLED + end));
+    intc 8 // 49152
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:389
+    // entries = entries.concat(u16(LIVE + SPILLED + end));
+    uncover 3
+    swap
+    concat
+    cover 2
+
+insert_after_if_else@54:
+    // src/core.algo.ts:102
+    // return op.extract(op.itob(value), 8 - width, width);
+    dig 21
+    dup
+    itob
+    intc_3 // 8
+    dig 11
+    dup
+    cover 3
+    -
+    uncover 2
+    extract3
+    // src/core.algo.ts:394
+    // ids = ids.concat(uint(id, h.idWidth));
+    uncover 3
+    swap
+    concat
+    cover 2
+    // src/core.algo.ts:396
+    // id += 1;
+    intc_2 // 1
+    +
+    bury 22
+    b insert_while_top@42
+
+insert_else_body@53:
+    // src/core.algo.ts:391
+    // data = data.concat(record);
+    uncover 4
+    dig 28
+    concat
+    cover 4
+    // src/core.algo.ts:392
+    // entries = entries.concat(u16(LIVE + end));
+    intc 4 // 32768
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:392
+    // entries = entries.concat(u16(LIVE + end));
+    uncover 3
+    swap
+    concat
+    cover 2
+    b insert_after_if_else@54
+
+insert_bool_false@46:
+    intc_0 // 0
+    b insert_bool_merge@47
+
+insert_after_while@55:
+    pop
+    uncover 4
+    pop
+    uncover 5
+    pop
+    uncover 5
+    pop
+    uncover 5
+    pop
+    uncover 5
+    pop
+    // src/core.algo.ts:398
+    // flush(app, box, k, body, entries, data);
+    dig 19
+    uncover 4
+    dig 15
+    dig 20
+    uncover 5
+    uncover 6
+    callsub flush
+    // src/core.algo.ts:399
+    // return [ids, ids.length > 0 ? id : slotHigh];
+    dup
+    len
+    dig 7
+    dig 14
+    dig 2
+    select
+    swap
+    itob
+    extract 6 2
+    uncover 2
+    concat
+    swap
+    itob
+    pushbytes 0x000a
+    swap
+    concat
+    swap
+    concat
+    // src/core.algo.ts:867
+    // const [fresh, high] = allocate(app, name, h, slotHigh, records, at);
+    dup
+    intc_0 // 0
+    extract_uint16
+    dig 1
+    len
+    dig 2
+    cover 2
+    substring3
+    extract 2 0
+    swap
+    intc_1 // 2
+    extract_uint64
+    bury 14
+    // src/core.algo.ts:868
+    // const ids = reused.concat(fresh);
+    concat
+    dup
+    // src/core.algo.ts:869
+    // if (ids.length > 0) orderInsert(app, name, h, pos, ids, high);
+    len
+    dup
+    bz insert_after_if_else@57
+    dig 16
+    dig 5
+    dig 21
+    dig 6
+    dig 5
+    dig 18
+    callsub orderInsert
+    pop
+
+insert_after_if_else@57:
+    // src/ordered-list.algo.ts:96
+    // @abimethod()
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.remove[routing]() -> void:
+remove:
+    bytec_0 // ""
+    dup
+    // src/ordered-list.algo.ts:109
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 3
+    // src/ordered-list.algo.ts:111
+    // const app = Global.currentApplicationId.id;
+    global CurrentApplicationID
+    dup
+    cover 5
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 4
+    callsub readHeader
+    dup
+    cover 5
+    // src/ordered-list.algo.ts:113
+    // ensureBudget(1800 + PER_PAGE * h.pageCount, OpUpFeeSource.GroupCredit);
+    dup
+    pushint 64
+    extract_uint64
+    pushint 28
+    *
+    pushint 1800
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/core.algo.ts:902
+    // return orderRemove(app, name, readHeader(app, name), pos, n);
+    dig 1
+    dig 5
+    callsub readHeader
+    uncover 2
+    uncover 5
+    uncover 2
+    uncover 5
+    uncover 5
+    callsub orderRemove
+    pop
+    cover 2
+    // src/ordered-list.algo.ts:117
+    // const step: uint64 = FREE_STEP * h.idWidth;
+    intc_0 // 0
+    extract_uint64
+    pushint 16
+    *
+    // src/ordered-list.algo.ts:118
+    // let at: uint64 = 0;
+    intc_0 // 0
+
+remove_while_top@2:
+    // src/ordered-list.algo.ts:119
+    // while (at < ids.length) {
+    dig 3
+    len
+    dup
+    bury 9
+    dig 1
+    >
+    // src/ordered-list.algo.ts:119-128
+    // while (at < ids.length) {
+    //   let end: uint64 = at + step;
+    //   if (end > ids.length) end = ids.length;
+    //   ensureBudget(
+    //     600 + ((end - at) / h.idWidth) * this.perSlot(h),
+    //     OpUpFeeSource.GroupCredit,
+    //   );
+    //   release(app, name, op.substring(ids, at, end));
+    //   at = end;
+    // }
+    bz remove_after_while@6
+    // src/ordered-list.algo.ts:120
+    // let end: uint64 = at + step;
+    dup
+    dig 2
+    +
+    dup
+    bury 10
+    // src/ordered-list.algo.ts:121
+    // if (end > ids.length) end = ids.length;
+    dig 8
+    >
+    bnz remove_after_if_else@5
+    dig 8
+    bury 8
+
+remove_after_if_else@5:
+    // src/ordered-list.algo.ts:123
+    // 600 + ((end - at) / h.idWidth) * this.perSlot(h),
+    dig 7
+    dup
+    uncover 2
+    dup
+    cover 2
+    -
+    uncover 4
+    dup
+    cover 2
+    intc_0 // 0
+    extract_uint64
+    /
+    swap
+    callsub perSlot
+    cover 5
+    *
+    intc 11 // 600
+    +
+    // src/ordered-list.algo.ts:124
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/ordered-list.algo.ts:122-125
+    // ensureBudget(
+    //   600 + ((end - at) / h.idWidth) * this.perSlot(h),
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:126
+    // release(app, name, op.substring(ids, at, end));
+    dig 4
+    swap
+    dig 2
+    substring3
+    // src/core.algo.ts:907
+    // free(app, name, readHeader(app, name), ids);
+    dig 6
+    dup
+    dig 9
+    dup
+    cover 3
+    callsub readHeader
+    swap
+    cover 2
+    uncover 3
+    callsub free
+    pop
+    b remove_while_top@2
+
+remove_after_while@6:
+    popn 2
+    bury 1
+    // src/ordered-list.algo.ts:129
+    // return h.count - n;
+    pushint 40
+    extract_uint64
+    swap
+    -
+    // src/ordered-list.algo.ts:109
+    // @abimethod()
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.removeId[routing]() -> void:
+removeId:
+    // src/ordered-list.algo.ts:136
+    // @abimethod({ name: "remove_id" })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 3
+    callsub readHeader
+    // src/ordered-list.algo.ts:140
+    // 1800 + 2 * PER_PAGE * h.pageCount + this.perSlot(h),
+    dup
+    pushint 64
+    extract_uint64
+    pushint 56
+    *
+    pushint 1800
+    +
+    swap
+    callsub perSlot
+    pop
+    +
+    // src/ordered-list.algo.ts:141
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/ordered-list.algo.ts:139-142
+    // ensureBudget(
+    //   1800 + 2 * PER_PAGE * h.pageCount + this.perSlot(h),
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/index.algo.ts:105
+    // return core.idAt(Global.currentApplicationId.id, name, pos);
+    global CurrentApplicationID
+    dig 3
+    dig 2
+    callsub idAt
+    // src/ordered-list.algo.ts:143
+    // assert(list.idAt(name, pos) === id, "ERR:HINT");
+    uncover 2
+    ==
+    assert // ERR:HINT
+    // src/index.algo.ts:79
+    // return core.remove(Global.currentApplicationId.id, name, pos, n);
+    global CurrentApplicationID
+    // src/core.algo.ts:885
+    // const h = readHeader(app, name);
+    dup
+    dig 3
+    callsub readHeader
+    // src/core.algo.ts:886
+    // free(app, name, h, orderRemove(app, name, h, pos, n));
+    dig 1
+    dig 4
+    dig 2
+    uncover 5
+    // src/ordered-list.algo.ts:144
+    // return list.remove(name, pos, 1);
+    intc_2 // 1
+    // src/core.algo.ts:886
+    // free(app, name, h, orderRemove(app, name, h, pos, n));
+    callsub orderRemove
+    pop
+    uncover 2
+    cover 3
+    callsub free
+    // src/core.algo.ts:887
+    // return h.count - n;
+    pushint 40
+    extract_uint64
+    // src/ordered-list.algo.ts:144
+    // return list.remove(name, pos, 1);
+    intc_2 // 1
+    // src/core.algo.ts:887
+    // return h.count - n;
+    -
+    // src/ordered-list.algo.ts:136
+    // @abimethod({ name: "remove_id" })
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.move[routing]() -> void:
+move:
+    // src/ordered-list.algo.ts:148
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    cover 2
+    txna ApplicationArgs 4
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 3
+    // src/ordered-list.algo.ts:150
+    // ensureBudget(2400 + 2 * this.walk(name), OpUpFeeSource.GroupCredit);
+    dig 1
+    callsub walk
+    intc_1 // 2
+    *
+    pushint 2400
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:87
+    // core.move(Global.currentApplicationId.id, name, from, to, n);
+    global CurrentApplicationID
+    dup
+    cover 4
+    // src/core.algo.ts:921
+    // const h = readHeader(app, name);
+    uncover 2
+    callsub readHeader
+    dup
+    cover 3
+    // src/core.algo.ts:922
+    // assert(from + n <= h.count && to + n <= h.count, "ERR:OOB");
+    cover 2
+    +
+    swap
+    pushint 40
+    extract_uint64
+    dup
+    cover 2
+    <=
+    bz move_bool_false@4
+    dig 4
+    dig 4
+    +
+    dig 1
+    <=
+    bz move_bool_false@4
+    intc_2 // 1
+
+move_bool_merge@5:
+    // src/core.algo.ts:922
+    // assert(from + n <= h.count && to + n <= h.count, "ERR:OOB");
+    assert // ERR:OOB
+    // src/core.algo.ts:923
+    // if (n === 0 || from === to) return;
+    dig 3
+    bz move_after_inlined_src/core.algo.ts::move@8
+    dig 5
+    dig 5
+    ==
+    bnz move_after_inlined_src/core.algo.ts::move@8
+    // src/core.algo.ts:924
+    // const ids = orderRemove(app, name, h, from, n);
+    dig 2
+    dup
+    dig 8
+    dup
+    cover 3
+    dig 5
+    dig 10
+    dig 9
+    callsub orderRemove
+    pop
+    cover 2
+    // src/core.algo.ts:925
+    // const after = readHeader(app, name);
+    dup
+    dig 2
+    callsub readHeader
+    // src/core.algo.ts:926
+    // orderInsert(app, name, after, to, ids, after.slotHigh);
+    dup
+    pushint 48
+    extract_uint64
+    uncover 2
+    uncover 3
+    uncover 3
+    dig 9
+    uncover 5
+    uncover 5
+    callsub orderInsert
+    pop
+
+move_after_inlined_src/core.algo.ts::move@8:
+    // src/ordered-list.algo.ts:148
+    // @abimethod()
+    intc_2 // 1
+    return
+
+move_bool_false@4:
+    intc_0 // 0
+    b move_bool_merge@5
+
+
+// src/ordered-list.algo.ts::OrderedList.set[routing]() -> void:
+set:
+    bytec_0 // ""
+    // src/ordered-list.algo.ts:155
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 4
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 2
+    callsub readHeader
+    // src/ordered-list.algo.ts:158
+    // 600 + this.perSlot(this.header(name)),
+    callsub perSlot
+    pop
+    intc 11 // 600
+    +
+    // src/ordered-list.algo.ts:159
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/ordered-list.algo.ts:157-160
+    // ensureBudget(
+    //   600 + this.perSlot(this.header(name)),
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/index.algo.ts:100
+    // core.set(Global.currentApplicationId.id, name, id, record);
+    global CurrentApplicationID
+    dup
+    cover 5
+    // src/core.algo.ts:963
+    // const slotsPerBox: uint64 = slotsPerBoxOf(app, name);
+    dup
+    dig 3
+    callsub slotsPerBoxOf
+    // src/core.algo.ts:964
+    // const length: uint64 = record.length;
+    uncover 2
+    len
+    dup
+    cover 5
+    // src/core.algo.ts:965
+    // assert(length <= MAX_RECORD, "ERR:DATALEN");
+    intc 10 // 4094
+    <=
+    assert // ERR:DATALEN
+    // src/core.algo.ts:966
+    // const box = slotsName(name, id / slotsPerBox);
+    dig 3
+    dig 1
+    /
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    uncover 4
+    concat
+    dup
+    cover 6
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 7
+    // src/core.algo.ts:967
+    // const index: uint64 = id % slotsPerBox;
+    uncover 3
+    uncover 2
+    %
+    dup
+    cover 2
+    cover 5
+    // src/core.algo.ts:968
+    // const [size, found] = op.AppBox.length(app, box);
+    dig 2
+    dig 1
+    app_box_len
+    swap
+    cover 4
+    // src/core.algo.ts:969
+    // assert(found, "ERR:DEAD");
+    assert // ERR:DEAD
+    // src/core.algo.ts:970
+    // const [k, start, entry] = slot(app, box, index);
+    swap
+    callsub slot
+    dup
+    intc_0 // 0
+    extract_uint64
+    cover 4
+    dup
+    intc_3 // 8
+    extract_uint64
+    cover 2
+    pushint 16
+    extract_uint64
+    dupn 2
+    // src/core.algo.ts:971
+    // assert(entry >= LIVE, "ERR:DEAD");
+    intc 4 // 32768
+    >=
+    assert // ERR:DEAD
+    // src/core.algo.ts:973
+    // if ((entry & SPILLED) !== 0) {
+    intc 12 // 16384
+    &
+    bz set_after_if_else@3
+    popn 4
+    bury 1
+    bury 1
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:975
+    // op.AppBox.delete(app, spill);
+    dig 2
+    dup
+    cover 2
+    dig 1
+    app_box_del
+    pop
+    // src/core.algo.ts:976
+    // op.AppBox.put(app, spill, record);
+    dig 4
+    app_box_put
+
+set_after_inlined_src/core.algo.ts::set@11:
+    // src/ordered-list.algo.ts:155
+    // @abimethod()
+    intc_2 // 1
+    return
+
+set_after_if_else@3:
+    // src/core.algo.ts:979
+    // const at: uint64 = 2 + 2 * k + start;
+    intc_1 // 2
+    dig 6
+    *
+    intc_1 // 2
+    +
+    dig 3
+    dup
+    cover 2
+    +
+    bury 13
+    // src/core.algo.ts:980
+    // const old: uint64 = (entry & OFFSET) - start;
+    swap
+    intc 7 // 16383
+    &
+    swap
+    -
+    dup
+    // src/core.algo.ts:981
+    // if (length === old) {
+    dig 4
+    ==
+    bz set_else_body@6
+    popn 3
+    bury 1
+    bury 1
+    bury 1
+    bury 1
+    // src/core.algo.ts:982
+    // if (length > 0) op.AppBox.replace(app, box, at, record);
+    bz set_after_inlined_src/core.algo.ts::set@11
+    dup2
+    dig 5
+    dig 5
+    app_box_replace
+    b set_after_inlined_src/core.algo.ts::set@11
+
+set_else_body@6:
+    // src/core.algo.ts:983
+    // } else if (size + length <= BOX_SIZE + old) {
+    dig 1
+    dig 4
+    +
+    dup
+    intc 6 // 2048
+    dig 3
+    +
+    <=
+    bz set_else_body@10
+    uncover 2
+    pop
+    uncover 2
+    pop
+    uncover 3
+    pop
+    uncover 5
+    pop
+    // src/core.algo.ts:984
+    // if (length > old) {
+    dig 2
+    dig 2
+    >
+    bz set_else_body@9
+    // src/core.algo.ts:985
+    // op.AppBox.resize(app, box, size + length - old);
+    dig 1
+    -
+    dig 6
+    dup
+    cover 2
+    dig 7
+    dup
+    cover 4
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:986
+    // op.AppBox.splice(app, box, at, old, record);
+    dup
+    dig 2
+    dig 11
+    dig 5
+    dig 12
+    app_box_splice
+    // src/core.algo.ts:987
+    // shift(app, box, index, k, length - old, true);
+    uncover 3
+    uncover 3
+    -
+    swap
+    uncover 2
+    cover 4
+    cover 4
+    intc_2 // 1
+    callsub shift
+    b set_after_inlined_src/core.algo.ts::set@11
+
+set_else_body@9:
+    // src/core.algo.ts:989
+    // op.AppBox.splice(app, box, at, old, record);
+    dig 6
+    dup
+    dig 7
+    dup
+    cover 3
+    dig 12
+    uncover 6
+    dup
+    cover 4
+    dig 13
+    app_box_splice
+    // src/core.algo.ts:990
+    // op.AppBox.resize(app, box, size + length - old);
+    uncover 3
+    dig 1
+    -
+    dig 2
+    dig 4
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:991
+    // shift(app, box, index, k, old - length, false);
+    uncover 3
+    -
+    swap
+    uncover 2
+    cover 4
+    cover 4
+    intc_0 // 0
+    callsub shift
+    b set_after_inlined_src/core.algo.ts::set@11
+
+set_else_body@10:
+    pop
+    uncover 3
+    pop
+    // src/core.algo.ts:995
+    // op.AppBox.splice(app, box, at, old, Bytes());
+    dig 8
+    dup
+    dig 9
+    dup
+    cover 3
+    dig 14
+    uncover 5
+    dup
+    cover 4
+    bytec_0 // 0x
+    app_box_splice
+    // src/core.algo.ts:996
+    // op.AppBox.resize(app, box, size - old);
+    uncover 3
+    dig 1
+    -
+    dig 2
+    dig 4
+    uncover 2
+    app_box_resize
+    // src/core.algo.ts:997
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + SPILLED + start));
+    intc_1 // 2
+    uncover 7
+    dup
+    cover 4
+    *
+    intc_1 // 2
+    +
+    intc 8 // 49152
+    uncover 6
+    +
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    itob
+    extract 6 2
+    // src/core.algo.ts:997
+    // op.AppBox.replace(app, box, 2 + 2 * index, u16(LIVE + SPILLED + start));
+    dig 3
+    dig 6
+    uncover 3
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:998
+    // shift(app, box, index + 1, k, old, false);
+    uncover 2
+    intc_2 // 1
+    +
+    dig 2
+    uncover 4
+    uncover 2
+    uncover 6
+    uncover 4
+    intc_0 // 0
+    callsub shift
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    swap
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    uncover 2
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:999
+    // op.AppBox.put(app, spillName(name, id), record);
+    dig 4
+    app_box_put
+    b set_after_inlined_src/core.algo.ts::set@11
+
+
+// src/ordered-list.algo.ts::OrderedList.drop[routing]() -> void:
+drop:
+    bytec_0 // ""
+    dupn 4
+    // src/ordered-list.algo.ts:168
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/ordered-list.algo.ts:171
+    // let rest: uint64 = 1;
+    intc_2 // 1
+    swap
+
+drop_while_top@2:
+    // src/ordered-list.algo.ts:172-180
+    // while (rest > 0) {
+    //   const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    //   // A slot box of many small records with spilled ones among them is
+    //   // the worst case: its table is read entry by entry.
+    //   ensureBudget(1200 + 2000 * boxes, OpUpFeeSource.GroupCredit);
+    //   rest = list.drop(name, boxes);
+    //   left -= boxes;
+    //   if (left === 0) break;
+    // }
+    dig 1
+    bz drop_block@7
+    bury 1
+    // src/ordered-list.algo.ts:173
+    // const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    dupn 2
+    pushint 4
+    >
+    pushint 4
+    swap
+    select
+    dup
+    cover 2
+    // src/ordered-list.algo.ts:176
+    // ensureBudget(1200 + 2000 * boxes, OpUpFeeSource.GroupCredit);
+    pushint 2000
+    *
+    pushint 1200
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:130
+    // return core.drop(Global.currentApplicationId.id, name, maxBoxes);
+    global CurrentApplicationID
+    dup
+    cover 2
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    dig 5
+    concat
+    dup
+    cover 4
+    bytec_3 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/core.algo.ts:1056
+    // const [length, found] = op.AppBox.length(app, meta);
+    dup2
+    app_box_len
+    swap
+    cover 4
+    // src/core.algo.ts:1057
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/core.algo.ts:1058
+    // const fixed = op.AppBox.extract(app, meta, 0, HEADER_SIZE);
+    intc_0 // 0
+    pushint 24
+    app_box_extract
+    dup
+    // src/core.algo.ts:1059
+    // if (op.getByte(fixed, 0) !== DROPPING) {
+    intc_0 // 0
+    getbyte
+    bz drop_after_if_else@10
+    // src/core.algo.ts:1060
+    // op.AppBox.replace(app, meta, 0, uint(DROPPING, 1));
+    dig 3
+    dig 5
+    intc_0 // 0
+    // src/core.algo.ts:102
+    // return op.extract(op.itob(value), 8 - width, width);
+    pushbytes 0x00
+    // src/core.algo.ts:1060
+    // op.AppBox.replace(app, meta, 0, uint(DROPPING, 1));
+    app_box_replace
+
+drop_after_if_else@10:
+    // src/core.algo.ts:1062
+    // const slotsPerBox: uint64 = op.extractUint16(fixed, 2);
+    dup
+    intc_1 // 2
+    extract_uint16
+    cover 7
+    // src/core.algo.ts:1063
+    // let slotHigh: uint64 = op.extractUint32(fixed, OFF_SLOT_HIGH);
+    dup
+    pushint 14
+    extract_uint32
+    bury 10
+    // src/core.algo.ts:1064
+    // let pageCount: uint64 = op.extractUint16(fixed, OFF_PAGE_COUNT);
+    pushint 20
+    extract_uint16
+    cover 4
+    dig 1
+    bury 11
+    dig 6
+    bury 12
+
+drop_while_top@11:
+    // src/core.algo.ts:1068
+    // while (pageCount > 0 && left > 0) {
+    dig 4
+    bz drop_after_while@14
+    dig 11
+    bz drop_after_while@14
+    // src/core.algo.ts:1069
+    // metaLength -= 4;
+    dig 10
+    pushint 4
+    -
+    dup
+    bury 12
+    // src/core.algo.ts:1072
+    // orderName(name, op.btoi(op.AppBox.extract(app, meta, metaLength, 2))),
+    dig 3
+    dup
+    cover 2
+    dig 6
+    uncover 2
+    intc_1 // 2
+    app_box_extract
+    btoi
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 7
+    // src/core.algo.ts:128
+    // return numbered(name, ".order[", pageId);
+    bytec 7 // ".order["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:1070-1073
+    // op.AppBox.delete(
+    //   app,
+    //   orderName(name, op.btoi(op.AppBox.extract(app, meta, metaLength, 2))),
+    // );
+    app_box_del
+    pop
+    // src/core.algo.ts:1074
+    // pageCount -= 1;
+    uncover 4
+    intc_2 // 1
+    -
+    cover 4
+    // src/core.algo.ts:1075
+    // left -= 1;
+    dig 11
+    intc_2 // 1
+    -
+    bury 12
+    b drop_while_top@11
+
+drop_after_while@14:
+    // src/core.algo.ts:1077
+    // if (metaLength !== length) op.AppBox.resize(app, meta, metaLength);
+    dig 10
+    uncover 2
+    !=
+    bz drop_while_top@17
+    dig 1
+    dig 3
+    dig 11
+    app_box_resize
+
+drop_while_top@17:
+    // src/core.algo.ts:1080
+    // while (slotHigh > 0 && left > 0) {
+    dig 8
+    bz drop_after_while@41
+    dig 10
+    bz drop_after_while@41
+    // src/core.algo.ts:1081
+    // const slotBox: uint64 = (slotHigh - 1) / slotsPerBox;
+    dig 8
+    intc_2 // 1
+    -
+    dig 7
+    dup
+    cover 2
+    /
+    // src/core.algo.ts:1082
+    // const base: uint64 = slotBox * slotsPerBox;
+    dup
+    uncover 2
+    *
+    cover 2
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 6
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    cover 2
+    // src/core.algo.ts:1084
+    // const [, used] = op.AppBox.length(app, box);
+    dig 4
+    swap
+    app_box_len
+    bury 1
+    // src/core.algo.ts:1085
+    // if (!used) {
+    bnz drop_after_if_else@21
+    bury 1
+    // src/core.algo.ts:1089
+    // left -= 1;
+    dig 11
+    intc_2 // 1
+    -
+    bury 12
+    swap
+    bury 9
+    // src/core.algo.ts:1090
+    // continue;
+    b drop_while_top@17
+
+drop_after_if_else@21:
+    // src/core.algo.ts:1092
+    // const k: uint64 = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    dig 3
+    dig 2
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    dup
+    bury 15
+    // src/core.algo.ts:1093
+    // let i: uint64 = slotHigh - base;
+    dig 11
+    dig 4
+    -
+    dup
+    bury 17
+    // src/core.algo.ts:1094
+    // if (i > k) i = k;
+    <
+    bz drop_after_if_else@23
+    dig 13
+    bury 15
+
+drop_after_if_else@23:
+    // src/core.algo.ts:1095
+    // const table = op.AppBox.extract(app, box, 2, 2 * i);
+    intc_1 // 2
+    dig 15
+    *
+    dig 4
+    dig 3
+    intc_1 // 2
+    uncover 3
+    app_box_extract
+    swap
+
+drop_while_top@24:
+    // src/core.algo.ts:1096
+    // while (i > 0 && left > 0) {
+    dig 15
+    bz drop_after_while@33
+    dig 13
+    bz drop_after_while@33
+    // src/core.algo.ts:1098
+    // if (i >= 32) {
+    dig 15
+    pushint 32
+    >=
+    bz drop_after_if_else@29
+    // src/core.algo.ts:1099
+    // const entries = op.extract(table, 2 * i - 64, 64);
+    intc_1 // 2
+    dig 16
+    *
+    pushint 64
+    -
+    dig 2
+    swap
+    pushint 64
+    extract3
+    // src/core.algo.ts:1100
+    // if (entries.bitwiseAnd(SPILLS) === op.bzero(64)) {
+    pushbytes 0x40004000400040004000400040004000400040004000400040004000400040004000400040004000400040004000400040004000400040004000400040004000
+    b&
+    pushint 64
+    bzero
+    ==
+    bz drop_after_if_else@29
+    // src/core.algo.ts:1101
+    // i -= 32;
+    dig 15
+    pushint 32
+    -
+    bury 16
+    // src/core.algo.ts:1102
+    // continue;
+    b drop_while_top@24
+
+drop_after_if_else@29:
+    // src/core.algo.ts:1105
+    // i -= 1;
+    dig 15
+    intc_2 // 1
+    -
+    dup
+    bury 17
+    // src/core.algo.ts:1106
+    // if (op.extractUint16(table, 2 * i) >= LIVE + SPILLED) {
+    intc_1 // 2
+    *
+    dig 2
+    swap
+    extract_uint16
+    intc 8 // 49152
+    >=
+    bz drop_while_top@24
+    // src/core.algo.ts:1107
+    // op.AppBox.delete(app, spillName(name, base + i));
+    dig 3
+    dig 16
+    +
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    dig 8
+    // src/core.algo.ts:138
+    // return numbered(name, ".spill[", id);
+    bytec 5 // ".spill["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    swap
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    // src/core.algo.ts:1107
+    // op.AppBox.delete(app, spillName(name, base + i));
+    dig 5
+    swap
+    app_box_del
+    pop
+    // src/core.algo.ts:1108
+    // left -= 1;
+    dig 13
+    intc_2 // 1
+    -
+    bury 14
+    b drop_while_top@24
+
+drop_after_while@33:
+    bury 1
+    // src/core.algo.ts:1111
+    // if (i > 0) {
+    dig 14
+    bz drop_else_body@35
+    bury 1
+    // src/core.algo.ts:1112
+    // slotHigh = base + i;
+    swap
+    dig 13
+    +
+    bury 9
+    b drop_while_top@17
+
+drop_else_body@35:
+    // src/core.algo.ts:1113
+    // } else if (left > 0) {
+    dig 12
+    bz drop_else_body@37
+    // src/core.algo.ts:1114
+    // op.AppBox.delete(app, box);
+    dig 3
+    uncover 2
+    app_box_del
+    pop
+    // src/core.algo.ts:1115
+    // left -= 1;
+    dig 11
+    intc_2 // 1
+    -
+    bury 12
+    swap
+    bury 9
+    b drop_while_top@17
+
+drop_else_body@37:
+    bury 1
+    // src/core.algo.ts:1119
+    // slotHigh = base + 1;
+    swap
+    intc_2 // 1
+    +
+    bury 9
+    b drop_while_top@17
+
+drop_after_while@41:
+    uncover 4
+    pop
+    // src/core.algo.ts:1123
+    // if (pageCount === 0 && slotHigh === 0 && left > 0) {
+    dig 3
+    bnz drop_after_if_else@45
+    dig 7
+    bnz drop_after_if_else@45
+    dig 9
+    bz drop_after_if_else@45
+    uncover 3
+    pop
+    uncover 4
+    pop
+    // src/core.algo.ts:1124
+    // op.AppBox.delete(app, meta);
+    swap
+    uncover 2
+    app_box_del
+    pop
+    // src/core.algo.ts:1125
+    // return 0;
+    intc_0 // 0
+    swap
+
+drop_after_inlined_src/core.algo.ts::drop@46:
+    // src/ordered-list.algo.ts:178
+    // left -= boxes;
+    uncover 2
+    -
+    dup
+    // src/ordered-list.algo.ts:179
+    // if (left === 0) break;
+    bnz drop_while_top@2
+
+drop_block@7:
+    pop
+    // src/ordered-list.algo.ts:168
+    // @abimethod()
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+drop_after_if_else@45:
+    // src/core.algo.ts:110
+    // return op.extract(op.itob(value), 4, 4);
+    dig 7
+    dup
+    itob
+    extract 4 4
+    // src/core.algo.ts:1127
+    // op.AppBox.replace(app, meta, OFF_SLOT_HIGH, u32(slotHigh));
+    uncover 3
+    dup
+    cover 2
+    uncover 5
+    dup
+    cover 4
+    pushint 14
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:106
+    // return op.extract(op.itob(value), 6, 2);
+    uncover 4
+    dup
+    cover 4
+    itob
+    extract 6 2
+    // src/core.algo.ts:1128
+    // op.AppBox.replace(app, meta, OFF_PAGE_COUNT, u16(pageCount));
+    swap
+    uncover 2
+    pushint 20
+    uncover 3
+    app_box_replace
+    // src/core.algo.ts:1129
+    // return pageCount + (slotHigh + slotsPerBox - 1) / slotsPerBox + 1;
+    uncover 4
+    dup
+    cover 2
+    +
+    intc_2 // 1
+    -
+    swap
+    /
+    +
+    intc_2 // 1
+    +
+    swap
+    // src/index.algo.ts:130
+    // return core.drop(Global.currentApplicationId.id, name, maxBoxes);
+    b drop_after_inlined_src/core.algo.ts::drop@46
+
+
+// src/ordered-list.algo.ts::OrderedList.exists[routing]() -> void:
+exists:
+    // src/ordered-list.algo.ts:184
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/index.algo.ts:47
+    // return core.exists(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    // src/core.algo.ts:123
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_2 // "q_"
+    uncover 2
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/core.algo.ts:142
+    // const [, found] = op.AppBox.length(app, metaName(name));
+    app_box_len
+    bury 1
+    // src/ordered-list.algo.ts:184
+    // @abimethod({ readonly: true })
+    pushbytes 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.count[routing]() -> void:
+count:
+    // src/ordered-list.algo.ts:190
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/index.algo.ts:52
+    // return core.count(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    // src/core.algo.ts:206
+    // return readHeader(app, name).count;
+    swap
+    callsub readHeader
+    extract 40 8
+    // src/ordered-list.algo.ts:190
+    // @abimethod({ readonly: true })
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.get[routing]() -> void:
+src/ordered-list.algo.ts::OrderedList.get[routing]:
+    // src/ordered-list.algo.ts:196
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/index.algo.ts:92
+    // return core.get(Global.currentApplicationId.id, name, id);
+    global CurrentApplicationID
+    cover 2
+    callsub get
+    // src/ordered-list.algo.ts:196
+    // @abimethod({ readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.idAt[routing]() -> void:
+src/ordered-list.algo.ts::OrderedList.idAt[routing]:
+    // src/ordered-list.algo.ts:202
+    // @abimethod({ name: "id_at", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/ordered-list.algo.ts:204
+    // ensureBudget(400 + this.walk(name), OpUpFeeSource.GroupCredit);
+    dig 1
+    callsub walk
+    intc 5 // 400
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:105
+    // return core.idAt(Global.currentApplicationId.id, name, pos);
+    global CurrentApplicationID
+    cover 2
+    callsub idAt
+    // src/ordered-list.algo.ts:202
+    // @abimethod({ name: "id_at", readonly: true })
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.getAt[routing]() -> void:
+getAt:
+    // src/ordered-list.algo.ts:209
+    // @abimethod({ name: "get_at", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/ordered-list.algo.ts:211
+    // ensureBudget(600 + this.walk(name), OpUpFeeSource.GroupCredit);
+    dig 1
+    callsub walk
+    intc 11 // 600
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:110
+    // const app = Global.currentApplicationId.id;
+    global CurrentApplicationID
+    // src/index.algo.ts:111
+    // return core.get(app, name, core.idAt(app, name, pos));
+    dup
+    dig 3
+    uncover 3
+    callsub idAt
+    swap
+    cover 2
+    callsub get
+    // src/ordered-list.algo.ts:209
+    // @abimethod({ name: "get_at", readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.firstFree[routing]() -> void:
+firstFree:
+    bytec_0 // ""
+    dup
+    // src/ordered-list.algo.ts:216
+    // @abimethod({ name: "first_free", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    dig 1
+    callsub readHeader
+    // src/ordered-list.algo.ts:220
+    // 600 + 14 * this.header(name).slotsPerBox,
+    intc_3 // 8
+    extract_uint64
+    pushint 14
+    *
+    intc 11 // 600
+    +
+    // src/ordered-list.algo.ts:221
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/ordered-list.algo.ts:219-222
+    // ensureBudget(
+    //   600 + 14 * this.header(name).slotsPerBox,
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/index.algo.ts:119
+    // return core.firstFree(Global.currentApplicationId.id, name, slotBox);
+    global CurrentApplicationID
+    dup
+    cover 3
+    // src/core.algo.ts:1027
+    // const h = readHeader(app, name);
+    swap
+    callsub readHeader
+    // src/core.algo.ts:1028
+    // const base: uint64 = slotBox * h.slotsPerBox;
+    dup
+    intc_3 // 8
+    extract_uint64
+    dup
+    cover 6
+    uncover 2
+    *
+    dup
+    cover 5
+    // src/core.algo.ts:1029
+    // if (base >= h.slotHigh) return h.slotHigh;
+    swap
+    pushint 48
+    extract_uint64
+    dup
+    cover 2
+    >=
+    bz firstFree_after_if_else@3
+    bury 1
+    bury 1
+    bury 1
+    bury 2
+
+firstFree_after_inlined_src/core.algo.ts::firstFree@14:
+    // src/ordered-list.algo.ts:216
+    // @abimethod({ name: "first_free", readonly: true })
+    dig 1
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+firstFree_after_if_else@3:
+    // src/core.algo.ts:114
+    // return Bytes(PREFIX)
+    bytec_2 // "q_"
+    // src/core.algo.ts:114-115
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    uncover 4
+    concat
+    // src/core.algo.ts:133
+    // return numbered(name, ".slots[", slotBox);
+    bytec 6 // ".slots["
+    // src/core.algo.ts:114-116
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    concat
+    // src/core.algo.ts:117
+    // .concat(decimal(n))
+    uncover 3
+    callsub decimal
+    // src/core.algo.ts:114-117
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    concat
+    // src/core.algo.ts:118
+    // .concat(Bytes("]"));
+    bytec_1 // "]"
+    // src/core.algo.ts:114-118
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(segment))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    dup
+    // src/core.algo.ts:1031
+    // const [, found] = op.AppBox.length(app, box);
+    dig 3
+    swap
+    app_box_len
+    bury 1
+    // src/core.algo.ts:1032
+    // if (!found) return base;
+    bnz firstFree_after_if_else@5
+    popn 3
+    dup
+    bury 2
+    // src/index.algo.ts:119
+    // return core.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/core.algo.ts::firstFree@14
+
+firstFree_after_if_else@5:
+    // src/core.algo.ts:1033
+    // const k: uint64 = op.btoi(op.AppBox.extract(app, box, 0, 2));
+    uncover 2
+    dup
+    dig 2
+    intc_0 // 0
+    intc_1 // 2
+    app_box_extract
+    btoi
+    dup
+    bury 8
+    // src/core.algo.ts:1034
+    // const table = op.AppBox.extract(app, box, 2, 2 * k);
+    intc_1 // 2
+    *
+    swap
+    uncover 2
+    intc_1 // 2
+    uncover 3
+    app_box_extract
+    // src/core.algo.ts:1035
+    // let i: uint64 = 0;
+    intc_0 // 0
+
+firstFree_while_top@6:
+    // src/core.algo.ts:1036
+    // while (i < table.length) {
+    dig 1
+    len
+    dig 1
+    >
+    // src/core.algo.ts:1036-1039
+    // while (i < table.length) {
+    //   if (op.extractUint16(table, i) < LIVE) return base + i / 2;
+    //   i += 2;
+    // }
+    bz firstFree_after_while@10
+    // src/core.algo.ts:1037
+    // if (op.extractUint16(table, i) < LIVE) return base + i / 2;
+    dup2
+    extract_uint16
+    intc 4 // 32768
+    <
+    bz firstFree_after_if_else@9
+    bury 1
+    bury 1
+    intc_1 // 2
+    /
+    dig 1
+    +
+    bury 2
+    // src/index.algo.ts:119
+    // return core.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/core.algo.ts::firstFree@14
+
+firstFree_after_if_else@9:
+    // src/core.algo.ts:1038
+    // i += 2;
+    intc_1 // 2
+    +
+    b firstFree_while_top@6
+
+firstFree_after_while@10:
+    popn 2
+    // src/core.algo.ts:1040
+    // if (k < h.slotsPerBox && base + k < h.slotHigh) return base + k;
+    dig 4
+    dig 3
+    <
+    bz firstFree_after_if_else@13
+    dig 1
+    dig 5
+    +
+    dup
+    bury 5
+    dig 1
+    <
+    bz firstFree_after_if_else@13
+    pop
+    dig 2
+    bury 2
+    // src/index.algo.ts:119
+    // return core.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/core.algo.ts::firstFree@14
+
+firstFree_after_if_else@13:
+    bury 2
+    // src/index.algo.ts:119
+    // return core.firstFree(Global.currentApplicationId.id, name, slotBox);
+    b firstFree_after_inlined_src/core.algo.ts::firstFree@14
+
+
+// src/ordered-list.algo.ts::OrderedList.setFamilyAccess[routing]() -> void:
+setFamilyAccess:
+    // src/ordered-list.algo.ts:233
+    // @abimethod({ name: "set_family_access" })
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_2 // 1
+    ==
+    assert // invalid number of bytes for arc4.bool
+    intc_0 // 0
+    getbit
+    // src/ordered-list.algo.ts:235
+    // assert(Txn.sender === Global.creatorAddress, "ERR:AUTH");
+    txn Sender
+    global CreatorAddress
+    ==
+    assert // ERR:AUTH
+    // src/ordered-list.algo.ts:236
+    // op.AppParamsSet.appFamilyBoxAccess(on);
+    app_params_set AppFamilyBoxAccess
+    // src/ordered-list.algo.ts:233
+    // @abimethod({ name: "set_family_access" })
+    intc_2 // 1
+    return
+
+
+// src/ordered-list.algo.ts::OrderedList.walk(name: bytes) -> uint64:
+walk:
+    // src/ordered-list.algo.ts:69
+    // private walk(name: string): uint64 {
+    proto 1 1
+    // src/ordered-list.algo.ts:64
+    // ensureBudget(400, OpUpFeeSource.GroupCredit);
+    intc 5 // 400
+    intc_0 // 0
+    callsub ensure_budget
+    // src/ordered-list.algo.ts:65
+    // return readHeader(Global.currentApplicationId.id, name);
+    global CurrentApplicationID
+    frame_dig -1
+    callsub readHeader
+    // src/ordered-list.algo.ts:70
+    // return PER_PAGE * this.header(name).pageCount;
+    pushint 64
+    extract_uint64
+    pushint 28
+    *
+    retsub
+
+
+// src/ordered-list.algo.ts::OrderedList.perSlot(h: bytes) -> uint64, bytes:
+perSlot:
+    // src/ordered-list.algo.ts:77
+    // private perSlot(h: Header): uint64 {
+    proto 1 2
+    // src/ordered-list.algo.ts:78
+    // return 400 + (5 * h.slotsPerBox) / 2;
+    frame_dig -1
+    intc_3 // 8
+    extract_uint64
+    pushint 5
+    *
+    intc_1 // 2
+    /
+    intc 5 // 400
+    +
+    frame_dig -1
+    retsub

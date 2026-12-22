@@ -1,0 +1,72 @@
+{
+  "name": "ordered-list",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OrderedList: variable-size records in Algorand boxes that are inserted, moved, resized and removed by position or by stable id",
+  "license": "MIT",
+  "files": [
+    "src/*.algo.ts",
+    "artifacts",
+    "lib"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.algo.ts",
+    "./core": "./src/core.algo.ts",
+    "./maintenance": "./src/maintenance.algo.ts",
+    "./client": {
+      "types": "./lib/ordered-list/index.d.ts",
+      "default": "./lib/ordered-list/index.js"
+    },
+    "./janitor": {
+      "types": "./lib/janitor/index.d.ts",
+      "default": "./lib/janitor/index.js"
+    },
+    "./layout": {
+      "types": "./lib/layout.d.ts",
+      "default": "./lib/layout.js"
+    },
+    "./ordered-list.arc56.json": "./artifacts/OrderedList.arc56.json",
+    "./ordered-list.arc32.json": "./artifacts/OrderedList.arc32.json",
+    "./ordered-list.approval.teal": "./artifacts/OrderedList.approval.teal",
+    "./ordered-list.clear.teal": "./artifacts/OrderedList.clear.teal",
+    "./janitor.arc56.json": "./artifacts/OrderedListJanitor.arc56.json",
+    "./janitor.arc32.json": "./artifacts/OrderedListJanitor.arc32.json",
+    "./janitor.approval.teal": "./artifacts/OrderedListJanitor.approval.teal",
+    "./janitor.clear.teal": "./artifacts/OrderedListJanitor.clear.teal"
+  },
+  "scripts": {
+    "build": "npm run build:contracts && npm run build:clients",
+    "build:contracts": "puya-ts src --target-avm-version 13 --out-dir ../artifacts --output-arc32 --output-arc56 --no-output-source-map",
+    "build:clients": "npm run generate && tsc -p clients/tsconfig.json",
+    "generate": "algosdk-future artifacts/OrderedList.arc56.json -o clients/ordered-list/client.ts && algosdk-future artifacts/OrderedListJanitor.arc56.json -o clients/janitor/client.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt .",
+    "format:check": "oxfmt . --check"
+  },
+  "dependencies": {
+    "@algosdk/app-client": "^0.7.1",
+    "@algosdk/transaction-composer": "^0.5.0"
+  },
+  "devDependencies": {
+    "@algorandfoundation/algorand-typescript": "1.3.1",
+    "@algorandfoundation/puya-ts": "1.3.1",
+    "@algosdk/localnet": "0.4.0",
+    "@algosdk/typed-client-generator": "0.5.0",
+    "@types/node": "^26.6.12",
+    "algosdk": "^3.9.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@algorandfoundation/algorand-typescript": "^1.3.1",
+    "algosdk": "^3.9.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
