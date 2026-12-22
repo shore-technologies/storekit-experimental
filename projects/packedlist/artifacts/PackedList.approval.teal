@@ -1,0 +1,3192 @@
+#pragma version 11
+#pragma typetrack false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 0 8 1 2 16384 255 4000 4294967296
+    bytecblock 0x151f7c75 "p_" 0x ".meta" 0x068101
+    // src/packed-list.algo.ts:36
+    // export class PackedList extends Contract {
+    txn NumAppArgs
+    bz main___algots__.defaultCreate@22
+    txn OnCompletion
+    !
+    assert
+    txn ApplicationID
+    assert
+    pushbytess 0xc1531492 0xa86955ed 0xe7c9ebf6 0x6fcd272c 0xe587a144 0xdf7d732c 0x27704db3 0x22467f0a 0x48e6810a 0xfe679c3e 0x43e6d329 0x4d980340 0x5d201556 0x0224332f 0xe83a87ab // method "create(string,uint64,uint64,string)void", method "append(string,byte[])uint64", method "insert(string,byte[],byte[])void", method "set(string,uint64,byte[])void", method "remove(string,uint64)uint64", method "trim(string,uint64)uint64", method "compact(string,byte[])byte[]", method "drop(string,uint64)uint64", method "exists(string)bool", method "meta(string)(uint64,uint64,uint64,uint64,string)", method "count(string)uint64", method "locate(string,uint64)(uint64,uint64)", method "get(string,uint64)byte[]", method "is_live(string,uint64)bool", method "noop()void"
+    txna ApplicationArgs 0
+    match create append insert set remove trim src/packed-list.algo.ts::PackedList.compact[routing] drop exists src/packed-list.algo.ts::PackedList.meta[routing] count locate get isLive main_noop_route@18
+    err
+
+main_noop_route@18:
+    // src/packed-list.algo.ts:196
+    // @abimethod()
+    intc_2 // 1
+    return
+
+main___algots__.defaultCreate@22:
+    // src/packed-list.algo.ts:36
+    // export class PackedList extends Contract {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// _puya_lib.util.ensure_budget(required_budget: uint64, fee_source: uint64) -> void:
+ensure_budget:
+    proto 2 0
+    frame_dig -2
+    pushint 10
+    +
+
+ensure_budget_while_top@1:
+    dup
+    global OpcodeBudget
+    >
+    bz ensure_budget_after_while@6
+    itxn_begin
+    pushint 6 // appl
+    itxn_field TypeEnum
+    pushint 5 // DeleteApplication
+    itxn_field OnCompletion
+    bytec 4 // 0x068101
+    itxn_field ApprovalProgram
+    bytec 4 // 0x068101
+    itxn_field ClearStateProgram
+    frame_dig -1
+    switch ensure_budget_switch_case_0@3 ensure_budget_switch_case_1@4
+
+ensure_budget_switch_case_next@5:
+    itxn_submit
+    b ensure_budget_while_top@1
+
+ensure_budget_switch_case_1@4:
+    global MinTxnFee
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_switch_case_0@3:
+    intc_0 // 0
+    itxn_field Fee
+    b ensure_budget_switch_case_next@5
+
+ensure_budget_after_while@6:
+    retsub
+
+
+// src/index.algo.ts::decimal(value: uint64) -> bytes:
+decimal:
+    // src/index.algo.ts:75
+    // function decimal(value: uint64): bytes {
+    proto 1 1
+    // src/index.algo.ts:76
+    // const digit = op.extract(Bytes("0123456789"), value % 10, 1);
+    frame_dig -1
+    pushint 10
+    %
+    pushbytes "0123456789"
+    swap
+    intc_2 // 1
+    extract3
+    // src/index.algo.ts:77
+    // if (value < 10) return digit;
+    frame_dig -1
+    pushint 10
+    <
+    bz decimal_after_if_else@2
+    retsub
+
+decimal_after_if_else@2:
+    // src/index.algo.ts:78
+    // return decimal(value / 10).concat(digit);
+    frame_dig -1
+    pushint 10
+    /
+    callsub decimal
+    swap
+    concat
+    retsub
+
+
+// src/index.algo.ts::dataName(name: bytes, n: uint64) -> bytes:
+dataName:
+    // src/index.algo.ts:87
+    // export function dataName(name: string, n: uint64): bytes {
+    proto 2 1
+    // src/index.algo.ts:88
+    // return Bytes(PREFIX)
+    bytec_1 // "p_"
+    // src/index.algo.ts:88-89
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    // src/index.algo.ts:90
+    // .concat(Bytes("["))
+    pushbytes "["
+    // src/index.algo.ts:88-90
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes("["))
+    concat
+    // src/index.algo.ts:91
+    // .concat(decimal(n))
+    frame_dig -1
+    callsub decimal
+    // src/index.algo.ts:88-91
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes("["))
+    //   .concat(decimal(n))
+    concat
+    // src/index.algo.ts:92
+    // .concat(Bytes("]"));
+    pushbytes "]"
+    // src/index.algo.ts:88-92
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes("["))
+    //   .concat(decimal(n))
+    //   .concat(Bytes("]"));
+    concat
+    retsub
+
+
+// src/index.algo.ts::freeName(name: bytes, m: uint64) -> bytes:
+freeName:
+    // src/index.algo.ts:96
+    // export function freeName(name: string, m: uint64): bytes {
+    proto 2 1
+    // src/index.algo.ts:97
+    // return Bytes(PREFIX)
+    bytec_1 // "p_"
+    // src/index.algo.ts:97-98
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    frame_dig -2
+    concat
+    // src/index.algo.ts:99
+    // .concat(Bytes(".free["))
+    pushbytes ".free["
+    // src/index.algo.ts:97-99
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(".free["))
+    concat
+    // src/index.algo.ts:100
+    // .concat(decimal(m))
+    frame_dig -1
+    callsub decimal
+    // src/index.algo.ts:97-100
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(".free["))
+    //   .concat(decimal(m))
+    concat
+    // src/index.algo.ts:101
+    // .concat(Bytes("]"));
+    pushbytes "]"
+    // src/index.algo.ts:97-101
+    // return Bytes(PREFIX)
+    //   .concat(Bytes(name))
+    //   .concat(Bytes(".free["))
+    //   .concat(decimal(m))
+    //   .concat(Bytes("]"));
+    concat
+    retsub
+
+
+// src/index.algo.ts::header(name: bytes) -> bytes:
+header:
+    // src/index.algo.ts:104
+    // function header(name: string): Header {
+    proto 1 1
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    frame_dig -1
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/index.algo.ts:106
+    // const [, found] = op.Box.length(box);
+    dup
+    box_len
+    bury 1
+    // src/index.algo.ts:107
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/index.algo.ts:108
+    // const fixed = op.Box.extract(box, 0, HEADER_SIZE);
+    intc_0 // 0
+    pushint 21
+    box_extract
+    // src/index.algo.ts:109
+    // assert(op.getByte(fixed, 0) === VERSION, "ERR:NEXIST");
+    dup
+    intc_0 // 0
+    getbyte
+    intc_2 // 1
+    ==
+    assert // ERR:NEXIST
+    // src/index.algo.ts:111
+    // valueSize: op.extractUint16(fixed, 1),
+    dup
+    intc_2 // 1
+    extract_uint16
+    // src/index.algo.ts:112
+    // valuesPerBox: op.extractUint16(fixed, 3),
+    dig 1
+    pushint 3
+    extract_uint16
+    // src/index.algo.ts:110-115
+    // return {
+    //   valueSize: op.extractUint16(fixed, 1),
+    //   valuesPerBox: op.extractUint16(fixed, 3),
+    //   high: op.extractUint64(fixed, 5),
+    //   holes: op.extractUint64(fixed, 13),
+    // };
+    swap
+    itob
+    swap
+    itob
+    concat
+    dig 1
+    extract 5 8
+    concat
+    swap
+    extract 13 8
+    concat
+    retsub
+
+
+// src/index.algo.ts::writeCounts(name: bytes, high: uint64, holes: uint64) -> void:
+writeCounts:
+    // src/index.algo.ts:118
+    // function writeCounts(name: string, high: uint64, holes: uint64): void {
+    proto 3 0
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    frame_dig -3
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/index.algo.ts:122
+    // op.itob(high).concat(op.itob(holes)),
+    frame_dig -2
+    itob
+    frame_dig -1
+    itob
+    concat
+    // src/index.algo.ts:121
+    // OFF_HIGH,
+    pushint 5
+    // src/index.algo.ts:119-123
+    // op.Box.replace(
+    //   metaName(name),
+    //   OFF_HIGH,
+    //   op.itob(high).concat(op.itob(holes)),
+    // );
+    swap
+    box_replace
+    retsub
+
+
+// src/index.algo.ts::isDeleted(name: bytes, index: uint64) -> uint64:
+isDeleted:
+    // src/index.algo.ts:127
+    // function isDeleted(name: string, index: uint64): boolean {
+    proto 2 1
+    bytec_2 // ""
+    // src/index.algo.ts:128
+    // const box = freeName(name, index / PER_BITMAP);
+    frame_dig -1
+    intc 4 // 16384
+    /
+    frame_dig -2
+    swap
+    callsub freeName
+    dup
+    // src/index.algo.ts:129
+    // const bit: uint64 = index % PER_BITMAP;
+    frame_dig -1
+    intc 4 // 16384
+    %
+    swap
+    // src/index.algo.ts:130
+    // const [length, found] = op.Box.length(box);
+    box_len
+    swap
+    cover 3
+    // src/index.algo.ts:131
+    // if (!found || bit / 8 >= length) return false;
+    bz isDeleted_if_body@2
+    dup
+    intc_1 // 8
+    /
+    dup
+    frame_bury 0
+    frame_dig 1
+    >=
+    bz isDeleted_after_if_else@3
+
+isDeleted_if_body@2:
+    // src/index.algo.ts:131
+    // if (!found || bit / 8 >= length) return false;
+    intc_0 // 0
+    frame_bury 0
+    retsub
+
+isDeleted_after_if_else@3:
+    // src/index.algo.ts:132
+    // return op.getBit(op.Box.extract(box, bit / 8, 1), bit % 8);
+    swap
+    frame_dig 0
+    intc_2 // 1
+    box_extract
+    swap
+    intc_1 // 8
+    %
+    getbit
+    frame_bury 0
+    retsub
+
+
+// src/index.algo.ts::tidy(box: bytes) -> void:
+tidy:
+    // src/index.algo.ts:150
+    // function tidy(box: bytes): void {
+    proto 1 0
+    bytec_2 // ""
+    dup
+    // src/index.algo.ts:151
+    // const [length, found] = op.Box.length(box);
+    frame_dig -1
+    box_len
+    // src/index.algo.ts:152
+    // if (!found) return;
+    bnz tidy_after_if_else@2
+    retsub
+
+tidy_after_if_else@2:
+    dup
+    frame_bury 0
+
+tidy_while_top@3:
+    // src/index.algo.ts:154
+    // while (end >= 64 && op.Box.extract(box, end - 64, 64) === op.bzero(64)) {
+    frame_dig 0
+    pushint 64
+    >=
+    bz tidy_while_top@7
+    frame_dig 0
+    pushint 64
+    -
+    dup
+    frame_bury 1
+    frame_dig -1
+    swap
+    pushint 64
+    box_extract
+    pushint 64
+    bzero
+    ==
+    bz tidy_while_top@7
+    frame_dig 1
+    frame_bury 0
+    b tidy_while_top@3
+
+tidy_while_top@7:
+    // src/index.algo.ts:157
+    // while (end >= 8 && op.btoi(op.Box.extract(box, end - 8, 8)) === 0) end -= 8;
+    frame_dig 0
+    intc_1 // 8
+    >=
+    bz tidy_while_top@11
+    frame_dig 0
+    intc_1 // 8
+    -
+    dup
+    frame_bury 1
+    frame_dig -1
+    swap
+    intc_1 // 8
+    box_extract
+    btoi
+    bnz tidy_while_top@11
+    frame_dig 1
+    frame_bury 0
+    b tidy_while_top@7
+
+tidy_while_top@11:
+    // src/index.algo.ts:158
+    // while (end > 0 && op.btoi(op.Box.extract(box, end - 1, 1)) === 0) end -= 1;
+    frame_dig 0
+    bz tidy_after_while@14
+    frame_dig 0
+    intc_2 // 1
+    -
+    dup
+    frame_bury 1
+    frame_dig -1
+    swap
+    intc_2 // 1
+    box_extract
+    btoi
+    bnz tidy_after_while@14
+    frame_dig 1
+    frame_bury 0
+    b tidy_while_top@11
+
+tidy_after_while@14:
+    // src/index.algo.ts:159
+    // if (end === 0) op.Box.delete(box);
+    frame_dig 0
+    bnz tidy_else_body@16
+    pop
+    frame_dig -1
+    box_del
+    pop
+
+tidy_after_if_else@19:
+    retsub
+
+tidy_else_body@16:
+    // src/index.algo.ts:160
+    // else if (end < length) op.Box.resize(box, end);
+    frame_dig 0
+    >
+    bz tidy_after_if_else@19
+    frame_dig -1
+    frame_dig 0
+    box_resize
+    retsub
+
+
+// src/index.algo.ts::unmark(name: bytes, index: uint64) -> void:
+unmark:
+    // src/index.algo.ts:164
+    // function unmark(name: string, index: uint64): void {
+    proto 2 0
+    // src/index.algo.ts:165
+    // const box = freeName(name, index / PER_BITMAP);
+    frame_dig -1
+    intc 4 // 16384
+    /
+    frame_dig -2
+    swap
+    callsub freeName
+    // src/index.algo.ts:166
+    // const bit: uint64 = index % PER_BITMAP;
+    frame_dig -1
+    intc 4 // 16384
+    %
+    // src/index.algo.ts:167
+    // const at: uint64 = bit / 8;
+    dup
+    intc_1 // 8
+    /
+    // src/index.algo.ts:168
+    // op.Box.replace(box, at, op.setBit(op.Box.extract(box, at, 1), bit % 8, 0));
+    dig 2
+    dig 1
+    intc_2 // 1
+    box_extract
+    uncover 2
+    intc_1 // 8
+    %
+    intc_0 // 0
+    setbit
+    dig 2
+    cover 2
+    box_replace
+    // src/index.algo.ts:169
+    // tidy(box);
+    callsub tidy
+    retsub
+
+
+// src/index.algo.ts::trimEnd(name: bytes, h: bytes, from: uint64, deleted: uint64, maxBoxes: uint64) -> bytes, bytes:
+trimEnd:
+    // src/index.algo.ts:245-251
+    // function trimEnd(
+    //   name: string,
+    //   h: Header,
+    //   from: uint64,
+    //   deleted: uint64,
+    //   maxBoxes: uint64,
+    // ): [uint64, uint64] {
+    proto 5 2
+    intc_0 // 0
+    bytec_2 // ""
+    dupn 12
+    frame_dig -1
+    frame_dig -2
+    frame_dig -3
+
+trimEnd_while_top@1:
+    // src/index.algo.ts:255
+    // while (high > 0 && holes > 0 && left > 0) {
+    dup
+    bz trimEnd_block@13
+    dig 1
+    bz trimEnd_block@13
+    dig 2
+    bz trimEnd_block@13
+    // src/index.algo.ts:256
+    // const n: uint64 = (high - 1) / h.valuesPerBox;
+    dupn 2
+    intc_2 // 1
+    -
+    dup
+    frame_bury 12
+    frame_dig -4
+    intc_1 // 8
+    extract_uint64
+    swap
+    dig 1
+    /
+    dup
+    frame_bury 6
+    // src/index.algo.ts:257
+    // const inBox: uint64 = high - n * h.valuesPerBox;
+    *
+    -
+    frame_bury 3
+    // src/index.algo.ts:177
+    // let n: uint64 = 0;
+    intc_0 // 0
+    frame_bury 7
+
+trimEnd_while_top@29:
+    // src/index.algo.ts:178
+    // while (n < max) {
+    frame_dig 7
+    frame_dig 3
+    <
+    dup
+    frame_bury 10
+    // src/index.algo.ts:178-201
+    // while (n < max) {
+    //   const index: uint64 = end - 1 - n;
+    //   const box = freeName(name, index / PER_BITMAP);
+    //   const bit: uint64 = index % PER_BITMAP;
+    //   const at: uint64 = bit / 8;
+    //   const [length, found] = op.Box.length(box);
+    //   if (!found || at >= length) break;
+    //   if (bit % 8 === 7) {
+    //     if (
+    //       at >= 63 &&
+    //       n + 512 <= max &&
+    //       op.Box.extract(box, at - 63, 64) === op.bzero(64).bitwiseInvert()
+    //     ) {
+    //       n += 512;
+    //       continue;
+    //     }
+    //     if (n + 8 <= max && op.btoi(op.Box.extract(box, at, 1)) === 255) {
+    //       n += 8;
+    //       continue;
+    //     }
+    //   }
+    //   if (!op.getBit(op.Box.extract(box, at, 1), bit % 8)) break;
+    //   n += 1;
+    // }
+    bz trimEnd_block@43
+    // src/index.algo.ts:179
+    // const index: uint64 = end - 1 - n;
+    frame_dig 12
+    frame_dig 7
+    -
+    // src/index.algo.ts:180
+    // const box = freeName(name, index / PER_BITMAP);
+    dup
+    intc 4 // 16384
+    /
+    frame_dig -5
+    swap
+    callsub freeName
+    dup
+    cover 2
+    frame_bury 0
+    // src/index.algo.ts:181
+    // const bit: uint64 = index % PER_BITMAP;
+    intc 4 // 16384
+    %
+    dup
+    frame_bury 2
+    // src/index.algo.ts:182
+    // const at: uint64 = bit / 8;
+    intc_1 // 8
+    /
+    frame_bury 1
+    // src/index.algo.ts:183
+    // const [length, found] = op.Box.length(box);
+    box_len
+    swap
+    frame_bury 5
+    // src/index.algo.ts:184
+    // if (!found || at >= length) break;
+    bz trimEnd_block@43
+    frame_dig 1
+    frame_dig 5
+    >=
+    bnz trimEnd_block@43
+    // src/index.algo.ts:185
+    // if (bit % 8 === 7) {
+    frame_dig 2
+    intc_1 // 8
+    %
+    dup
+    frame_bury 13
+    pushint 7
+    ==
+    bz trimEnd_after_if_else@40
+    // src/index.algo.ts:187
+    // at >= 63 &&
+    frame_dig 1
+    pushint 63
+    >=
+    // src/index.algo.ts:187-188
+    // at >= 63 &&
+    // n + 512 <= max &&
+    bz trimEnd_after_if_else@37
+    // src/index.algo.ts:188
+    // n + 512 <= max &&
+    frame_dig 7
+    pushint 512
+    +
+    dup
+    frame_bury 8
+    frame_dig 3
+    <=
+    // src/index.algo.ts:187-188
+    // at >= 63 &&
+    // n + 512 <= max &&
+    bz trimEnd_after_if_else@37
+    // src/index.algo.ts:189
+    // op.Box.extract(box, at - 63, 64) === op.bzero(64).bitwiseInvert()
+    frame_dig 1
+    pushint 63
+    -
+    frame_dig 0
+    swap
+    pushint 64
+    box_extract
+    pushbytes 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+    ==
+    // src/index.algo.ts:187-189
+    // at >= 63 &&
+    // n + 512 <= max &&
+    // op.Box.extract(box, at - 63, 64) === op.bzero(64).bitwiseInvert()
+    bz trimEnd_after_if_else@37
+    frame_dig 8
+    frame_bury 7
+    // src/index.algo.ts:192
+    // continue;
+    b trimEnd_while_top@29
+
+trimEnd_after_if_else@37:
+    // src/index.algo.ts:194
+    // if (n + 8 <= max && op.btoi(op.Box.extract(box, at, 1)) === 255) {
+    frame_dig 7
+    intc_1 // 8
+    +
+    dup
+    frame_bury 8
+    frame_dig 3
+    <=
+    bz trimEnd_after_if_else@40
+    frame_dig 0
+    frame_dig 1
+    intc_2 // 1
+    box_extract
+    btoi
+    intc 5 // 255
+    ==
+    bz trimEnd_after_if_else@40
+    frame_dig 8
+    frame_bury 7
+    // src/index.algo.ts:196
+    // continue;
+    b trimEnd_while_top@29
+
+trimEnd_after_if_else@40:
+    // src/index.algo.ts:199
+    // if (!op.getBit(op.Box.extract(box, at, 1), bit % 8)) break;
+    frame_dig 0
+    frame_dig 1
+    intc_2 // 1
+    box_extract
+    frame_dig 13
+    getbit
+    bz trimEnd_block@43
+    // src/index.algo.ts:200
+    // n += 1;
+    frame_dig 7
+    intc_2 // 1
+    +
+    frame_bury 7
+    b trimEnd_while_top@29
+
+trimEnd_block@43:
+    // src/index.algo.ts:259
+    // if (run === 0) break;
+    frame_dig 7
+    bz trimEnd_block@13
+    // src/index.algo.ts:260
+    // const box = dataName(name, n);
+    frame_dig -5
+    frame_dig 6
+    callsub dataName
+    frame_bury 0
+    // src/index.algo.ts:261
+    // if (run === inBox) op.Box.delete(box);
+    frame_dig 7
+    frame_dig 3
+    ==
+    bz trimEnd_else_body@8
+    frame_dig 0
+    box_del
+    pop
+
+trimEnd_after_if_else@9:
+    // src/index.algo.ts:263
+    // clearFrom(name, high - run, high);
+    frame_dig 7
+    -
+    dupn 2
+    // src/index.algo.ts:210
+    // const first: uint64 = high / PER_BITMAP;
+    intc 4 // 16384
+    /
+    cover 4
+    // src/index.algo.ts:211
+    // const keep: uint64 = high % PER_BITMAP;
+    intc 4 // 16384
+    %
+    frame_bury 4
+    // src/index.algo.ts:212
+    // let m: uint64 = (old - 1) / PER_BITMAP;
+    frame_dig 12
+    intc 4 // 16384
+    /
+
+trimEnd_while_top@15:
+    // src/index.algo.ts:213
+    // while (m > first) {
+    dup
+    dig 5
+    >
+    // src/index.algo.ts:213-216
+    // while (m > first) {
+    //   op.Box.delete(freeName(name, m));
+    //   m -= 1;
+    // }
+    bz trimEnd_after_while@17
+    // src/index.algo.ts:214
+    // op.Box.delete(freeName(name, m));
+    frame_dig -5
+    dig 1
+    callsub freeName
+    box_del
+    pop
+    // src/index.algo.ts:215
+    // m -= 1;
+    intc_2 // 1
+    -
+    b trimEnd_while_top@15
+
+trimEnd_after_while@17:
+    pop
+    // src/index.algo.ts:217
+    // const box = freeName(name, first);
+    frame_dig -5
+    uncover 4
+    callsub freeName
+    dup
+    frame_bury 0
+    // src/index.algo.ts:218
+    // const [length, found] = op.Box.length(box);
+    box_len
+    swap
+    frame_bury 5
+    // src/index.algo.ts:219
+    // if (!found) return;
+    bz trimEnd_after_inlined_src/index.algo.ts::clearFrom@27
+    // src/index.algo.ts:220
+    // if (keep === 0) {
+    frame_dig 4
+    bnz trimEnd_after_if_else@21
+    // src/index.algo.ts:221
+    // op.Box.delete(box);
+    frame_dig 0
+    box_del
+    pop
+
+trimEnd_after_inlined_src/index.algo.ts::clearFrom@27:
+    // src/index.algo.ts:265
+    // holes -= run;
+    swap
+    frame_dig 7
+    -
+    swap
+    // src/index.algo.ts:266
+    // left -= 1;
+    uncover 2
+    intc_2 // 1
+    -
+    cover 2
+    // src/index.algo.ts:268
+    // if (run < inBox) break;
+    frame_dig 10
+    bz trimEnd_while_top@1
+
+trimEnd_block@13:
+    // src/index.algo.ts:270
+    // return [high, holes];
+    itob
+    swap
+    itob
+    concat
+    frame_dig -4
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+trimEnd_after_if_else@21:
+    // src/index.algo.ts:224
+    // const size: uint64 = (keep + 7) / 8;
+    frame_dig 4
+    pushint 7
+    +
+    intc_1 // 8
+    /
+    dup
+    frame_bury 9
+    // src/index.algo.ts:225
+    // if (length > size) op.Box.resize(box, size);
+    frame_dig 5
+    <
+    bz trimEnd_after_if_else@23
+    frame_dig 0
+    frame_dig 9
+    box_resize
+
+trimEnd_after_if_else@23:
+    // src/index.algo.ts:226
+    // if (keep % 8 !== 0 && length >= size) {
+    frame_dig 4
+    intc_1 // 8
+    %
+    dup
+    frame_bury 11
+    bz trimEnd_after_if_else@26
+    frame_dig 5
+    frame_dig 9
+    >=
+    bz trimEnd_after_if_else@26
+    // src/index.algo.ts:228
+    // const last: uint64 = op.btoi(op.Box.extract(box, size - 1, 1));
+    frame_dig 9
+    intc_2 // 1
+    -
+    frame_dig 0
+    dup
+    cover 2
+    dig 1
+    intc_2 // 1
+    box_extract
+    btoi
+    // src/index.algo.ts:229
+    // const cut: uint64 = 255 >> (keep % 8);
+    intc 5 // 255
+    frame_dig 11
+    shr
+    // src/index.algo.ts:233
+    // op.extract(op.itob(last & (255 - cut)), 7, 1),
+    intc 5 // 255
+    swap
+    -
+    &
+    itob
+    extract 7 1
+    // src/index.algo.ts:230-234
+    // op.Box.replace(
+    //   box,
+    //   size - 1,
+    //   op.extract(op.itob(last & (255 - cut)), 7, 1),
+    // );
+    box_replace
+
+trimEnd_after_if_else@26:
+    // src/index.algo.ts:236
+    // tidy(box);
+    frame_dig 0
+    callsub tidy
+    // src/index.algo.ts:263
+    // clearFrom(name, high - run, high);
+    b trimEnd_after_inlined_src/index.algo.ts::clearFrom@27
+
+trimEnd_else_body@8:
+    // src/index.algo.ts:262
+    // else op.Box.resize(box, (inBox - run) * h.valueSize);
+    frame_dig 3
+    frame_dig 7
+    -
+    frame_dig -4
+    intc_0 // 0
+    extract_uint64
+    *
+    frame_dig 0
+    swap
+    box_resize
+    b trimEnd_after_if_else@9
+
+
+// src/index.algo.ts::meta(name: bytes) -> bytes:
+meta:
+    // src/index.algo.ts:314
+    // export function meta(name: string): PackedListMeta {
+    proto 1 1
+    // src/index.algo.ts:315
+    // const h = header(name);
+    frame_dig -1
+    callsub header
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    frame_dig -1
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/index.algo.ts:317
+    // const [length] = op.Box.length(box);
+    dup
+    box_len
+    pop
+    swap
+    // src/index.algo.ts:319
+    // valueSize: h.valueSize,
+    dig 2
+    extract 0 8
+    // src/index.algo.ts:320
+    // valuesPerBox: h.valuesPerBox,
+    dig 3
+    extract 8 8
+    // src/index.algo.ts:321
+    // high: h.high,
+    dig 4
+    extract 16 8
+    // src/index.algo.ts:322
+    // holes: h.holes,
+    uncover 5
+    extract 24 8
+    // src/index.algo.ts:326
+    // length - HEADER_SIZE,
+    uncover 5
+    pushint 21
+    -
+    // src/index.algo.ts:323-327
+    // valueSchema: op.Box.extract(
+    //   box,
+    //   HEADER_SIZE,
+    //   length - HEADER_SIZE,
+    // ).toString(),
+    uncover 5
+    // src/index.algo.ts:325
+    // HEADER_SIZE,
+    pushint 21
+    // src/index.algo.ts:323-327
+    // valueSchema: op.Box.extract(
+    //   box,
+    //   HEADER_SIZE,
+    //   length - HEADER_SIZE,
+    // ).toString(),
+    uncover 2
+    box_extract
+    // src/index.algo.ts:318-328
+    // return {
+    //   valueSize: h.valueSize,
+    //   valuesPerBox: h.valuesPerBox,
+    //   high: h.high,
+    //   holes: h.holes,
+    //   valueSchema: op.Box.extract(
+    //     box,
+    //     HEADER_SIZE,
+    //     length - HEADER_SIZE,
+    //   ).toString(),
+    // };
+    uncover 4
+    uncover 4
+    concat
+    uncover 3
+    concat
+    uncover 2
+    concat
+    dig 1
+    len
+    itob
+    extract 6 2
+    uncover 2
+    concat
+    swap
+    pushbytes 0x0022
+    concat
+    swap
+    concat
+    retsub
+
+
+// src/index.algo.ts::compact(name: bytes, slots: bytes) -> bytes:
+compact:
+    // src/index.algo.ts:475
+    // export function compact(name: string, slots: bytes): bytes {
+    proto 2 1
+    bytec_2 // ""
+    // src/index.algo.ts:476
+    // const h = header(name);
+    frame_dig -2
+    callsub header
+    // src/index.algo.ts:477
+    // assert(slots.length % 8 === 0, "ERR:DATALEN");
+    frame_dig -1
+    len
+    dup
+    cover 2
+    intc_1 // 8
+    %
+    !
+    assert // ERR:DATALEN
+    // src/index.algo.ts:478
+    // const ended = trimEnd(name, h, h.high, h.holes, ALL);
+    dup
+    pushint 16
+    extract_uint64
+    dig 1
+    pushint 24
+    extract_uint64
+    frame_dig -2
+    cover 3
+    intc 7 // 4294967296
+    callsub trimEnd
+    swap
+    // src/index.algo.ts:479
+    // let high: uint64 = ended[0];
+    dup
+    intc_0 // 0
+    extract_uint64
+    cover 3
+    // src/index.algo.ts:480
+    // let holes: uint64 = ended[1];
+    intc_1 // 8
+    extract_uint64
+    cover 2
+    // src/index.algo.ts:481
+    // let moves = Bytes();
+    bytec_2 // 0x
+    // src/index.algo.ts:482
+    // let i: uint64 = 0;
+    intc_0 // 0
+
+compact_while_top@1:
+    // src/index.algo.ts:483
+    // while (i < slots.length) {
+    dup
+    dig 4
+    <
+    // src/index.algo.ts:483-504
+    // while (i < slots.length) {
+    //   const index: uint64 = op.extractUint64(slots, i);
+    //   i += 8;
+    //   if (index >= high) continue;
+    //   assert(isDeleted(name, index), "ERR:INUSE");
+    //   // The last slot is live: the trim has dropped the deleted ones.
+    //   const last: uint64 = high - 1;
+    //   const from = dataName(name, last / h.valuesPerBox);
+    //   const offset: uint64 = (last % h.valuesPerBox) * h.valueSize;
+    //   op.Box.replace(
+    //     dataName(name, index / h.valuesPerBox),
+    //     (index % h.valuesPerBox) * h.valueSize,
+    //     op.Box.extract(from, offset, h.valueSize),
+    //   );
+    //   unmark(name, index);
+    //   if (offset === 0) op.Box.delete(from);
+    //   else op.Box.resize(from, offset);
+    //   moves = moves.concat(op.itob(last)).concat(op.itob(index));
+    //   const next = trimEnd(name, h, last, holes - 1, ALL);
+    //   high = next[0];
+    //   holes = next[1];
+    // }
+    bz compact_after_while@9
+    // src/index.algo.ts:484
+    // const index: uint64 = op.extractUint64(slots, i);
+    frame_dig -1
+    dig 1
+    extract_uint64
+    dup
+    cover 2
+    frame_bury 0
+    // src/index.algo.ts:485
+    // i += 8;
+    intc_1 // 8
+    +
+    swap
+    // src/index.algo.ts:486
+    // if (index >= high) continue;
+    frame_dig 1
+    >=
+    bnz compact_while_top@1
+    // src/index.algo.ts:487
+    // assert(isDeleted(name, index), "ERR:INUSE");
+    frame_dig -2
+    frame_dig 0
+    dup
+    cover 2
+    callsub isDeleted
+    assert // ERR:INUSE
+    // src/index.algo.ts:489
+    // const last: uint64 = high - 1;
+    frame_dig 1
+    intc_2 // 1
+    -
+    dup
+    cover 3
+    // src/index.algo.ts:490
+    // const from = dataName(name, last / h.valuesPerBox);
+    dig 5
+    dup
+    cover 2
+    intc_1 // 8
+    extract_uint64
+    dup2
+    /
+    frame_dig -2
+    swap
+    callsub dataName
+    dup
+    cover 4
+    cover 6
+    // src/index.algo.ts:491
+    // const offset: uint64 = (last % h.valuesPerBox) * h.valueSize;
+    swap
+    dig 1
+    %
+    uncover 2
+    intc_0 // 0
+    extract_uint64
+    swap
+    dig 1
+    *
+    dup
+    cover 3
+    cover 5
+    // src/index.algo.ts:493
+    // dataName(name, index / h.valuesPerBox),
+    dig 4
+    dig 2
+    /
+    frame_dig -2
+    swap
+    callsub dataName
+    // src/index.algo.ts:494
+    // (index % h.valuesPerBox) * h.valueSize,
+    dig 5
+    uncover 3
+    %
+    dig 2
+    *
+    // src/index.algo.ts:495
+    // op.Box.extract(from, offset, h.valueSize),
+    uncover 4
+    dig 4
+    uncover 4
+    box_extract
+    // src/index.algo.ts:492-496
+    // op.Box.replace(
+    //   dataName(name, index / h.valuesPerBox),
+    //   (index % h.valuesPerBox) * h.valueSize,
+    //   op.Box.extract(from, offset, h.valueSize),
+    // );
+    box_replace
+    // src/index.algo.ts:497
+    // unmark(name, index);
+    frame_dig -2
+    uncover 2
+    callsub unmark
+    // src/index.algo.ts:498
+    // if (offset === 0) op.Box.delete(from);
+    bnz compact_else_body@6
+    pop
+    swap
+    box_del
+    pop
+
+compact_after_if_else@7:
+    // src/index.algo.ts:500
+    // moves = moves.concat(op.itob(last)).concat(op.itob(index));
+    swap
+    dup
+    itob
+    uncover 3
+    swap
+    concat
+    frame_dig 0
+    itob
+    concat
+    cover 2
+    // src/index.algo.ts:501
+    // const next = trimEnd(name, h, last, holes - 1, ALL);
+    frame_dig 2
+    intc_2 // 1
+    -
+    frame_dig -2
+    uncover 5
+    uncover 3
+    uncover 3
+    intc 7 // 4294967296
+    callsub trimEnd
+    cover 3
+    // src/index.algo.ts:502
+    // high = next[0];
+    dup
+    intc_0 // 0
+    extract_uint64
+    frame_bury 1
+    // src/index.algo.ts:503
+    // holes = next[1];
+    intc_1 // 8
+    extract_uint64
+    frame_bury 2
+    b compact_while_top@1
+
+compact_else_body@6:
+    // src/index.algo.ts:499
+    // else op.Box.resize(from, offset);
+    uncover 2
+    swap
+    box_resize
+    b compact_after_if_else@7
+
+compact_after_while@9:
+    pop
+    uncover 2
+    pop
+    // src/index.algo.ts:505
+    // if (high !== h.high) writeCounts(name, high, holes);
+    swap
+    pushint 16
+    extract_uint64
+    frame_dig 1
+    !=
+    bz compact_after_if_else@11
+    frame_dig -2
+    frame_dig 1
+    frame_dig 2
+    callsub writeCounts
+
+compact_after_if_else@11:
+    // src/index.algo.ts:506
+    // return moves;
+    frame_bury 0
+    retsub
+
+
+// src/packed-list.algo.ts::PackedList.create[routing]() -> void:
+create:
+    // src/packed-list.algo.ts:43
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    swap
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    cover 2
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    cover 4
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    uncover 2
+    concat
+    bytec_3 // ".meta"
+    concat
+    dup
+    cover 4
+    // src/index.algo.ts:288
+    // const [, found] = op.Box.length(box);
+    box_len
+    bury 1
+    // src/index.algo.ts:289
+    // assert(!found, "ERR:EXISTS");
+    !
+    assert // ERR:EXISTS
+    // src/index.algo.ts:291-292
+    // valueSize > 0 &&
+    //   valueSize <= MAX_VALUE_SIZE &&
+    bz create_bool_false@6
+    // src/index.algo.ts:292
+    // valueSize <= MAX_VALUE_SIZE &&
+    dup
+    pushint 4096
+    <=
+    // src/index.algo.ts:291-292
+    // valueSize > 0 &&
+    //   valueSize <= MAX_VALUE_SIZE &&
+    bz create_bool_false@6
+    // src/index.algo.ts:293
+    // valueSize <= maxBoxSize &&
+    dup
+    dig 2
+    <=
+    // src/index.algo.ts:291-293
+    // valueSize > 0 &&
+    //   valueSize <= MAX_VALUE_SIZE &&
+    //   valueSize <= maxBoxSize &&
+    bz create_bool_false@6
+    // src/index.algo.ts:294
+    // maxBoxSize <= MAX_BOX_SIZE,
+    dig 1
+    pushint 32768
+    <=
+    // src/index.algo.ts:291-294
+    // valueSize > 0 &&
+    //   valueSize <= MAX_VALUE_SIZE &&
+    //   valueSize <= maxBoxSize &&
+    //   maxBoxSize <= MAX_BOX_SIZE,
+    bz create_bool_false@6
+    intc_2 // 1
+
+create_bool_merge@7:
+    // src/index.algo.ts:290-296
+    // assert(
+    //   valueSize > 0 &&
+    //     valueSize <= MAX_VALUE_SIZE &&
+    //     valueSize <= maxBoxSize &&
+    //     maxBoxSize <= MAX_BOX_SIZE,
+    //   "ERR:SIZE",
+    // );
+    assert // ERR:SIZE
+    // src/index.algo.ts:301
+    // .concat(op.extract(op.itob(valueSize), 6, 2))
+    dup
+    itob
+    extract 6 2
+    // src/index.algo.ts:299-300
+    // op
+    //   .extract(op.itob(VERSION), 7, 1)
+    pushbytes 0x01
+    // src/index.algo.ts:299-301
+    // op
+    //   .extract(op.itob(VERSION), 7, 1)
+    //   .concat(op.extract(op.itob(valueSize), 6, 2))
+    swap
+    concat
+    // src/index.algo.ts:302
+    // .concat(op.extract(op.itob(maxBoxSize / valueSize), 6, 2))
+    cover 2
+    /
+    itob
+    extract 6 2
+    // src/index.algo.ts:299-302
+    // op
+    //   .extract(op.itob(VERSION), 7, 1)
+    //   .concat(op.extract(op.itob(valueSize), 6, 2))
+    //   .concat(op.extract(op.itob(maxBoxSize / valueSize), 6, 2))
+    concat
+    // src/index.algo.ts:303
+    // .concat(op.bzero(16))
+    pushint 16
+    bzero
+    // src/index.algo.ts:299-303
+    // op
+    //   .extract(op.itob(VERSION), 7, 1)
+    //   .concat(op.extract(op.itob(valueSize), 6, 2))
+    //   .concat(op.extract(op.itob(maxBoxSize / valueSize), 6, 2))
+    //   .concat(op.bzero(16))
+    concat
+    // src/index.algo.ts:299-304
+    // op
+    //   .extract(op.itob(VERSION), 7, 1)
+    //   .concat(op.extract(op.itob(valueSize), 6, 2))
+    //   .concat(op.extract(op.itob(maxBoxSize / valueSize), 6, 2))
+    //   .concat(op.bzero(16))
+    //   .concat(Bytes(valueSchema)),
+    uncover 2
+    concat
+    // src/index.algo.ts:297-305
+    // op.Box.put(
+    //   box,
+    //   op
+    //     .extract(op.itob(VERSION), 7, 1)
+    //     .concat(op.extract(op.itob(valueSize), 6, 2))
+    //     .concat(op.extract(op.itob(maxBoxSize / valueSize), 6, 2))
+    //     .concat(op.bzero(16))
+    //     .concat(Bytes(valueSchema)),
+    // );
+    box_put
+    // src/packed-list.algo.ts:43
+    // @abimethod()
+    intc_2 // 1
+    return
+
+create_bool_false@6:
+    intc_0 // 0
+    b create_bool_merge@7
+
+
+// src/packed-list.algo.ts::PackedList.append[routing]() -> void:
+append:
+    bytec_2 // ""
+    dup
+    // src/packed-list.algo.ts:54
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 2
+    // src/packed-list.algo.ts:56
+    // const h = list.meta(name);
+    dig 1
+    callsub meta
+    // src/packed-list.algo.ts:57
+    // const boxes: uint64 = data.length / (h.valuesPerBox * h.valueSize) + 2;
+    swap
+    len
+    dup
+    cover 2
+    cover 3
+    dup
+    intc_1 // 8
+    extract_uint64
+    swap
+    intc_0 // 0
+    extract_uint64
+    *
+    dig 1
+    swap
+    /
+    intc_3 // 2
+    +
+    // src/packed-list.algo.ts:58
+    // ensureBudget(700 + 250 * boxes, OpUpFeeSource.GroupCredit);
+    pushint 250
+    *
+    pushint 700
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:344
+    // const h = header(name);
+    swap
+    callsub header
+    // src/index.algo.ts:345
+    // assert(data.length % h.valueSize === 0, "ERR:DATALEN");
+    dup
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 3
+    uncover 2
+    dig 1
+    %
+    !
+    assert // ERR:DATALEN
+    // src/index.algo.ts:346
+    // const full: uint64 = h.valuesPerBox * h.valueSize;
+    dig 1
+    intc_1 // 8
+    extract_uint64
+    dup
+    cover 3
+    *
+    cover 3
+    // src/index.algo.ts:347
+    // let high: uint64 = h.high;
+    pushint 16
+    extract_uint64
+    dup
+    // src/index.algo.ts:348
+    // let at: uint64 = 0;
+    intc_0 // 0
+    swap
+
+append_while_top@2:
+    // src/index.algo.ts:349
+    // while (at < data.length) {
+    dig 1
+    dig 7
+    <
+    // src/index.algo.ts:349-363
+    // while (at < data.length) {
+    //   const box = dataName(name, high / h.valuesPerBox);
+    //   const used: uint64 = (high % h.valuesPerBox) * h.valueSize;
+    //   let take: uint64 = full - used;
+    //   if (take > data.length - at) take = data.length - at;
+    //   const part = op.substring(data, at, at + take);
+    //   if (used === 0) {
+    //     op.Box.put(box, part);
+    //   } else {
+    //     op.Box.resize(box, used + take);
+    //     op.Box.replace(box, used, part);
+    //   }
+    //   high += take / h.valueSize;
+    //   at += take;
+    // }
+    bz append_after_while@9
+    // src/index.algo.ts:350
+    // const box = dataName(name, high / h.valuesPerBox);
+    dupn 2
+    dig 5
+    dup
+    cover 3
+    /
+    dig 11
+    swap
+    callsub dataName
+    cover 5
+    // src/index.algo.ts:351
+    // const used: uint64 = (high % h.valuesPerBox) * h.valueSize;
+    swap
+    %
+    dig 6
+    *
+    dup
+    cover 4
+    // src/index.algo.ts:352
+    // let take: uint64 = full - used;
+    dig 8
+    swap
+    -
+    dup
+    bury 14
+    // src/index.algo.ts:353
+    // if (take > data.length - at) take = data.length - at;
+    dig 9
+    dig 3
+    -
+    dup
+    bury 14
+    >
+    bz append_after_if_else@5
+    dig 11
+    bury 13
+
+append_after_if_else@5:
+    // src/index.algo.ts:354
+    // const part = op.substring(data, at, at + take);
+    swap
+    dup
+    dig 13
+    +
+    dup
+    cover 6
+    dig 11
+    cover 2
+    substring3
+    // src/index.algo.ts:355
+    // if (used === 0) {
+    dig 3
+    bnz append_else_body@7
+    uncover 3
+    pop
+    // src/index.algo.ts:356
+    // op.Box.put(box, part);
+    uncover 3
+    swap
+    box_put
+
+append_after_if_else@8:
+    // src/index.algo.ts:361
+    // high += take / h.valueSize;
+    dig 10
+    dig 5
+    /
+    +
+    uncover 2
+    swap
+    b append_while_top@2
+
+append_else_body@7:
+    // src/index.algo.ts:358
+    // op.Box.resize(box, used + take);
+    uncover 3
+    dup
+    dig 14
+    +
+    uncover 5
+    dup
+    uncover 2
+    box_resize
+    // src/index.algo.ts:359
+    // op.Box.replace(box, used, part);
+    swap
+    uncover 2
+    box_replace
+    b append_after_if_else@8
+
+append_after_while@9:
+    bury 1
+    uncover 2
+    pop
+    uncover 2
+    pop
+    uncover 2
+    pop
+    uncover 2
+    pop
+    uncover 2
+    pop
+    // src/index.algo.ts:364
+    // if (high !== h.high) op.Box.replace(metaName(name), OFF_HIGH, op.itob(high));
+    dup
+    uncover 2
+    !=
+    bz append_after_if_else@11
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    dig 2
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/index.algo.ts:364
+    // if (high !== h.high) op.Box.replace(metaName(name), OFF_HIGH, op.itob(high));
+    dig 1
+    itob
+    pushint 5
+    swap
+    box_replace
+
+append_after_if_else@11:
+    // src/packed-list.algo.ts:54
+    // @abimethod()
+    itob
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.insert[routing]() -> void:
+insert:
+    intc_0 // 0
+    // src/packed-list.algo.ts:63
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 3
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    cover 2
+    // src/packed-list.algo.ts:65
+    // const size: uint64 = list.meta(name).valueSize;
+    swap
+    callsub meta
+    intc_0 // 0
+    extract_uint64
+    swap
+    // src/packed-list.algo.ts:67
+    // slots.length % 8 === 0 && data.length === (slots.length / 8) * size,
+    len
+    dup
+    intc_1 // 8
+    %
+    bnz insert_bool_false@4
+    dig 2
+    len
+    dig 1
+    intc_1 // 8
+    /
+    dig 3
+    *
+    ==
+    bz insert_bool_false@4
+    intc_2 // 1
+
+insert_bool_merge@5:
+    // src/packed-list.algo.ts:66-69
+    // assert(
+    //   slots.length % 8 === 0 && data.length === (slots.length / 8) * size,
+    //   "ERR:DATALEN",
+    // );
+    assert // ERR:DATALEN
+    // src/packed-list.algo.ts:70
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+insert_while_top@6:
+    // src/packed-list.algo.ts:71
+    // while (i < slots.length) {
+    dup2
+    <
+    // src/packed-list.algo.ts:71-79
+    // while (i < slots.length) {
+    //   ensureBudget(2000, OpUpFeeSource.GroupCredit);
+    //   list.insert(
+    //     name,
+    //     op.extract(slots, i, 8),
+    //     op.extract(data, (i / 8) * size, size),
+    //   );
+    //   i += 8;
+    // }
+    bz insert_after_while@8
+    // src/packed-list.algo.ts:72
+    // ensureBudget(2000, OpUpFeeSource.GroupCredit);
+    pushint 2000
+    intc_0 // 0
+    callsub ensure_budget
+    // src/packed-list.algo.ts:75
+    // op.extract(slots, i, 8),
+    dig 5
+    dig 2
+    dup
+    cover 2
+    intc_1 // 8
+    extract3
+    dup
+    cover 2
+    bury 9
+    // src/packed-list.algo.ts:76
+    // op.extract(data, (i / 8) * size, size),
+    intc_1 // 8
+    /
+    dig 4
+    dup
+    cover 2
+    *
+    dig 6
+    swap
+    uncover 2
+    extract3
+    cover 5
+    // src/index.algo.ts:376
+    // const h = header(name);
+    dig 6
+    callsub header
+    cover 3
+    // src/index.algo.ts:378
+    // slots.length % 8 === 0 && data.length === (slots.length / 8) * h.valueSize,
+    len
+    dup
+    cover 2
+    intc_1 // 8
+    %
+    bnz insert_bool_false@12
+    dig 6
+    len
+    dig 2
+    intc_1 // 8
+    /
+    dig 5
+    intc_0 // 0
+    extract_uint64
+    *
+    ==
+    bz insert_bool_false@12
+    intc_2 // 1
+
+insert_bool_merge@13:
+    // src/index.algo.ts:377-380
+    // assert(
+    //   slots.length % 8 === 0 && data.length === (slots.length / 8) * h.valueSize,
+    //   "ERR:DATALEN",
+    // );
+    assert // ERR:DATALEN
+    // src/index.algo.ts:381
+    // let i: uint64 = 0;
+    intc_0 // 0
+
+insert_while_top@14:
+    // src/index.algo.ts:382
+    // while (i < slots.length) {
+    dup
+    dig 3
+    <
+    // src/index.algo.ts:382-393
+    // while (i < slots.length) {
+    //   const index: uint64 = op.extractUint64(slots, i);
+    //   assert(index < h.high, "ERR:OOB");
+    //   assert(isDeleted(name, index), "ERR:INUSE");
+    //   unmark(name, index);
+    //   op.Box.replace(
+    //     dataName(name, index / h.valuesPerBox),
+    //     (index % h.valuesPerBox) * h.valueSize,
+    //     op.extract(data, (i / 8) * h.valueSize, h.valueSize),
+    //   );
+    //   i += 8;
+    // }
+    bz insert_after_while@16
+    // src/index.algo.ts:383
+    // const index: uint64 = op.extractUint64(slots, i);
+    dig 10
+    dig 1
+    extract_uint64
+    // src/index.algo.ts:384
+    // assert(index < h.high, "ERR:OOB");
+    dig 5
+    dup
+    cover 2
+    pushint 16
+    extract_uint64
+    dig 1
+    >
+    assert // ERR:OOB
+    // src/index.algo.ts:385
+    // assert(isDeleted(name, index), "ERR:INUSE");
+    dig 10
+    dup
+    dig 2
+    callsub isDeleted
+    assert // ERR:INUSE
+    // src/index.algo.ts:386
+    // unmark(name, index);
+    dup
+    dig 2
+    callsub unmark
+    // src/index.algo.ts:388
+    // dataName(name, index / h.valuesPerBox),
+    dig 2
+    intc_1 // 8
+    extract_uint64
+    dig 2
+    dig 1
+    /
+    uncover 2
+    swap
+    callsub dataName
+    // src/index.algo.ts:389
+    // (index % h.valuesPerBox) * h.valueSize,
+    cover 2
+    %
+    uncover 2
+    intc_0 // 0
+    extract_uint64
+    swap
+    dig 1
+    *
+    // src/index.algo.ts:390
+    // op.extract(data, (i / 8) * h.valueSize, h.valueSize),
+    dig 3
+    intc_1 // 8
+    /
+    dig 2
+    *
+    dig 11
+    swap
+    uncover 3
+    extract3
+    // src/index.algo.ts:387-391
+    // op.Box.replace(
+    //   dataName(name, index / h.valuesPerBox),
+    //   (index % h.valuesPerBox) * h.valueSize,
+    //   op.extract(data, (i / 8) * h.valueSize, h.valueSize),
+    // );
+    box_replace
+    // src/index.algo.ts:392
+    // i += 8;
+    intc_1 // 8
+    +
+    b insert_while_top@14
+
+insert_after_while@16:
+    pop
+    uncover 6
+    pop
+    // src/index.algo.ts:394
+    // writeCounts(name, h.high, h.holes - slots.length / 8);
+    uncover 3
+    dup
+    pushint 16
+    extract_uint64
+    swap
+    pushint 24
+    extract_uint64
+    uncover 3
+    intc_1 // 8
+    /
+    -
+    dig 6
+    cover 2
+    callsub writeCounts
+    // src/packed-list.algo.ts:78
+    // i += 8;
+    swap
+    intc_1 // 8
+    +
+    swap
+    b insert_while_top@6
+
+insert_bool_false@12:
+    intc_0 // 0
+    b insert_bool_merge@13
+
+insert_after_while@8:
+    // src/packed-list.algo.ts:63
+    // @abimethod()
+    intc_2 // 1
+    return
+
+insert_bool_false@4:
+    intc_0 // 0
+    b insert_bool_merge@5
+
+
+// src/packed-list.algo.ts::PackedList.set[routing]() -> void:
+set:
+    // src/packed-list.algo.ts:83
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 5
+    // src/index.algo.ts:419
+    // const h = header(name);
+    swap
+    callsub header
+    dup
+    cover 2
+    cover 3
+    // src/index.algo.ts:420
+    // assert(value.length === h.valueSize, "ERR:DATALEN");
+    len
+    dig 1
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 4
+    ==
+    assert // ERR:DATALEN
+    // src/index.algo.ts:421
+    // assert(index < h.high, "ERR:OOB");
+    dup
+    pushint 16
+    extract_uint64
+    uncover 2
+    >
+    assert // ERR:OOB
+    // src/index.algo.ts:422
+    // if (h.holes > 0) assert(!isDeleted(name, index), "ERR:DLTD");
+    pushint 24
+    extract_uint64
+    bz set_after_if_else@3
+    dig 3
+    dig 3
+    callsub isDeleted
+    !
+    assert // ERR:DLTD
+
+set_after_if_else@3:
+    // src/index.algo.ts:424
+    // dataName(name, index / h.valuesPerBox),
+    swap
+    intc_1 // 8
+    extract_uint64
+    uncover 2
+    dup
+    cover 2
+    dig 1
+    /
+    uncover 4
+    swap
+    callsub dataName
+    // src/index.algo.ts:425
+    // (index % h.valuesPerBox) * h.valueSize,
+    cover 2
+    %
+    uncover 2
+    *
+    // src/index.algo.ts:423-427
+    // op.Box.replace(
+    //   dataName(name, index / h.valuesPerBox),
+    //   (index % h.valuesPerBox) * h.valueSize,
+    //   value,
+    // );
+    uncover 2
+    box_replace
+    // src/packed-list.algo.ts:83
+    // @abimethod()
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.remove[routing]() -> void:
+remove:
+    // src/packed-list.algo.ts:89
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/packed-list.algo.ts:91
+    // ensureBudget(900, OpUpFeeSource.GroupCredit);
+    pushint 900
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:444
+    // const h = header(name);
+    dig 1
+    callsub header
+    dup
+    cover 3
+    // src/index.algo.ts:445
+    // assert(index < h.high, "ERR:OOB");
+    pushint 16
+    extract_uint64
+    dup
+    cover 4
+    dig 1
+    >
+    assert // ERR:OOB
+    // src/index.algo.ts:446
+    // assert(!isDeleted(name, index), "ERR:DLTD");
+    dup2
+    callsub isDeleted
+    !
+    assert // ERR:DLTD
+    // src/index.algo.ts:137
+    // const box = freeName(name, index / PER_BITMAP);
+    dup
+    intc 4 // 16384
+    /
+    uncover 2
+    swap
+    callsub freeName
+    dup
+    uncover 2
+    // src/index.algo.ts:138
+    // const bit: uint64 = index % PER_BITMAP;
+    intc 4 // 16384
+    %
+    dup
+    cover 3
+    // src/index.algo.ts:139
+    // const at: uint64 = bit / 8;
+    intc_1 // 8
+    /
+    swap
+    // src/index.algo.ts:140
+    // const [length, found] = op.Box.length(box);
+    box_len
+    // src/index.algo.ts:141
+    // if (!found) op.Box.create(box, at + 1);
+    bnz remove_else_body@3
+    pop
+    dup
+    intc_2 // 1
+    +
+    dig 2
+    swap
+    box_create
+    pop
+
+remove_after_if_else@5:
+    // src/index.algo.ts:143
+    // op.Box.replace(box, at, op.setBit(op.Box.extract(box, at, 1), bit % 8, 1));
+    swap
+    dup
+    dig 2
+    intc_2 // 1
+    box_extract
+    uncover 3
+    intc_1 // 8
+    %
+    intc_2 // 1
+    setbit
+    swap
+    cover 2
+    box_replace
+    // src/index.algo.ts:448
+    // writeCounts(name, h.high, h.holes + 1);
+    pushint 24
+    extract_uint64
+    dup
+    intc_2 // 1
+    +
+    uncover 3
+    uncover 3
+    dup
+    cover 3
+    uncover 2
+    callsub writeCounts
+    // src/index.algo.ts:449
+    // return h.high - h.holes - 1;
+    swap
+    -
+    intc_2 // 1
+    -
+    // src/packed-list.algo.ts:89
+    // @abimethod()
+    itob
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+remove_else_body@3:
+    // src/index.algo.ts:142
+    // else if (at >= length) op.Box.resize(box, at + 1);
+    dig 1
+    <=
+    bz remove_after_if_else@5
+    dup
+    intc_2 // 1
+    +
+    dig 2
+    swap
+    box_resize
+    b remove_after_if_else@5
+
+
+// src/packed-list.algo.ts::PackedList.trim[routing]() -> void:
+trim:
+    bytec_2 // ""
+    dup
+    // src/packed-list.algo.ts:99
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/packed-list.algo.ts:101
+    // const h = list.meta(name);
+    swap
+    callsub meta
+    dup
+    cover 2
+    // src/packed-list.algo.ts:102
+    // let high: uint64 = h.high;
+    pushint 16
+    extract_uint64
+    cover 3
+
+trim_while_top@2:
+    // src/packed-list.algo.ts:104-110
+    // while (left > 0) {
+    //   ensureBudget(this.perTrim(h.valuesPerBox), OpUpFeeSource.GroupCredit);
+    //   const next = list.trim(name, 1);
+    //   if (next === high) break;
+    //   high = next;
+    //   left -= 1;
+    // }
+    dup
+    bz trim_block@7
+    // src/packed-list.algo.ts:105
+    // ensureBudget(this.perTrim(h.valuesPerBox), OpUpFeeSource.GroupCredit);
+    dig 1
+    intc_1 // 8
+    extract_uint64
+    // src/packed-list.algo.ts:39
+    // return 4000 + valuesPerBox / 8;
+    intc_1 // 8
+    /
+    intc 6 // 4000
+    +
+    // src/packed-list.algo.ts:105
+    // ensureBudget(this.perTrim(h.valuesPerBox), OpUpFeeSource.GroupCredit);
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:459
+    // const h = header(name);
+    dig 2
+    dup
+    callsub header
+    // src/index.algo.ts:460
+    // const [high, holes] = trimEnd(name, h, h.high, h.holes, maxBoxes);
+    dup
+    pushint 16
+    extract_uint64
+    dig 1
+    pushint 24
+    extract_uint64
+    // src/packed-list.algo.ts:106
+    // const next = list.trim(name, 1);
+    intc_2 // 1
+    // src/index.algo.ts:460
+    // const [high, holes] = trimEnd(name, h, h.high, h.holes, maxBoxes);
+    callsub trimEnd
+    dig 1
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 2
+    bury 9
+    uncover 2
+    intc_1 // 8
+    extract_uint64
+    bury 7
+    // src/index.algo.ts:461
+    // if (high !== h.high) writeCounts(name, high, holes);
+    pushint 16
+    extract_uint64
+    !=
+    bz trim_after_if_else@10
+    dig 2
+    dig 6
+    dig 6
+    callsub writeCounts
+
+trim_after_if_else@10:
+    // src/packed-list.algo.ts:107
+    // if (next === high) break;
+    dig 5
+    dig 4
+    ==
+    bnz trim_block@7
+    // src/packed-list.algo.ts:109
+    // left -= 1;
+    intc_2 // 1
+    -
+    dig 5
+    bury 4
+    b trim_while_top@2
+
+trim_block@7:
+    // src/packed-list.algo.ts:99
+    // @abimethod()
+    dig 3
+    itob
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.compact[routing]() -> void:
+src/packed-list.algo.ts::PackedList.compact[routing]:
+    // src/packed-list.algo.ts:119
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    cover 2
+    // src/packed-list.algo.ts:121
+    // assert(slots.length % 8 === 0, "ERR:DATALEN");
+    len
+    dup
+    cover 4
+    dup
+    intc_1 // 8
+    %
+    !
+    assert // ERR:DATALEN
+    // src/packed-list.algo.ts:122
+    // const h = list.meta(name);
+    swap
+    callsub meta
+    swap
+    // src/packed-list.algo.ts:123
+    // let moves = Bytes();
+    bytec_2 // 0x
+    cover 2
+    // src/packed-list.algo.ts:124
+    // if (slots.length === 0) {
+    bnz src/packed-list.algo.ts::PackedList.compact[routing]_after_if_else@3
+    bury 1
+    // src/packed-list.algo.ts:126
+    // ensureBudget(this.perTrim(h.valuesPerBox), OpUpFeeSource.GroupCredit);
+    intc_1 // 8
+    extract_uint64
+    // src/packed-list.algo.ts:39
+    // return 4000 + valuesPerBox / 8;
+    intc_1 // 8
+    /
+    intc 6 // 4000
+    +
+    // src/packed-list.algo.ts:126
+    // ensureBudget(this.perTrim(h.valuesPerBox), OpUpFeeSource.GroupCredit);
+    intc_0 // 0
+    callsub ensure_budget
+    // src/packed-list.algo.ts:127
+    // return list.compact(name, slots);
+    callsub compact
+
+src/packed-list.algo.ts::PackedList.compact[routing]_after_inlined_src/packed-list.algo.ts::PackedList.compact@7:
+    // src/packed-list.algo.ts:119
+    // @abimethod()
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+src/packed-list.algo.ts::PackedList.compact[routing]_after_if_else@3:
+    // src/packed-list.algo.ts:129
+    // let i: uint64 = 0;
+    intc_0 // 0
+    swap
+
+src/packed-list.algo.ts::PackedList.compact[routing]_while_top@4:
+    // src/packed-list.algo.ts:130
+    // while (i < slots.length) {
+    dig 1
+    dig 6
+    <
+    // src/packed-list.algo.ts:130-138
+    // while (i < slots.length) {
+    //   // A move, and the deleted slots that it leaves at the end.
+    //   ensureBudget(
+    //     2500 + 2 * this.perTrim(h.valuesPerBox),
+    //     OpUpFeeSource.GroupCredit,
+    //   );
+    //   moves = moves.concat(list.compact(name, op.extract(slots, i, 8)));
+    //   i += 8;
+    // }
+    bz src/packed-list.algo.ts::PackedList.compact[routing]_after_while@6
+    // src/packed-list.algo.ts:133
+    // 2500 + 2 * this.perTrim(h.valuesPerBox),
+    dup
+    intc_1 // 8
+    extract_uint64
+    // src/packed-list.algo.ts:39
+    // return 4000 + valuesPerBox / 8;
+    intc_1 // 8
+    /
+    intc 6 // 4000
+    +
+    // src/packed-list.algo.ts:133
+    // 2500 + 2 * this.perTrim(h.valuesPerBox),
+    intc_3 // 2
+    *
+    pushint 2500
+    +
+    // src/packed-list.algo.ts:134
+    // OpUpFeeSource.GroupCredit,
+    intc_0 // 0
+    // src/packed-list.algo.ts:132-135
+    // ensureBudget(
+    //   2500 + 2 * this.perTrim(h.valuesPerBox),
+    //   OpUpFeeSource.GroupCredit,
+    // );
+    callsub ensure_budget
+    // src/packed-list.algo.ts:136
+    // moves = moves.concat(list.compact(name, op.extract(slots, i, 8)));
+    dig 3
+    uncover 2
+    dup
+    cover 2
+    intc_1 // 8
+    extract3
+    dig 5
+    swap
+    callsub compact
+    uncover 3
+    swap
+    concat
+    cover 2
+    // src/packed-list.algo.ts:137
+    // i += 8;
+    intc_1 // 8
+    +
+    swap
+    b src/packed-list.algo.ts::PackedList.compact[routing]_while_top@4
+
+src/packed-list.algo.ts::PackedList.compact[routing]_after_while@6:
+    popn 2
+    bury 1
+    bury 1
+    // src/packed-list.algo.ts:119
+    // @abimethod()
+    b src/packed-list.algo.ts::PackedList.compact[routing]_after_inlined_src/packed-list.algo.ts::PackedList.compact@7
+
+
+// src/packed-list.algo.ts::PackedList.drop[routing]() -> void:
+drop:
+    bytec_2 // ""
+    // src/packed-list.algo.ts:146
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/packed-list.algo.ts:149
+    // let rest: uint64 = 1;
+    intc_2 // 1
+    swap
+
+drop_while_top@2:
+    // src/packed-list.algo.ts:150-156
+    // while (rest > 0) {
+    //   const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    //   ensureBudget(700 + 150 * boxes, OpUpFeeSource.GroupCredit);
+    //   rest = list.drop(name, boxes);
+    //   left -= boxes;
+    //   if (left === 0) break;
+    // }
+    dig 1
+    bz drop_block@7
+    bury 1
+    // src/packed-list.algo.ts:151
+    // const boxes: uint64 = left > DROP_STEP ? DROP_STEP : left;
+    dupn 2
+    intc_1 // 8
+    >
+    intc_1 // 8
+    swap
+    select
+    dup
+    cover 3
+    // src/packed-list.algo.ts:152
+    // ensureBudget(700 + 150 * boxes, OpUpFeeSource.GroupCredit);
+    pushint 150
+    *
+    pushint 700
+    +
+    intc_0 // 0
+    callsub ensure_budget
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    dig 2
+    concat
+    bytec_3 // ".meta"
+    concat
+    dup
+    cover 2
+    // src/index.algo.ts:519
+    // const [, found] = op.Box.length(box);
+    dup
+    box_len
+    bury 1
+    // src/index.algo.ts:520
+    // assert(found, "ERR:NEXIST");
+    assert // ERR:NEXIST
+    // src/index.algo.ts:521
+    // const fixed = op.Box.extract(box, 0, HEADER_SIZE);
+    intc_0 // 0
+    pushint 21
+    box_extract
+    // src/index.algo.ts:522
+    // const valuesPerBox: uint64 = op.extractUint16(fixed, 3);
+    dup
+    pushint 3
+    extract_uint16
+    cover 5
+    // src/index.algo.ts:523
+    // let high: uint64 = op.extractUint64(fixed, 5);
+    dup
+    pushint 5
+    extract_uint64
+    cover 2
+    // src/index.algo.ts:526
+    // let bitmaps: uint64 = op.extractUint64(fixed, 13);
+    dup
+    pushint 13
+    extract_uint64
+    cover 3
+    // src/index.algo.ts:527
+    // if (op.getByte(fixed, 0) !== DROPPING) {
+    intc_0 // 0
+    getbyte
+    bz drop_after_if_else@13
+    // src/index.algo.ts:528
+    // op.Box.replace(box, 0, op.bzero(1));
+    intc_2 // 1
+    bzero
+    dig 4
+    intc_0 // 0
+    uncover 2
+    box_replace
+    // src/index.algo.ts:529
+    // bitmaps = bitmaps > 0 ? (high + PER_BITMAP - 1) / PER_BITMAP : 0;
+    uncover 2
+    bz drop_ternary_false@11
+    dig 1
+    intc 4 // 16384
+    +
+    intc_2 // 1
+    -
+    intc 4 // 16384
+    /
+    cover 2
+
+drop_after_if_else@13:
+    dig 5
+    bury 8
+
+drop_while_top@14:
+    // src/index.algo.ts:532
+    // while (bitmaps > 0 && left > 0) {
+    dig 2
+    bz drop_while_top@18
+    dig 7
+    bz drop_while_top@18
+    // src/index.algo.ts:533
+    // bitmaps -= 1;
+    uncover 2
+    intc_2 // 1
+    -
+    dup
+    cover 3
+    // src/index.algo.ts:534
+    // op.Box.delete(freeName(name, bitmaps));
+    dig 5
+    swap
+    callsub freeName
+    box_del
+    pop
+    // src/index.algo.ts:535
+    // left -= 1;
+    dig 7
+    intc_2 // 1
+    -
+    bury 8
+    b drop_while_top@14
+
+drop_while_top@18:
+    // src/index.algo.ts:537
+    // while (high > 0 && left > 0) {
+    dig 1
+    bz drop_after_while@21
+    dig 7
+    bz drop_after_while@21
+    // src/index.algo.ts:538
+    // const n: uint64 = (high - 1) / valuesPerBox;
+    swap
+    intc_2 // 1
+    -
+    dig 6
+    dup
+    cover 2
+    /
+    // src/index.algo.ts:539
+    // op.Box.delete(dataName(name, n));
+    dig 5
+    dig 1
+    callsub dataName
+    box_del
+    pop
+    // src/index.algo.ts:540
+    // high = n * valuesPerBox;
+    *
+    swap
+    // src/index.algo.ts:541
+    // left -= 1;
+    dig 7
+    intc_2 // 1
+    -
+    bury 8
+    b drop_while_top@18
+
+drop_after_while@21:
+    // src/index.algo.ts:543
+    // if (bitmaps === 0 && high === 0 && left > 0) {
+    dig 2
+    bnz drop_after_if_else@25
+    dig 1
+    bnz drop_after_if_else@25
+    dig 7
+    bz drop_after_if_else@25
+    bury 1
+    bury 1
+    uncover 4
+    pop
+    // src/index.algo.ts:544
+    // op.Box.delete(box);
+    swap
+    box_del
+    pop
+    // src/index.algo.ts:545
+    // return 0;
+    intc_0 // 0
+    swap
+
+drop_after_inlined_src/index.algo.ts::drop@26:
+    // src/packed-list.algo.ts:154
+    // left -= boxes;
+    uncover 3
+    -
+    dup
+    // src/packed-list.algo.ts:155
+    // if (left === 0) break;
+    bnz drop_while_top@2
+
+drop_block@7:
+    pop
+    // src/packed-list.algo.ts:146
+    // @abimethod()
+    itob
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+drop_after_if_else@25:
+    uncover 3
+    pop
+    // src/index.algo.ts:547
+    // writeCounts(name, high, bitmaps);
+    dig 3
+    uncover 2
+    dup
+    cover 2
+    uncover 4
+    dup
+    cover 4
+    callsub writeCounts
+    // src/index.algo.ts:548
+    // return bitmaps + (high + valuesPerBox - 1) / valuesPerBox + 1;
+    uncover 5
+    dup
+    cover 2
+    +
+    intc_2 // 1
+    -
+    swap
+    /
+    +
+    intc_2 // 1
+    +
+    swap
+    // src/packed-list.algo.ts:153
+    // rest = list.drop(name, boxes);
+    b drop_after_inlined_src/index.algo.ts::drop@26
+
+drop_ternary_false@11:
+    // src/index.algo.ts:529
+    // bitmaps = bitmaps > 0 ? (high + PER_BITMAP - 1) / PER_BITMAP : 0;
+    intc_0 // 0
+    cover 2
+    b drop_after_if_else@13
+
+
+// src/packed-list.algo.ts::PackedList.exists[routing]() -> void:
+exists:
+    // src/packed-list.algo.ts:160
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/index.algo.ts:83
+    // return Bytes(PREFIX).concat(Bytes(name)).concat(Bytes(".meta"));
+    bytec_1 // "p_"
+    swap
+    concat
+    bytec_3 // ".meta"
+    concat
+    // src/index.algo.ts:309
+    // const [, found] = op.Box.length(metaName(name));
+    box_len
+    bury 1
+    // src/packed-list.algo.ts:160
+    // @abimethod({ readonly: true })
+    pushbytes 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.meta[routing]() -> void:
+src/packed-list.algo.ts::PackedList.meta[routing]:
+    // src/packed-list.algo.ts:166
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/packed-list.algo.ts:168
+    // return list.meta(name);
+    callsub meta
+    // src/packed-list.algo.ts:166
+    // @abimethod({ readonly: true })
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.count[routing]() -> void:
+count:
+    // src/packed-list.algo.ts:172
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // src/index.algo.ts:333
+    // const h = header(name);
+    callsub header
+    // src/index.algo.ts:334
+    // return h.high - h.holes;
+    dup
+    pushint 16
+    extract_uint64
+    swap
+    pushint 24
+    extract_uint64
+    -
+    // src/packed-list.algo.ts:172
+    // @abimethod({ readonly: true })
+    itob
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.locate[routing]() -> void:
+locate:
+    // src/packed-list.algo.ts:178
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    // src/index.algo.ts:399
+    // const h = header(name);
+    swap
+    callsub header
+    // src/index.algo.ts:400
+    // assert(index < h.high, "ERR:OOB");
+    dup
+    pushint 16
+    extract_uint64
+    dig 2
+    >
+    assert // ERR:OOB
+    // src/index.algo.ts:401
+    // return [index / h.valuesPerBox, (index % h.valuesPerBox) * h.valueSize];
+    dup
+    intc_1 // 8
+    extract_uint64
+    dig 2
+    dig 1
+    /
+    uncover 3
+    uncover 2
+    %
+    uncover 2
+    intc_0 // 0
+    extract_uint64
+    *
+    swap
+    itob
+    swap
+    itob
+    concat
+    // src/packed-list.algo.ts:178
+    // @abimethod({ readonly: true })
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.get[routing]() -> void:
+get:
+    // src/packed-list.algo.ts:184
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    // src/index.algo.ts:406
+    // const h = header(name);
+    callsub header
+    dup
+    cover 2
+    // src/index.algo.ts:407
+    // assert(index < h.high, "ERR:OOB");
+    dup
+    pushint 16
+    extract_uint64
+    uncover 2
+    >
+    assert // ERR:OOB
+    // src/index.algo.ts:409
+    // if (h.holes > 0) assert(!isDeleted(name, index), "ERR:DLTD");
+    pushint 24
+    extract_uint64
+    bz get_after_if_else@3
+    dig 2
+    dig 2
+    callsub isDeleted
+    !
+    assert // ERR:DLTD
+
+get_after_if_else@3:
+    // src/index.algo.ts:411
+    // dataName(name, index / h.valuesPerBox),
+    dup
+    intc_1 // 8
+    extract_uint64
+    uncover 2
+    dup
+    cover 2
+    dig 1
+    /
+    uncover 4
+    swap
+    callsub dataName
+    // src/index.algo.ts:412
+    // (index % h.valuesPerBox) * h.valueSize,
+    cover 2
+    %
+    uncover 2
+    intc_0 // 0
+    extract_uint64
+    swap
+    dig 1
+    *
+    // src/index.algo.ts:410-414
+    // return op.Box.extract(
+    //   dataName(name, index / h.valuesPerBox),
+    //   (index % h.valuesPerBox) * h.valueSize,
+    //   h.valueSize,
+    // );
+    swap
+    box_extract
+    // src/packed-list.algo.ts:184
+    // @abimethod({ readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+
+// src/packed-list.algo.ts::PackedList.isLive[routing]() -> void:
+isLive:
+    // src/packed-list.algo.ts:190
+    // @abimethod({ name: "is_live", readonly: true })
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_3 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    uncover 2
+    // src/index.algo.ts:432
+    // const h = header(name);
+    callsub header
+    dup
+    cover 2
+    // src/index.algo.ts:433
+    // if (index >= h.high) return false;
+    pushint 16
+    extract_uint64
+    >=
+    bz isLive_after_if_else@3
+    pop
+    intc_0 // 0
+
+isLive_after_inlined_src/index.algo.ts::isLive@8:
+    // src/packed-list.algo.ts:190
+    // @abimethod({ name: "is_live", readonly: true })
+    pushbytes 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_0 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+isLive_after_if_else@3:
+    // src/index.algo.ts:434
+    // return h.holes === 0 || !isDeleted(name, index);
+    pushint 24
+    extract_uint64
+    bz isLive_bool_true@5
+    dup2
+    callsub isDeleted
+    bnz isLive_bool_false@6
+
+isLive_bool_true@5:
+    intc_2 // 1
+    // src/packed-list.algo.ts:192
+    // return list.isLive(name, index);
+    b isLive_after_inlined_src/index.algo.ts::isLive@8
+
+isLive_bool_false@6:
+    intc_0 // 0
+    // src/packed-list.algo.ts:192
+    // return list.isLive(name, index);
+    b isLive_after_inlined_src/index.algo.ts::isLive@8
