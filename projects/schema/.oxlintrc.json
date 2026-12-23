@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "import", "vitest"],
+  "env": {
+    "node": true,
+    "vitest": true
+  },
+  "ignorePatterns": ["**/artifacts/**", "**/lib/**", "**/node_modules/**"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "rules": {
+    "import/no-unassigned-import": "off",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-underscore-dangle": "off",
+    "vitest/no-conditional-expect": "warn",
+    "vitest/no-disabled-tests": "warn"
+  }
+}

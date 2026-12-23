@@ -1,0 +1,243 @@
+#pragma version 13
+#pragma typetrack false
+#pragma autosalt false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 8 0 1 32
+    bytecblock "schema_hash" "o_" 0x151f7c75
+    // src/reader.algo.ts:25
+    // export class BearReader extends Contract {
+    txn NumAppArgs
+    bz main___algots__.defaultCreate@9
+    txn OnCompletion
+    !
+    assert
+    txn ApplicationID
+    assert
+    pushbytess 0x6ab9f880 0x9d953137 // method "count(uint64,byte[32],string)uint64", method "range(uint64,byte[32],string,uint64,uint64)byte[]"
+    txna ApplicationArgs 0
+    match count range
+    err
+
+main___algots__.defaultCreate@9:
+    // src/reader.algo.ts:25
+    // export class BearReader extends Contract {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// src/reader.algo.ts::BearReader.count[routing]() -> void:
+count:
+    // src/reader.algo.ts:26
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_0 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    txna ApplicationArgs 2
+    dup
+    cover 3
+    len
+    intc_3 // 32
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
+    txna ApplicationArgs 3
+    dup
+    intc_1 // 0
+    extract_uint16 // on error: invalid array length header
+    pushint 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    swap
+    // src/reader.algo.ts:30
+    // Bytes("schema_hash"),
+    bytec_0 // "schema_hash"
+    // src/reader.algo.ts:28-31
+    // const [storedHash, hasSchemaHash] = op.AppGlobal.getExBytes(
+    //   storeApp,
+    //   Bytes("schema_hash"),
+    // );
+    app_global_get_ex
+    swap
+    cover 3
+    // src/reader.algo.ts:33
+    // hasSchemaHash && storedHash === expectedHash,
+    bz count_bool_false@4
+    dig 2
+    dig 4
+    ==
+    bz count_bool_false@4
+    intc_2 // 1
+
+count_bool_merge@5:
+    // src/reader.algo.ts:32-35
+    // assert(
+    //   hasSchemaHash && storedHash === expectedHash,
+    //   "schema hash mismatch",
+    // );
+    assert // schema hash mismatch
+    // src/reader.algo.ts:37
+    // const [encodedBear, exists] = op.AppBox.get(storeApp, Bytes(`o_${path}`));
+    bytec_1 // "o_"
+    swap
+    concat
+    app_box_get
+    // src/reader.algo.ts:38
+    // assert(exists, "bear box does not exist");
+    assert // bear box does not exist
+    // src/reader.algo.ts:39-40
+    // return arc4
+    //   .convertBytes<Bear>(encodedBear, { strategy: "validate" })
+    dup
+    len
+    dig 1
+    intc_0 // 8
+    extract_uint16 // on error: invalid tuple encoding
+    dup
+    pushint 10
+    ==
+    assert // invalid tail pointer at index 1 of (uint64,(len+utf8[]))
+    dig 2
+    swap
+    dig 2
+    substring3
+    intc_1 // 0
+    extract_uint16 // on error: invalid array length header
+    pushint 12
+    +
+    ==
+    assert // invalid number of bytes for Bear
+    // src/reader.algo.ts:39-41
+    // return arc4
+    //   .convertBytes<Bear>(encodedBear, { strategy: "validate" })
+    //   .count.asUint64();
+    extract 0 8
+    // src/reader.algo.ts:26
+    // @abimethod({ readonly: true })
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+count_bool_false@4:
+    intc_1 // 0
+    b count_bool_merge@5
+
+
+// src/reader.algo.ts::BearReader.range[routing]() -> void:
+range:
+    // src/reader.algo.ts:53
+    // @abimethod({ readonly: true })
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_0 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    txna ApplicationArgs 2
+    dup
+    cover 3
+    len
+    intc_3 // 32
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
+    txna ApplicationArgs 3
+    dup
+    intc_1 // 0
+    extract_uint16 // on error: invalid array length header
+    pushint 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    swap
+    txna ApplicationArgs 4
+    dup
+    len
+    intc_0 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    cover 2
+    txna ApplicationArgs 5
+    dup
+    len
+    intc_0 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    cover 2
+    // src/reader.algo.ts:63
+    // Bytes("schema_hash"),
+    bytec_0 // "schema_hash"
+    // src/reader.algo.ts:61-64
+    // const [storedHash, hasSchemaHash] = op.AppGlobal.getExBytes(
+    //   storeApp,
+    //   Bytes("schema_hash"),
+    // );
+    app_global_get_ex
+    swap
+    cover 5
+    // src/reader.algo.ts:66
+    // hasSchemaHash && storedHash === expectedHash,
+    bz range_bool_false@4
+    dig 4
+    dig 6
+    ==
+    bz range_bool_false@4
+    intc_2 // 1
+
+range_bool_merge@5:
+    // src/reader.algo.ts:65-68
+    // assert(
+    //   hasSchemaHash && storedHash === expectedHash,
+    //   "schema hash mismatch",
+    // );
+    assert // schema hash mismatch
+    // src/reader.algo.ts:70
+    // return op.AppBox.extract(storeApp, Bytes(`o_${path}`), start, length);
+    bytec_1 // "o_"
+    swap
+    concat
+    uncover 3
+    swap
+    uncover 3
+    uncover 3
+    app_box_extract
+    // src/reader.algo.ts:53
+    // @abimethod({ readonly: true })
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_2 // 1
+    return
+
+range_bool_false@4:
+    intc_1 // 0
+    b range_bool_merge@5
