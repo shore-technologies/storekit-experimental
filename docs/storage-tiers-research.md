@@ -1,6 +1,6 @@
 # Storage tiers: research notes
 
-Notes behind the three storage tiers of this repository: PackedList (`projects/packedlist`), OrderedList (`projects/orderedlist`) and BlobStorage (`projects/blob`). They record what was measured, what was found while building, and the options that were weighed and not built.
+Notes behind the three storage tiers of this repository: PackedList (`projects/packedlist`), OrderedList (`projects/orderedlist`) and BlobStorage (`projects/blob`), and behind the list engine (`projects/listengine`), which holds the fixed-size layouts of the tiers on one box format. They record what was measured, what was found while building, and the options that were weighed and not built.
 
 All measurements are on LocalNet (node 5.1.1, consensus v43). The `test/bench.localnet.test.ts` of each project repeats them.
 
@@ -13,6 +13,12 @@ All measurements are on LocalNet (node 5.1.1, consensus v43). The `test/bench.lo
 | OrderedList, fixed slots | fixed-size records that shift or reorder | one bitmap bit plus the id; measured below | 65,536 records with 2-byte ids; otherwise the shared directory limit |
 | OrderedList, variable slots | variable-size records that shift, reorder or resize | 2-byte table entry plus the id | 65,536 records with 2-byte ids; otherwise the shared directory limit |
 | BlobStorage | one byte string larger than a box | 0.05% to 0.8% | none: a 64-bit length |
+| List engine, dense list | fixed-size records side by side, the shape of Superbox | 9 to 79 microAlgo more than PackedList, measured below | 65,535 pages in the life of a list; 4,294,967,295 items |
+| List engine, slot list | fixed-size records with stable ids, the shape of PackedList | 61 to 137 microAlgo more than PackedList | 4,294,967,295 slots |
+| List engine, ordered list | fixed-size records that shift or reorder, the shape of OrderedList's fixed slots | 5 to 11 microAlgo less than OrderedList's fixed slots | 65,536 records with 2-byte ids; the limits of the dense list for its index |
+| List engine, blob | one byte string larger than a box | 1.0% in pages of 2,048 bytes: 4.31 Algo for 1 MiB, against 3.49 in BlobStorage | the limits of the dense list |
+
+The four rows of the list engine are one library and one box format. The limits of the engine are read from its code and were not reached in a test. It has no call that reads, and its calls are told the place: see "The list engine beside the tiers".
 
 For comparison, Superbox 2.x holds 2,032 data boxes: 4.0 MiB in boxes of 2,048 bytes, and 63.5 MiB in boxes of 32,768 bytes that `sbGetData` cannot read on chain. Every call loads the metadata as one value of at most 4,096 bytes, and the metadata has 2 bytes for each data box that the list ever had. This limit is read from the code of Superbox; no list was filled to it.
 
@@ -34,6 +40,17 @@ Opcodes of one call on lists of 8-byte records in data boxes of 64 bytes, 8 reco
 - Superbox 2.x walks the lengths of the data boxes before the record: 27 opcodes for each. It buys no opcode budget, so the last record of a list of more than 20 data boxes needs other app calls in its group.
 - In PackedList the only thing that a higher index costs is a digit more in the number of the data box.
 - A PackedList append costs about 30 opcodes more than a Superbox append. Its contract reads the header to size the opcode budget; the Superbox contract buys none.
+
+The same record set on a dense list of the list engine, in pages of 8 records. The engine has no read call, so it has an overwrite in place of a read:
+
+| Pages | Append one record | Overwrite the first record | Overwrite the last record | Remove the last record |
+|---|---|---|---|---|
+| 1 | 347 | 311 | 311 | 334 |
+| 10 | 347 | 311 | 311 | 334 |
+| 100 | 366 | 311 | 330 | 353 |
+
+- The caller names the page, so no call walks the directory. The 19 opcodes more at 100 pages are a digit more in the name of the page box.
+- The figures are not those of a call by index: what the client spends to find the page is not in them.
 
 ### PackedList compaction
 
@@ -79,6 +96,52 @@ An upload of 1 MiB in 66 calls of 16,000 bytes:
 | Read of 1,000 bytes across a boundary | 3 box references, 1 transaction | 33 box references, 5 transactions |
 
 Large chunks save deposit and cost references: box I/O is paid for by the size of the boxes that a group touches.
+
+### The list engine beside the tiers
+
+Measured with `projects/listengine/test/bench.localnet.test.ts` on lists of 10,000 records of 8, 16, 32 and 64 bytes and a blob of 1 MiB, through the `ListEngine` contract (2,402 bytes of approval program, 6 methods, AVM 11). The engine lists are loaded by its builder, which fills a page with 1,900 bytes.
+
+Deposit in microAlgo for each record in lists of 10,000 records:
+
+| Record size | Engine, dense list | Engine, slot list | PackedList | Engine, ordered, 2-byte ids | Fixed, 2-byte ids | Engine, ordered, 4-byte ids | Fixed, 4-byte ids |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 bytes | 3,236 | 3,288 | 3,227 | 4,097 | 4,103 | 4,906 | 4,917 |
+| 16 bytes | 6,472 | 6,524 | 6,454 | 7,333 | 7,338 | 8,142 | 8,153 |
+| 32 bytes | 12,947 | 13,001 | 12,910 | 13,810 | 13,816 | 14,619 | 14,630 |
+| 64 bytes | 25,903 | 25,961 | 25,824 | 26,770 | 26,775 | 27,579 | 27,590 |
+
+Opcodes of one edit on 10,000 records of 16 bytes, and of the load:
+
+| Edit | PackedList | Fixed, 4-byte ids | Engine, slot list | Engine, ordered, 4-byte ids |
+|---|---:|---:|---:|---:|
+| append one | 360 | 977 | 463 | 658 |
+| overwrite one | 168 | 281 | 191 | 191 |
+| remove one | 240 | 1,571 | 395 | 591 |
+| insert 100 in the middle | – | 2,697 | – | 6,045 in 3 calls |
+| remove 100 in the middle | – | 17,721 | 6,793 | 6,989 |
+| move 100 to the head | – | 1,361 | – | 637 |
+| read by index or by id | 159 | 267 | no call | no call |
+| load 10,000 records | 21,752 | 167,312 | 457,812 | 479,278 |
+
+A blob of 1 MiB:
+
+| | Engine, pages of 2,048 bytes | BlobStorage, chunks of 2,048 bytes |
+|---|---:|---:|
+| Boxes of bytes | 512 | 512 |
+| Calls of the upload | 512 | 66 |
+| Fees of the upload | 0.514 Algo | 0.356 Algo |
+| Deposit beyond the bytes | 4.31 Algo | 3.49 Algo |
+
+- **Deposit** is within 137 microAlgo for a record of the separate libraries.
+- **A single edit on slots** costs 23 to 155 opcodes more than in PackedList and less than in the fixed slots of OrderedList.
+- **A load into slots** costs 46 to 48 opcodes for a record, because the engine checks and sets the bit of every slot on its own. The loads paid 802,000 microAlgo in fees for the slot list and 843,000 for the ordered list with 4-byte ids; the least fees of PackedList and of the fixed slots are 40,000 and 260,000.
+- **Not comparable with the other columns:**
+    - The engine has no read call.
+    - The engine is told the place, and the other libraries find it on chain. What the client spends to find it is not measured.
+    - The engine's fees are what was paid; the benchmarks of the other libraries report the least fee. The engine buys budget for the worst case of a step, so it pays more than its own least fee: 737,000 microAlgo is the least fee of the slot-list load that paid 802,000.
+    - "Move 100 to the head" is one call inside one page in the engine and a run by position in OrderedList.
+
+The size figures of StoreKit's Crate, the budget defect that this benchmark found, and the open points are in [`ANALYSIS.md`](../ANALYSIS.md), under "Findings: the shared engine".
 
 ## What the build found
 
@@ -126,7 +189,7 @@ Both keep the properties that matter: no bitmap box in a list without deleted sl
 
 ### Fixed-size slot variants not built
 
-- **A runtime mode in one library.** A host would link both slot stores and every call would branch on the header; the separate entry point keeps each linked host smaller.
+- **A runtime mode in one library.** A host would link both slot stores and every call would branch on the header; the separate entry point keeps each linked host smaller. This still holds for the variable and the fixed slots of OrderedList. For the fixed-size layouts, one library is now built in another way: see "One library for the fixed-size layouts".
 - **A free list threaded through free slots.** It would remove the need for the client to name reusable ids but adds a second structure that must agree with the occupancy bitmap.
 - **Compacting interior holes.** Moving a record would change its stable id, contrary to the OrderedList contract; PackedList has opt-in compaction when indexes may change.
 - **A separate `r_` prefix.** The layout byte in `q_<name>.meta` already distinguishes it, and readers need that header for the record size.
@@ -152,6 +215,15 @@ Each record would carry a fractional order key. A move rewrites one key, and con
 - **A pointer to a heap.** A fixed slot points into a heap of bytes. Every read needs the pointer, every resize leaves dead bytes, and the heap needs a compactor that rewrites pointers.
 - **The spill box that was built** is named after the id of its record: `q_<name>.spill[<id>]`. No pointer is stored, a client names it from the id, and a slot box never holds dead bytes because a resize splices them out.
 
+### One library for the fixed-size layouts
+
+Built: the list engine in `projects/listengine`. The sizes in this section are StoreKit's, measured on its Crate contract; the engine and its host contract here are measured in "The list engine beside the tiers".
+
+- **The four libraries side by side in one contract.** StoreKit built it: 10,353 bytes of approval program, 5 extra pages and 21 list methods. That is too large for a check of the bytecode on chain, because an AVM value holds at most 4,096 bytes. Given up.
+- **Sharing the small helpers of the four libraries.** It saved 26 bytes: 10,327. The libraries have little code in common.
+- **One engine on two primitives,** a paged sequence and a slot store, with the layouts as choices of an item width and a record size. Built: 3,320 bytes and 6 list methods in Crate, and 2,402 bytes for the host contract here. Every structural check stays on chain; the search for a place and the page policy moved to the client.
+- **Generic box calls with no structural check (`box_ops`).** A prototype measured 1,253 bytes. Rejected, because it gives up validation on chain.
+
 ## Larger ordered lists
 
 The page directory of an OrderedList is the one piece of metadata in the three tiers that sits in a single box, and a call by position walks it.
@@ -165,7 +237,7 @@ Spreading the directory over directory boxes, with the number of records of each
 
 ## Adoption in StoreKit
 
-None of this is done; it is what `storekit-reloaded` would change.
+None of this is done; it is what `storekit-reloaded` would change if it imported the three packages. StoreKit went another way since: its `Crate` holds the four fixed-size layouts through the list engine, which `projects/listengine` copies. The list below is kept as the record of the import that was weighed.
 
 - `Crate` would import the three packages in place of its vendored copy of Superbox, and gain list methods over `ordered-list` and blob methods over `blob`. The budgets of the test contracts here are a starting point.
 - `Crate` would pass the bare path, because each library puts its own prefix in front, and `vendor-superbox.mjs` would go.
