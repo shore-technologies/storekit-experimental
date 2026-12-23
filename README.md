@@ -10,6 +10,8 @@ Five libraries that store data in the boxes of an Algorand app. Each is a projec
 | [`projects/listengine`](projects/listengine) | `list-engine` | the layouts of the other four on one box format: dense lists, slot lists, ordered lists and blobs of fixed-size items, behind six calls that are told the place and check the structure | `<stem>.meta`, `<stem>[n]`, `<stem>.slots[n]` |
 | [`projects/superbox`](projects/superbox) | `@d13co/superbox` | Superbox 2.x, the list library that the others grew out of | `name_m`, `name_<n>` |
 
+A sixth project, [`projects/schema`](projects/schema), is not a storage library. It is the on-chain part of StoreKit's schema design: an app names the layout of its boxes with a hash in its global state, keeps schema documents in `d_<hash>` and version tags in `v_<tag>`, and a contract in another app reads a box only when the hash matches. It has the shape of the four new projects and builds for AVM 13.
+
 ## Which one
 
 - **A single value of up to 32 KiB** needs none of them: it is one box.
