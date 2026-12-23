@@ -1,0 +1,62 @@
+{
+  "name": "list-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "List engine: dense lists, slot lists, ordered lists and blobs in Algorand boxes as layouts of one paged sequence and one slot store, with every structural check on chain",
+  "license": "MIT",
+  "files": [
+    "src/*.algo.ts",
+    "artifacts",
+    "lib"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.algo.ts",
+    "./client": {
+      "types": "./lib/listengine/index.d.ts",
+      "default": "./lib/listengine/index.js"
+    },
+    "./layout": {
+      "types": "./lib/layout.d.ts",
+      "default": "./lib/layout.js"
+    },
+    "./listengine.arc56.json": "./artifacts/ListEngine.arc56.json",
+    "./listengine.arc32.json": "./artifacts/ListEngine.arc32.json",
+    "./listengine.approval.teal": "./artifacts/ListEngine.approval.teal",
+    "./listengine.clear.teal": "./artifacts/ListEngine.clear.teal"
+  },
+  "scripts": {
+    "build": "npm run build:contracts && npm run build:clients",
+    "build:contracts": "puya-ts src --target-avm-version 11 --out-dir ../artifacts --output-arc32 --output-arc56 --no-output-source-map",
+    "build:clients": "npm run generate && tsc -p clients/tsconfig.json",
+    "generate": "algosdk-future artifacts/ListEngine.arc56.json -o clients/listengine/client.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt .",
+    "format:check": "oxfmt . --check"
+  },
+  "dependencies": {
+    "@algosdk/app-client": "^0.7.1",
+    "@algosdk/transaction-composer": "^0.5.0"
+  },
+  "devDependencies": {
+    "@algorandfoundation/algorand-typescript": "1.3.1",
+    "@algorandfoundation/puya-ts": "1.3.1",
+    "@algosdk/localnet": "0.4.0",
+    "@algosdk/typed-client-generator": "0.5.0",
+    "@types/node": "^26.6.12",
+    "algosdk": "^3.9.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@algorandfoundation/algorand-typescript": "^1.3.1",
+    "algosdk": "^3.9.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
