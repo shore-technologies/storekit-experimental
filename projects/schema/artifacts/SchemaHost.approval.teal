@@ -82,18 +82,18 @@ main___algots__.defaultCreate@23:
 
 // src/index.algo.ts::onlyNamedCreator() -> void:
 onlyNamedCreator:
-    // src/index.algo.ts:69
+    // src/index.algo.ts:68
     // Txn.sender === Global.creatorAddress,
     txn Sender
     global CreatorAddress
     ==
-    // src/index.algo.ts:68-71
+    // src/index.algo.ts:67-70
     // assert(
     //   Txn.sender === Global.creatorAddress,
     //   "only the creator can call this",
     // );
     assert // only the creator can call this
-    // src/index.algo.ts:73
+    // src/index.algo.ts:72
     // GlobalState<bytes>({ key: "contract_name" }).value !== Bytes(""),
     intc_0 // 0
     bytec_2 // "contract_name"
@@ -101,7 +101,7 @@ onlyNamedCreator:
     assert // check GlobalState exists
     bytec_0 // ""
     !=
-    // src/index.algo.ts:72-75
+    // src/index.algo.ts:71-74
     // assert(
     //   GlobalState<bytes>({ key: "contract_name" }).value !== Bytes(""),
     //   "contract_name is required",
@@ -112,7 +112,7 @@ onlyNamedCreator:
 
 // src/index.algo.ts::assertCanStoreSchema() -> void:
 assertCanStoreSchema:
-    // src/index.algo.ts:81
+    // src/index.algo.ts:80
     // contract_type.value === Bytes("schema") ||
     intc_0 // 0
     bytec_1 // "contract_type"
@@ -120,11 +120,11 @@ assertCanStoreSchema:
     assert // check GlobalState exists
     bytec 8 // "schema"
     ==
-    // src/index.algo.ts:81-82
+    // src/index.algo.ts:80-81
     // contract_type.value === Bytes("schema") ||
     //   contract_type.value === Bytes("schema-object"),
     bnz assertCanStoreSchema_bool_true@2
-    // src/index.algo.ts:82
+    // src/index.algo.ts:81
     // contract_type.value === Bytes("schema-object"),
     intc_0 // 0
     bytec_1 // "contract_type"
@@ -132,7 +132,7 @@ assertCanStoreSchema:
     assert // check GlobalState exists
     bytec 9 // "schema-object"
     ==
-    // src/index.algo.ts:81-82
+    // src/index.algo.ts:80-81
     // contract_type.value === Bytes("schema") ||
     //   contract_type.value === Bytes("schema-object"),
     bz assertCanStoreSchema_bool_false@3
@@ -141,7 +141,7 @@ assertCanStoreSchema_bool_true@2:
     intc_1 // 1
 
 assertCanStoreSchema_bool_merge@4:
-    // src/index.algo.ts:80-84
+    // src/index.algo.ts:79-83
     // assert(
     //   contract_type.value === Bytes("schema") ||
     //     contract_type.value === Bytes("schema-object"),
@@ -170,24 +170,24 @@ setContractName:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:90
+    // src/index.algo.ts:89
     // Txn.sender === Global.creatorAddress,
     txn Sender
     global CreatorAddress
     ==
-    // src/index.algo.ts:89-92
+    // src/index.algo.ts:88-91
     // assert(
     //   Txn.sender === Global.creatorAddress,
     //   "only the creator can call this",
     // );
     assert // only the creator can call this
-    // src/index.algo.ts:93
+    // src/index.algo.ts:92
     // assert(name !== Bytes(""), "contract_name must not be empty");
     dup
     bytec_0 // ""
     !=
     assert // contract_name must not be empty
-    // src/index.algo.ts:94
+    // src/index.algo.ts:93
     // GlobalState<bytes>({ key: "contract_name" }).value = name;
     bytec_2 // "contract_name"
     swap
@@ -214,40 +214,40 @@ setContractType:
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
     dup
-    // src/index.algo.ts:100
+    // src/index.algo.ts:99
     // Txn.sender === Global.creatorAddress,
     txn Sender
     global CreatorAddress
     ==
-    // src/index.algo.ts:99-102
+    // src/index.algo.ts:98-101
     // assert(
     //   Txn.sender === Global.creatorAddress,
     //   "only the creator can call this",
     // );
     assert // only the creator can call this
-    // src/index.algo.ts:104
+    // src/index.algo.ts:103
     // contract_type === Bytes("object") ||
     bytec 7 // "object"
     ==
-    // src/index.algo.ts:104-105
+    // src/index.algo.ts:103-104
     // contract_type === Bytes("object") ||
     //   contract_type === Bytes("schema-object") ||
     bnz setContractType_bool_true@4
-    // src/index.algo.ts:105
+    // src/index.algo.ts:104
     // contract_type === Bytes("schema-object") ||
     dup
     bytec 9 // "schema-object"
     ==
-    // src/index.algo.ts:104-105
+    // src/index.algo.ts:103-104
     // contract_type === Bytes("object") ||
     //   contract_type === Bytes("schema-object") ||
     bnz setContractType_bool_true@4
-    // src/index.algo.ts:106
+    // src/index.algo.ts:105
     // contract_type === Bytes("schema"),
     dup
     bytec 8 // "schema"
     ==
-    // src/index.algo.ts:104-106
+    // src/index.algo.ts:103-105
     // contract_type === Bytes("object") ||
     //   contract_type === Bytes("schema-object") ||
     //   contract_type === Bytes("schema"),
@@ -257,7 +257,7 @@ setContractType_bool_true@4:
     intc_1 // 1
 
 setContractType_bool_merge@6:
-    // src/index.algo.ts:103-108
+    // src/index.algo.ts:102-107
     // assert(
     //   contract_type === Bytes("object") ||
     //     contract_type === Bytes("schema-object") ||
@@ -265,7 +265,7 @@ setContractType_bool_merge@6:
     //   "contract_type must be 'object', 'schema-object' or 'schema'",
     // );
     assert // contract_type must be 'object', 'schema-object' or 'schema'
-    // src/index.algo.ts:109
+    // src/index.algo.ts:108
     // GlobalState<bytes>({ key: "contract_type" }).value = contract_type;
     bytec_1 // "contract_type"
     swap
@@ -296,18 +296,18 @@ setSchemaHash:
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
     dup
-    // src/index.algo.ts:115
+    // src/index.algo.ts:114
     // Txn.sender === Global.creatorAddress,
     txn Sender
     global CreatorAddress
     ==
-    // src/index.algo.ts:114-117
+    // src/index.algo.ts:113-116
     // assert(
     //   Txn.sender === Global.creatorAddress,
     //   "only the creator can call this",
     // );
     assert // only the creator can call this
-    // src/index.algo.ts:119
+    // src/index.algo.ts:118
     // hash.length === 0 || hash.length === 32,
     len
     dup
@@ -322,13 +322,13 @@ setSchemaHash_bool_true@3:
     intc_1 // 1
 
 setSchemaHash_bool_merge@5:
-    // src/index.algo.ts:118-121
+    // src/index.algo.ts:117-120
     // assert(
     //   hash.length === 0 || hash.length === 32,
     //   "schema_hash must be 32 bytes",
     // );
     assert // schema_hash must be 32 bytes
-    // src/index.algo.ts:122
+    // src/index.algo.ts:121
     // GlobalState<bytes>({ key: "schema_hash" }).value = hash;
     bytec_3 // "schema_hash"
     swap
@@ -345,7 +345,7 @@ setSchemaHash_bool_false@4:
 
 // src/schema-host.algo.ts::SchemaHost.getSchemaHash[routing]() -> void:
 getSchemaHash:
-    // src/index.algo.ts:127
+    // src/index.algo.ts:126
     // return GlobalState<bytes>({ key: "schema_hash" }).value;
     intc_0 // 0
     bytec_3 // "schema_hash"
@@ -388,24 +388,24 @@ setSchema:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:133
+    // src/index.algo.ts:132
     // onlyNamedCreator();
     callsub onlyNamedCreator
-    // src/index.algo.ts:134
+    // src/index.algo.ts:133
     // assertCanStoreSchema();
     callsub assertCanStoreSchema
-    // src/index.algo.ts:135
+    // src/index.algo.ts:134
     // assert(document.length > 0, "schema document must not be empty");
     dup
     len
     dup
     assert // schema document must not be empty
-    // src/index.algo.ts:136
+    // src/index.algo.ts:135
     // assert(document.length <= 1800, "schema chunk is too large");
     pushint 1800
     <=
     assert // schema chunk is too large
-    // src/index.algo.ts:137
+    // src/index.algo.ts:136
     // assert(!definitions(hash).exists, "schema document already exists");
     bytec 4 // "d_"
     uncover 2
@@ -415,7 +415,7 @@ setSchema:
     bury 1
     !
     assert // schema document already exists
-    // src/index.algo.ts:138
+    // src/index.algo.ts:137
     // definitions(hash).value = document;
     dup
     box_del
@@ -449,13 +449,13 @@ appendSchema:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:144
+    // src/index.algo.ts:143
     // onlyNamedCreator();
     callsub onlyNamedCreator
-    // src/index.algo.ts:145
+    // src/index.algo.ts:144
     // assertCanStoreSchema();
     callsub assertCanStoreSchema
-    // src/index.algo.ts:146
+    // src/index.algo.ts:145
     // assert(definitions(hash).exists, "schema document does not exist");
     bytec 4 // "d_"
     uncover 2
@@ -463,19 +463,19 @@ appendSchema:
     dup
     box_len
     assert // schema document does not exist
-    // src/index.algo.ts:147
+    // src/index.algo.ts:146
     // assert(chunk.length > 0, "schema chunk must not be empty");
     dig 2
     len
     dup
     assert // schema chunk must not be empty
-    // src/index.algo.ts:148
+    // src/index.algo.ts:147
     // assert(chunk.length <= 1800, "schema chunk is too large");
     dup
     pushint 1800
     <=
     assert // schema chunk is too large
-    // src/index.algo.ts:150
+    // src/index.algo.ts:149
     // assert(current + chunk.length <= 32768, "schema document is too large");
     dig 1
     +
@@ -483,12 +483,12 @@ appendSchema:
     pushint 32768
     <=
     assert // schema document is too large
-    // src/index.algo.ts:151
+    // src/index.algo.ts:150
     // definitions(hash).resize(current + chunk.length);
     dig 2
     swap
     box_resize
-    // src/index.algo.ts:152
+    // src/index.algo.ts:151
     // definitions(hash).replace(current, chunk);
     uncover 2
     box_replace
@@ -508,10 +508,10 @@ removeSchema:
     intc_3 // 32
     ==
     assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
-    // src/index.algo.ts:158
+    // src/index.algo.ts:157
     // onlyNamedCreator();
     callsub onlyNamedCreator
-    // src/index.algo.ts:159
+    // src/index.algo.ts:158
     // if (definitions(hash).exists) definitions(hash).delete();
     bytec 4 // "d_"
     swap
@@ -543,18 +543,18 @@ setForeignReads:
     assert // invalid number of bytes for arc4.bool
     intc_0 // 0
     getbit
-    // src/index.algo.ts:165
+    // src/index.algo.ts:164
     // Txn.sender === Global.creatorAddress,
     txn Sender
     global CreatorAddress
     ==
-    // src/index.algo.ts:164-167
+    // src/index.algo.ts:163-166
     // assert(
     //   Txn.sender === Global.creatorAddress,
     //   "only the creator can call this",
     // );
     assert // only the creator can call this
-    // src/index.algo.ts:168
+    // src/index.algo.ts:167
     // op.AppParamsSet.appForeignBoxReads(enabled);
     app_params_set AppForeignBoxReads
     // src/schema-host.algo.ts:97
@@ -589,28 +589,28 @@ setVersion:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:174
+    // src/index.algo.ts:173
     // onlyNamedCreator();
     callsub onlyNamedCreator
-    // src/index.algo.ts:175
+    // src/index.algo.ts:174
     // assert(Bytes(tag).length > 0, "version tag must not be empty");
     dig 1
     len
     dup
     assert // version tag must not be empty
-    // src/index.algo.ts:176
+    // src/index.algo.ts:175
     // assert(Bytes(tag).length <= 62, "version tag is too long");
     pushint 62
     <=
     assert // version tag is too long
-    // src/index.algo.ts:177
+    // src/index.algo.ts:176
     // assert(hash.length === 32, "version hash must be 32 bytes");
     dup
     len
     intc_3 // 32
     ==
     assert // version hash must be 32 bytes
-    // src/index.algo.ts:178
+    // src/index.algo.ts:177
     // assert(!versions(tag).exists, "version tag already exists");
     bytec 5 // "v_"
     uncover 2
@@ -620,7 +620,7 @@ setVersion:
     bury 1
     !
     assert // version tag already exists
-    // src/index.algo.ts:179
+    // src/index.algo.ts:178
     // versions(tag).value = hash;
     dup
     box_del
@@ -648,7 +648,7 @@ getVersion:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:185
+    // src/index.algo.ts:184
     // assert(versions(tag).exists, "version tag does not exist");
     bytec 5 // "v_"
     swap
@@ -657,7 +657,7 @@ getVersion:
     box_len
     bury 1
     assert // version tag does not exist
-    // src/index.algo.ts:186
+    // src/index.algo.ts:185
     // return versions(tag).value;
     box_get
     pop
@@ -692,10 +692,10 @@ removeVersion:
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
     extract 2 0
-    // src/index.algo.ts:192
+    // src/index.algo.ts:191
     // onlyNamedCreator();
     callsub onlyNamedCreator
-    // src/index.algo.ts:193
+    // src/index.algo.ts:192
     // if (versions(tag).exists) versions(tag).delete();
     bytec 5 // "v_"
     swap

@@ -16,15 +16,14 @@ import type { bytes } from "@algorandfoundation/algorand-typescript";
  * It is the schema code of StoreKit's Crate contract, which ships from
  * `packages/contracts/src/crate.algo.ts` of StoreKit. The methods there are
  * functions here, with the same names, the same bodies and the same
- * asserts. Two things differ:
+ * asserts. One thing differs: a method of Crate reads the state of its
+ * contract through `this`. A function has no contract, so it names the same
+ * global or the same box prefix itself.
  *
- * - a method of Crate reads the state of its contract through `this`. A
- *   function has no contract, so it names the same global or the same box
- *   prefix itself;
- * - `appendSchema` grows the box in place and writes the chunk at its end.
- *   Crate reads the document, appends to it on the stack and writes it
- *   back, and a value on the stack ends at 4,096 bytes: that body, built
- *   here, refused the chunk that took a document past them.
+ * `appendSchema` grows the box in place and writes the chunk at its end.
+ * That body was found here: Crate read the document, appended to it on the
+ * stack and wrote it back, and a value on the stack ends at 4,096 bytes.
+ * Crate has the body of this project since its commit `20d06c3`.
  *
  * ```ts
  * import { setSchema, setSchemaHash, setVersion } from "schema";
